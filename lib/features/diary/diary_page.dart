@@ -10,14 +10,18 @@ import 'package:opennutritracker/core/presentation/widgets/edit_dialog.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/calc/met_calc.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
+import 'package:opennutritracker/core/domain/usecase/copy_intakes_usecase.dart';
 import 'package:opennutritracker/features/activity_detail/presentation/bloc/activity_detail_bloc.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/diary_table_calendar.dart';
 import 'package:opennutritracker/features/diary/presentation/widgets/day_info_widget.dart';
-import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
+import 'package:opennutritracker/features/diary/presentation/widgets/copy_yesterday_dialog.dart';
+import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
+import 'package:opennutritracker/features/meal_detail/util/meal_quantity_converter.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 class DiaryPage extends StatefulWidget {
@@ -32,8 +36,9 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
 
   late DiaryBloc _diaryBloc;
   late CalendarDayBloc _calendarDayBloc;
-  late MealDetailBloc _mealDetailBloc;
   late ActivityDetailBloc _activityDetailBloc;
+  late CopyIntakesUsecase _copyIntakesUsecase;
+  bool _usesImperialUnits = false;
 
   // #292: Extended from 356 days (~1 year) to 5 years so old entries are never truncated
   static const _calendarDurationDays = Duration(days: 365 * 5);
@@ -49,8 +54,8 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _diaryBloc = locator<DiaryBloc>();
     _calendarDayBloc = locator<CalendarDayBloc>();
-    _mealDetailBloc = locator<MealDetailBloc>();
     _activityDetailBloc = locator<ActivityDetailBloc>();
+    _copyIntakesUsecase = locator<CopyIntakesUsecase>();
     super.initState();
   }
 
@@ -102,6 +107,7 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     bool showMealMacros,
     bool showActivityTracking,
   ) {
+    _usesImperialUnits = usesImperialUnits;
     return ListView(
       padding: const EdgeInsets.only(bottom: Dimens.spacing16),
       children: [
@@ -125,6 +131,21 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
             ),
           ),
         const SizedBox(height: Dimens.spacing8),
+        if (DateUtils.isSameDay(_selectedDate, _currentDate))
+          Align(
+            alignment: Alignment.centerRight,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Dimens.spacing16),
+              child: Semantics(
+                identifier: 'diary-copy-yesterday',
+                child: OutlinedButton.icon(
+                  onPressed: _onCopyYesterday,
+                  icon: const Icon(Icons.content_copy_rounded),
+                  label: Text(S.of(context).copyYesterdayLabel),
+                ),
+              ),
+            ),
+          ),
         // Swipe horizontally on the day's detail to step a day back / forward.
         GestureDetector(
           behavior: HitTestBehavior.opaque,
@@ -138,35 +159,36 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
                 return _getLoadingContent();
               } else if (state is CalendarDayLoaded) {
                 return DayInfoWidget(
-                trackedDayEntity: state.trackedDayEntity,
-                selectedDay: _selectedDate,
-                userActivities: state.userActivityList,
-                breakfastIntake: state.breakfastIntakeList,
-                lunchIntake: state.lunchIntakeList,
-                dinnerIntake: state.dinnerIntakeList,
-                snackIntake: state.snackIntakeList,
-                onDeleteIntake: _onDeleteIntakeItem,
-                onDeleteActivity: _onDeleteActivityItem,
-                onCopyIntake: _onCopyIntakeItem,
-                onCopyActivity: _onCopyActivityItem,
-                onEditIntake: _onEditIntakeItem,
-                onEditActivity: _onEditActivityItem,
-                usesImperialUnits: usesImperialUnits,
-                showMealMacros: showMealMacros,
-                showActivityTracking: showActivityTracking,
-                breakfastKcalTarget: state.breakfastKcalTarget,
-                lunchKcalTarget: state.lunchKcalTarget,
-                dinnerKcalTarget: state.dinnerKcalTarget,
-                snackKcalTarget: state.snackKcalTarget,
-                breakfastSharePct: state.breakfastSharePct,
-                lunchSharePct: state.lunchSharePct,
-                dinnerSharePct: state.dinnerSharePct,
-                snackSharePct: state.snackSharePct,
-                diarySortPreferences: state.diarySortPreferences,
-              );
-            }
-            return const SizedBox();
-          },
+                  trackedDayEntity: state.trackedDayEntity,
+                  selectedDay: _selectedDate,
+                  userActivities: state.userActivityList,
+                  breakfastIntake: state.breakfastIntakeList,
+                  lunchIntake: state.lunchIntakeList,
+                  dinnerIntake: state.dinnerIntakeList,
+                  snackIntake: state.snackIntakeList,
+                  onDeleteIntake: _onDeleteIntakeItem,
+                  onDeleteActivity: _onDeleteActivityItem,
+                  onCopyIntake: _onCopyIntakeItem,
+                  onCopyMeal: _onCopyMeal,
+                  onCopyActivity: _onCopyActivityItem,
+                  onEditIntake: _onEditIntakeItem,
+                  onEditActivity: _onEditActivityItem,
+                  usesImperialUnits: usesImperialUnits,
+                  showMealMacros: showMealMacros,
+                  showActivityTracking: showActivityTracking,
+                  breakfastKcalTarget: state.breakfastKcalTarget,
+                  lunchKcalTarget: state.lunchKcalTarget,
+                  dinnerKcalTarget: state.dinnerKcalTarget,
+                  snackKcalTarget: state.snackKcalTarget,
+                  breakfastSharePct: state.breakfastSharePct,
+                  lunchSharePct: state.lunchSharePct,
+                  dinnerSharePct: state.dinnerSharePct,
+                  snackSharePct: state.snackSharePct,
+                  diarySortPreferences: state.diarySortPreferences,
+                );
+              }
+              return const SizedBox();
+            },
           ),
         ),
       ],
@@ -179,8 +201,11 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
   ) {
     final velocity = details.primaryVelocity ?? 0;
     if (velocity == 0) return;
-    final today =
-        DateTime(_currentDate.year, _currentDate.month, _currentDate.day);
+    final today = DateTime(
+      _currentDate.year,
+      _currentDate.month,
+      _currentDate.day,
+    );
     // Swipe left advances a day, swipe right goes back. Clamp to the calendar's
     // range (no further back than 5 years, no further forward than today).
     final delta = velocity < 0 ? 1 : -1;
@@ -235,21 +260,110 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     IntakeEntity intakeEntity,
     TrackedDayEntity? trackedDayEntity,
     AddMealType? type,
-  ) async {
-    IntakeTypeEntity finalType;
-    if (type == null) {
-      finalType = intakeEntity.type;
-    } else {
-      finalType = type.getIntakeType();
-    }
-    _mealDetailBloc.addIntake(
-      context,
-      intakeEntity.unit,
-      intakeEntity.amount.toString(),
-      finalType,
-      intakeEntity.meal,
-      DateTime.now(),
+  ) {
+    final finalType = type?.getIntakeType() ?? intakeEntity.type;
+    Navigator.of(context).pushNamed(
+      NavigationOptions.mealDetailRoute,
+      arguments: MealDetailScreenArguments(
+        intakeEntity.meal,
+        finalType,
+        _currentDate,
+        _usesImperialUnits,
+        initialUnit: intakeEntity.unit,
+        initialQuantity: convertBaseQuantityToSelectedUnit(
+          intakeEntity.amount,
+          intakeEntity.unit,
+          intakeEntity.meal,
+        ),
+      ),
     );
+  }
+
+  Future<void> _onCopyMeal(
+    List<IntakeEntity> intakes,
+    DateTime sourceDay,
+    AddMealType destinationType,
+  ) async {
+    final type = destinationType.getIntakeType();
+    if (!await _confirmAppendIfNeeded({type})) return;
+    final result = await _copyIntakesUsecase.copyMeal(
+      source: intakes,
+      sourceDay: sourceDay,
+      destinationDay: _currentDate,
+      destinationType: type,
+    );
+    await _showCopyResult(result);
+  }
+
+  Future<void> _onCopyYesterday() async {
+    final selected = await showDialog<Set<IntakeTypeEntity>>(
+      context: context,
+      builder: (_) => const CopyYesterdayDialog(),
+    );
+    if (selected == null || selected.isEmpty || !mounted) return;
+    if (!await _confirmAppendIfNeeded(selected)) return;
+    final result = await _copyIntakesUsecase.copyDay(
+      sourceDay: DateUtils.addDaysToDate(_currentDate, -1),
+      destinationDay: _currentDate,
+      types: selected,
+    );
+    await _showCopyResult(result);
+  }
+
+  Future<bool> _confirmAppendIfNeeded(Set<IntakeTypeEntity> types) async {
+    final hasExisting = await _copyIntakesUsecase.destinationHasIntakes(
+      _currentDate,
+      types: types,
+    );
+    if (!hasExisting || !mounted) return !hasExisting || mounted;
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(S.of(context).appendCopiedMealsTitle),
+            content: Text(S.of(context).appendCopiedMealsContent),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: Text(S.of(context).dialogCancelLabel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(dialogContext, true),
+                child: Text(S.of(context).appendActionLabel),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<void> _showCopyResult(CopyIntakesResult result) async {
+    if (!mounted) return;
+    _refreshAfterCopy();
+    final messenger = ScaffoldMessenger.of(context);
+    messenger.hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          result.isEmpty
+              ? S.of(context).nothingToCopyLabel
+              : S.of(context).copiedItemsLabel(result.intakes.length),
+        ),
+        action: result.isEmpty
+            ? null
+            : SnackBarAction(
+                label: S.of(context).undoLabel,
+                onPressed: () async {
+                  await _copyIntakesUsecase.undo(result);
+                  _refreshAfterCopy();
+                },
+              ),
+      ),
+    );
+  }
+
+  void _refreshAfterCopy() {
+    _diaryBloc.add(const LoadDiaryYearEvent());
+    _calendarDayBloc.add(LoadCalendarDayEvent(_selectedDate));
     _diaryBloc.updateHomePage();
   }
 
@@ -262,8 +376,7 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
       // Custom activities (#70) store the user-entered kcal directly — the
       // MET formula would just return zero for them, so we pass the saved
       // kcal figure through unchanged so a copied entry keeps its calories.
-      final kcal =
-          userActivityEntity.userKcal ?? userActivityEntity.burnedKcal;
+      final kcal = userActivityEntity.userKcal ?? userActivityEntity.burnedKcal;
       _activityDetailBloc.persistActivity(
         kcal.toString(),
         kcal,
@@ -300,11 +413,9 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
       ),
     );
     if (changeIntakeAmount != null) {
-      await _calendarDayBloc.updateIntakeItem(
-        intakeEntity.id,
-        {'amount': changeIntakeAmount},
-        _selectedDate,
-      );
+      await _calendarDayBloc.updateIntakeItem(intakeEntity.id, {
+        'amount': changeIntakeAmount,
+      }, _selectedDate);
       _diaryBloc.add(const LoadDiaryYearEvent());
       _calendarDayBloc.add(LoadCalendarDayEvent(_selectedDate));
       _diaryBloc.updateHomePage();
@@ -322,8 +433,7 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
   ) async {
     final newDuration = await showDialog<double>(
       context: context,
-      builder: (context) =>
-          EditActivityDialog(activityEntity: activityEntity),
+      builder: (context) => EditActivityDialog(activityEntity: activityEntity),
     );
     if (newDuration != null) {
       await _calendarDayBloc.updateUserActivityItem(
@@ -351,7 +461,8 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
       _focusedDate = newDate;
       _calendarDayBloc.add(LoadCalendarDayEvent(newDate));
     });
-    if (newDate.isAfter(_currentDate) && !DateUtils.isSameDay(newDate, _currentDate)) {
+    if (newDate.isAfter(_currentDate) &&
+        !DateUtils.isSameDay(newDate, _currentDate)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(S.of(context).diaryFutureDateWarning)),
       );

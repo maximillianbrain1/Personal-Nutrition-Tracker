@@ -36,12 +36,23 @@ class IntakeVerticalList extends StatefulWidget {
   final bool usesImperialUnits;
   final bool showMealMacros;
   final Function(IntakeEntity intake, TrackedDayEntity? trackedDayEntity)
-      onDeleteIntakeCallback;
+  onDeleteIntakeCallback;
   final Function(BuildContext, IntakeEntity)? onItemLongPressedCallback;
   final Function(bool)? onItemDragCallback;
   final Function(BuildContext, IntakeEntity, bool)? onItemTappedCallback;
-  final Function(IntakeEntity intake, TrackedDayEntity? trackedDayEntity,
-      AddMealType? type)? onCopyIntakeCallback;
+  final Function(
+    IntakeEntity intake,
+    TrackedDayEntity? trackedDayEntity,
+    AddMealType? type,
+  )?
+  onCopyIntakeCallback;
+  final Future<void> Function(
+    List<IntakeEntity> intakes,
+    DateTime sourceDay,
+    AddMealType destinationType,
+  )?
+  onCopyMealCallback;
+  final ValueChanged<IntakeEntity>? onLogAgainCallback;
   final TrackedDayEntity? trackedDayEntity;
   // #150: optional recommended kcal target for this meal section. When
   // supplied and > 0, the section header shows "consumed / target kcal" so
@@ -74,6 +85,8 @@ class IntakeVerticalList extends StatefulWidget {
     this.onItemDragCallback,
     this.onItemTappedCallback,
     this.onCopyIntakeCallback,
+    this.onCopyMealCallback,
+    this.onLogAgainCallback,
     this.trackedDayEntity,
     this.mealKcalTarget,
     this.sortType,
@@ -96,23 +109,31 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
   }
 
   double get totalKcal {
-    return widget.intakeList
-        .fold(0, (previousValue, element) => previousValue + element.totalKcal);
+    return widget.intakeList.fold(
+      0,
+      (previousValue, element) => previousValue + element.totalKcal,
+    );
   }
 
   double get totalCarbsGram {
-    return widget.intakeList
-        .fold(0, (previousValue, element) => previousValue + element.totalCarbsGram);
+    return widget.intakeList.fold(
+      0,
+      (previousValue, element) => previousValue + element.totalCarbsGram,
+    );
   }
 
   double get totalFatsGram {
-    return widget.intakeList
-        .fold(0, (previousValue, element) => previousValue + element.totalFatsGram);
+    return widget.intakeList.fold(
+      0,
+      (previousValue, element) => previousValue + element.totalFatsGram,
+    );
   }
 
   double get totalProteinsGram {
-    return widget.intakeList
-        .fold(0, (previousValue, element) => previousValue + element.totalProteinsGram);
+    return widget.intakeList.fold(
+      0,
+      (previousValue, element) => previousValue + element.totalProteinsGram,
+    );
   }
 
   // #150: only show a header when we have something to say — either some
@@ -126,10 +147,12 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
   String _buildHeaderSummary(BuildContext context) {
     final consumed = EnergyDisplay.formatValue(context, totalKcal);
     final kcalLine = _hasMealKcalTarget
-        ? S.of(context).diaryMealKcalConsumedOfTarget(
-              consumed,
-              EnergyDisplay.formatValue(context, widget.mealKcalTarget!),
-            )
+        ? S
+              .of(context)
+              .diaryMealKcalConsumedOfTarget(
+                consumed,
+                EnergyDisplay.formatValue(context, widget.mealKcalTarget!),
+              )
         : EnergyDisplay.formatWithUnit(context, totalKcal);
     if (widget.showMealMacros && totalKcal > 0) {
       return '$kcalLine\n'
@@ -197,99 +220,122 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
               if (widget.onSortTypeChanged != null && totalKcal > 0)
                 _buildSortMenu(context),
               Semantics(
-                  identifier: 'intake-section-menu',
-                  // Tight bounds: without this the node inherits the flex
-                  // Row's full-width box and coordinate taps miss the button.
-                  container: true,
-                  child: PopupMenuButton<VerticalListPopupMenuSelections>(
-                    icon: Icon(Icons.more_vert_rounded, color: palette.textMuted),
-                    shape: Dimens.shapeM,
-                    onSelected:
-                        (VerticalListPopupMenuSelections selection) async {
-                      switch (selection) {
-                        case VerticalListPopupMenuSelections.onCopy:
-                          final copyDialog =
-                              CopyDialog(initialValue: widget.addMealType);
-                          final selectedMealType =
-                              await showDialog<AddMealType>(
+                identifier: 'intake-section-menu',
+                // Tight bounds: without this the node inherits the flex
+                // Row's full-width box and coordinate taps miss the button.
+                container: true,
+                child: PopupMenuButton<VerticalListPopupMenuSelections>(
+                  icon: Icon(Icons.more_vert_rounded, color: palette.textMuted),
+                  shape: Dimens.shapeM,
+                  onSelected:
+                      (VerticalListPopupMenuSelections selection) async {
+                        switch (selection) {
+                          case VerticalListPopupMenuSelections.onCopy:
+                            final copyDialog = CopyDialog(
+                              initialValue: widget.addMealType,
+                            );
+                            final selectedMealType =
+                                await showDialog<AddMealType>(
                                   context: context,
-                                  builder: (context) => copyDialog);
-                          if (selectedMealType != null) {
-                            for (IntakeEntity intake in widget.intakeList) {
-                              widget.onCopyIntakeCallback!(
-                                  intake, null, selectedMealType);
-                            }
-                          }
-                          break;
-                        case VerticalListPopupMenuSelections.onDelete:
-                          final shouldDeleteIntakes = await showDialog<bool>(
-                              context: context,
-                              builder: (context) => const DeleteAllDialog());
-                          if (shouldDeleteIntakes != null) {
-                            for (IntakeEntity intake in widget.intakeList) {
-                              widget.onDeleteIntakeCallback(
-                                  intake, widget.trackedDayEntity);
+                                  builder: (context) => copyDialog,
+                                );
+                            if (selectedMealType != null) {
+                              if (widget.onCopyMealCallback != null) {
+                                await widget.onCopyMealCallback!(
+                                  widget.intakeList,
+                                  widget.day,
+                                  selectedMealType,
+                                );
+                              } else {
+                                for (final intake in widget.intakeList) {
+                                  widget.onCopyIntakeCallback?.call(
+                                    intake,
+                                    null,
+                                    selectedMealType,
+                                  );
+                                }
+                              }
                             }
                             break;
-                          }
-                        case VerticalListPopupMenuSelections.onShare:
-                          if (context.mounted) {
-                            final code = SharedMealPayload.fromIntakeList(
-                              widget.intakeList,
-                              recipeRepository: locator<RecipeRepository>(),
-                            ).toJsonString();
-                            final hasOtherProfiles =
-                                locator<GetProfilesUsecase>()
-                                        .getProfiles()
-                                        .length >
-                                    1;
-                            await showDialog(
+                          case VerticalListPopupMenuSelections.onDelete:
+                            final shouldDeleteIntakes = await showDialog<bool>(
                               context: context,
-                              builder: (_) => ShareQrDialog(
-                                title: S.of(context).shareMealLabel,
-                                code: code,
-                                fileBaseName: 'meal_qr',
-                                onCopyToProfile: hasOtherProfiles
-                                    ? () => showCopyToProfileSheet(
+                              builder: (context) => const DeleteAllDialog(),
+                            );
+                            if (shouldDeleteIntakes != null) {
+                              for (IntakeEntity intake in widget.intakeList) {
+                                widget.onDeleteIntakeCallback(
+                                  intake,
+                                  widget.trackedDayEntity,
+                                );
+                              }
+                              break;
+                            }
+                          case VerticalListPopupMenuSelections.onShare:
+                            if (context.mounted) {
+                              final code = SharedMealPayload.fromIntakeList(
+                                widget.intakeList,
+                                recipeRepository: locator<RecipeRepository>(),
+                              ).toJsonString();
+                              final hasOtherProfiles =
+                                  locator<GetProfilesUsecase>()
+                                      .getProfiles()
+                                      .length >
+                                  1;
+                              await showDialog(
+                                context: context,
+                                builder: (_) => ShareQrDialog(
+                                  title: S.of(context).shareMealLabel,
+                                  code: code,
+                                  fileBaseName: 'meal_qr',
+                                  onCopyToProfile: hasOtherProfiles
+                                      ? () => showCopyToProfileSheet(
                                           context,
                                           widget.intakeList,
                                         )
-                                    : null,
-                              ),
-                            );
-                          }
-                        case VerticalListPopupMenuSelections.onImport:
-                          if (context.mounted) {
-                            Navigator.of(context).pushNamed(
-                              NavigationOptions.importMealScannerRoute,
-                              arguments: ImportMealScannerArguments(
-                                widget.addMealType.getIntakeType(),
-                                widget.addMealType,
-                                widget.day,
-                              ),
-                            );
-                          }
-                      }
-                    },
-                    itemBuilder: (BuildContext context) =>
-                        <PopupMenuEntry<VerticalListPopupMenuSelections>>[
-                          if (widget.onCopyIntakeCallback != null &&
-                              totalKcal > 0)
-                            PopupMenuItem<VerticalListPopupMenuSelections>(
-                                value: VerticalListPopupMenuSelections.onCopy,
-                                child: Text(S.of(context).dialogCopyLabel)),
-                          if (totalKcal > 0)
-                            PopupMenuItem<VerticalListPopupMenuSelections>(
-                                value: VerticalListPopupMenuSelections.onDelete,
-                                child: Text(S.of(context).deleteAllLabel)),
-                          if (totalKcal > 0)
-                            PopupMenuItem<VerticalListPopupMenuSelections>(
-                                value: VerticalListPopupMenuSelections.onShare,
-                                child: Text(S.of(context).shareMealLabel)),
+                                      : null,
+                                ),
+                              );
+                            }
+                          case VerticalListPopupMenuSelections.onImport:
+                            if (context.mounted) {
+                              Navigator.of(context).pushNamed(
+                                NavigationOptions.importMealScannerRoute,
+                                arguments: ImportMealScannerArguments(
+                                  widget.addMealType.getIntakeType(),
+                                  widget.addMealType,
+                                  widget.day,
+                                ),
+                              );
+                            }
+                        }
+                      },
+                  itemBuilder: (BuildContext context) =>
+                      <PopupMenuEntry<VerticalListPopupMenuSelections>>[
+                        if ((widget.onCopyMealCallback != null ||
+                                widget.onCopyIntakeCallback != null) &&
+                            totalKcal > 0)
                           PopupMenuItem<VerticalListPopupMenuSelections>(
-                              value: VerticalListPopupMenuSelections.onImport,
-                              child: Text(S.of(context).importMealLabel)),
-                        ])),
+                            value: VerticalListPopupMenuSelections.onCopy,
+                            child: Text(S.of(context).dialogCopyLabel),
+                          ),
+                        if (totalKcal > 0)
+                          PopupMenuItem<VerticalListPopupMenuSelections>(
+                            value: VerticalListPopupMenuSelections.onDelete,
+                            child: Text(S.of(context).deleteAllLabel),
+                          ),
+                        if (totalKcal > 0)
+                          PopupMenuItem<VerticalListPopupMenuSelections>(
+                            value: VerticalListPopupMenuSelections.onShare,
+                            child: Text(S.of(context).shareMealLabel),
+                          ),
+                        PopupMenuItem<VerticalListPopupMenuSelections>(
+                          value: VerticalListPopupMenuSelections.onImport,
+                          child: Text(S.of(context).importMealLabel),
+                        ),
+                      ],
+                ),
+              ),
             ],
           ),
         ),
@@ -343,6 +389,9 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
                       intake: intakeEntity,
                       onItemLongPressed: widget.onItemLongPressedCallback,
                       onItemTapped: widget.onItemTappedCallback,
+                      onLogAgain: widget.onLogAgainCallback == null
+                          ? null
+                          : () => widget.onLogAgainCallback!(intakeEntity),
                       firstListElement: false,
                       usesImperialUnits: widget.usesImperialUnits,
                     ),
@@ -405,13 +454,22 @@ class _IntakeVerticalListState extends State<IntakeVerticalList> {
   }
 
   void _onPlaceholderCardTapped(BuildContext context) {
-    Navigator.pushNamed(context, NavigationOptions.addMealRoute,
-        arguments: AddMealScreenArguments(widget.addMealType, widget.day));
+    Navigator.pushNamed(
+      context,
+      NavigationOptions.addMealRoute,
+      arguments: AddMealScreenArguments(widget.addMealType, widget.day),
+    );
   }
 
   void _onItemDropped(IntakeEntity entity) {
-    _mealDetailBloc.addIntake(context, entity.unit, entity.amount.toString(),
-        widget.addMealType.getIntakeType(), entity.meal, entity.dateTime);
+    _mealDetailBloc.addIntake(
+      context,
+      entity.unit,
+      entity.amount.toString(),
+      widget.addMealType.getIntakeType(),
+      entity.meal,
+      entity.dateTime,
+    );
     _homeBloc.deleteIntakeItem(entity);
 
     // Refresh Home Page

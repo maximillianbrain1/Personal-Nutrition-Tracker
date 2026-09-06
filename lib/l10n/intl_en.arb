@@ -1368,5 +1368,15 @@
   "smartScaleUseGrams": "Set the scale to grams",
   "smartScaleReading": "Scale: {value} g",
   "@smartScaleReading": {"placeholders": {"value": {"type": "String"}}},
-  "settingsSmartScaleSubtitle": "Connect a COSORI nutrition scale"
+  "settingsSmartScaleSubtitle": "Connect a COSORI nutrition scale",
+  "copyYesterdayLabel": "Copy yesterday",
+  "allMealsLabel": "All meals",
+  "logAgainLabel": "Log again",
+  "appendCopiedMealsTitle": "Add to existing meals?",
+  "appendCopiedMealsContent": "The destination already contains food. Copied items will be added; nothing will be replaced.",
+  "appendActionLabel": "Add",
+  "nothingToCopyLabel": "Nothing to copy",
+  "copiedItemsLabel": "Copied {count} items",
+  "@copiedItemsLabel": {"placeholders": {"count": {"type": "int"}}},
+  "undoLabel": "Undo"
 }

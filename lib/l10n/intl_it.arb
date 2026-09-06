@@ -1235,5 +1235,14 @@
   "smartScaleWaiting": "Bilancia: in attesa del peso",
   "smartScaleUseGrams": "Imposta la bilancia sui grammi",
   "smartScaleReading": "Bilancia: {value} g",
-  "settingsSmartScaleSubtitle": "Collega una bilancia nutrizionale COSORI"
+  "settingsSmartScaleSubtitle": "Collega una bilancia nutrizionale COSORI",
+  "copyYesterdayLabel": "Copia ieri",
+  "allMealsLabel": "Tutti i pasti",
+  "logAgainLabel": "Registra di nuovo",
+  "appendCopiedMealsTitle": "Aggiungere ai pasti esistenti?",
+  "appendCopiedMealsContent": "La destinazione contiene già alimenti. Gli elementi copiati verranno aggiunti; nulla sarà sostituito.",
+  "appendActionLabel": "Aggiungi",
+  "nothingToCopyLabel": "Nulla da copiare",
+  "copiedItemsLabel": "Copiati {count} elementi",
+  "undoLabel": "Annulla"
 }

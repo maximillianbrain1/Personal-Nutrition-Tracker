@@ -125,6 +125,21 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     intakeTypeEntity = args.intakeTypeEntity;
     _usesImperialUnits = args.usesImperialUnits;
 
+    if (_initialUnit.isEmpty && args.initialUnit != null) {
+      _initialUnit = args.initialUnit!;
+    }
+    if (_initialQuantity.isEmpty && args.initialQuantity != null) {
+      _initialQuantity = args.initialQuantity!.toString();
+      quantityTextController.text = _initialQuantity;
+      _mealDetailBloc.add(
+        UpdateKcalEvent(
+          meal: meal,
+          totalQuantity: _initialQuantity,
+          selectedUnit: _initialUnit,
+        ),
+      );
+    }
+
     _mealDetailBloc.add(LoadDailyTotalsEvent(_day));
 
     // Thin OFF search results get hydrated to the full product record (serving
@@ -554,11 +569,15 @@ class MealDetailScreenArguments {
   final IntakeTypeEntity intakeTypeEntity;
   final DateTime day;
   final bool usesImperialUnits;
+  final String? initialUnit;
+  final double? initialQuantity;
 
   MealDetailScreenArguments(
     this.mealEntity,
     this.intakeTypeEntity,
     this.day,
-    this.usesImperialUnits,
-  );
+    this.usesImperialUnits, {
+    this.initialUnit,
+    this.initialQuantity,
+  });
 }

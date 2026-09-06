@@ -1235,5 +1235,14 @@
   "smartScaleWaiting": "Ваги: очікування вимірювання",
   "smartScaleUseGrams": "Встановіть на вагах грами",
   "smartScaleReading": "Ваги: {value} г",
-  "settingsSmartScaleSubtitle": "Підключити кухонні ваги COSORI"
+  "settingsSmartScaleSubtitle": "Підключити кухонні ваги COSORI",
+  "copyYesterdayLabel": "Копіювати вчорашній день",
+  "allMealsLabel": "Усі прийоми їжі",
+  "logAgainLabel": "Записати знову",
+  "appendCopiedMealsTitle": "Додати до наявних прийомів їжі?",
+  "appendCopiedMealsContent": "У місці призначення вже є їжа. Скопійовані позиції буде додано; нічого не буде замінено.",
+  "appendActionLabel": "Додати",
+  "nothingToCopyLabel": "Немає чого копіювати",
+  "copiedItemsLabel": "Скопійовано позицій: {count}",
+  "undoLabel": "Скасувати"
 }

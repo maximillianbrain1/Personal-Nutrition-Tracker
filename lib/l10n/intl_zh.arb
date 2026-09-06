@@ -1236,5 +1236,14 @@
   "smartScaleWaiting": "体重秤：等待重量",
   "smartScaleUseGrams": "请将体重秤设置为克",
   "smartScaleReading": "体重秤：{value} 克",
-  "settingsSmartScaleSubtitle": "连接 COSORI 营养秤"
+  "settingsSmartScaleSubtitle": "连接 COSORI 营养秤",
+  "copyYesterdayLabel": "复制昨天",
+  "allMealsLabel": "所有餐次",
+  "logAgainLabel": "再次记录",
+  "appendCopiedMealsTitle": "添加到现有餐次？",
+  "appendCopiedMealsContent": "目标日期已有食物。复制的项目将被添加，不会替换任何内容。",
+  "appendActionLabel": "添加",
+  "nothingToCopyLabel": "没有可复制的内容",
+  "copiedItemsLabel": "已复制 {count} 项",
+  "undoLabel": "撤销"
 }

@@ -1266,5 +1266,14 @@
   "smartScaleWaiting": "Tartı: ağırlık bekleniyor",
   "smartScaleUseGrams": "Tartıyı gram birimine ayarlayın",
   "smartScaleReading": "Tartı: {value} g",
-  "settingsSmartScaleSubtitle": "COSORI besin tartısı bağlayın"
+  "settingsSmartScaleSubtitle": "COSORI besin tartısı bağlayın",
+  "copyYesterdayLabel": "Dünü kopyala",
+  "allMealsLabel": "Tüm öğünler",
+  "logAgainLabel": "Tekrar kaydet",
+  "appendCopiedMealsTitle": "Mevcut öğünlere eklensin mi?",
+  "appendCopiedMealsContent": "Hedefte zaten yiyecek var. Kopyalanan öğeler eklenecek; hiçbir şey değiştirilmeyecek.",
+  "appendActionLabel": "Ekle",
+  "nothingToCopyLabel": "Kopyalanacak bir şey yok",
+  "copiedItemsLabel": "{count} öğe kopyalandı",
+  "undoLabel": "Geri al"
 }

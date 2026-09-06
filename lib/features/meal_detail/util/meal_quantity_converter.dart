@@ -60,6 +60,34 @@ double convertQuantityToBaseUnit(
   return quantity;
 }
 
+/// Inverse of [convertQuantityToBaseUnit] for pre-filling an editable amount
+/// from the base-unit quantity stored on an intake.
+double convertBaseQuantityToSelectedUnit(
+  double baseQuantity,
+  String unit,
+  MealEntity meal,
+) {
+  if (isPortionUnit(unit) && meal.portions.isNotEmpty) {
+    final index = effectivePortionIndex(unit);
+    if (index < meal.portions.length && meal.portions[index].gramWeight > 0) {
+      return baseQuantity / meal.portions[index].gramWeight;
+    }
+  }
+  if (storedUnit(unit) == UnitDropdownItem.serving.toString()) {
+    final servingQuantity = meal.scalableServingQuantity;
+    return servingQuantity != null && servingQuantity > 0
+        ? baseQuantity / servingQuantity
+        : baseQuantity;
+  }
+  if (unit == UnitDropdownItem.oz.toString()) {
+    return UnitCalc.gToOz(baseQuantity);
+  }
+  if (unit == UnitDropdownItem.flOz.toString()) {
+    return UnitCalc.mlToFlOz(baseQuantity);
+  }
+  return baseQuantity;
+}
+
 /// Energy for [quantity] of [meal] entered in [unit], or null when the meal
 /// carries no energy value.
 double? kcalForQuantity(double quantity, String unit, MealEntity meal) {

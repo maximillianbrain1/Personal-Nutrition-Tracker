@@ -1235,5 +1235,14 @@
   "smartScaleWaiting": "Waga: oczekiwanie na pomiar",
   "smartScaleUseGrams": "Ustaw wagę na gramy",
   "smartScaleReading": "Waga: {value} g",
-  "settingsSmartScaleSubtitle": "Połącz wagę kuchenną COSORI"
+  "settingsSmartScaleSubtitle": "Połącz wagę kuchenną COSORI",
+  "copyYesterdayLabel": "Skopiuj wczoraj",
+  "allMealsLabel": "Wszystkie posiłki",
+  "logAgainLabel": "Zapisz ponownie",
+  "appendCopiedMealsTitle": "Dodać do istniejących posiłków?",
+  "appendCopiedMealsContent": "Data docelowa zawiera już żywność. Skopiowane pozycje zostaną dodane; nic nie zostanie zastąpione.",
+  "appendActionLabel": "Dodaj",
+  "nothingToCopyLabel": "Nie ma nic do skopiowania",
+  "copiedItemsLabel": "Skopiowano pozycji: {count}",
+  "undoLabel": "Cofnij"
 }

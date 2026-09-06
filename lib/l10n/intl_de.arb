@@ -1266,5 +1266,14 @@
   "smartScaleWaiting": "Waage: wartet auf Gewicht",
   "smartScaleUseGrams": "Stelle die Waage auf Gramm",
   "smartScaleReading": "Waage: {value} g",
-  "settingsSmartScaleSubtitle": "Eine COSORI-Nährwertwaage verbinden"
+  "settingsSmartScaleSubtitle": "Eine COSORI-Nährwertwaage verbinden",
+  "copyYesterdayLabel": "Gestern kopieren",
+  "allMealsLabel": "Alle Mahlzeiten",
+  "logAgainLabel": "Erneut eintragen",
+  "appendCopiedMealsTitle": "Zu vorhandenen Mahlzeiten hinzufügen?",
+  "appendCopiedMealsContent": "Am Ziel gibt es bereits Lebensmittel. Kopierte Einträge werden hinzugefügt; nichts wird ersetzt.",
+  "appendActionLabel": "Hinzufügen",
+  "nothingToCopyLabel": "Nichts zu kopieren",
+  "copiedItemsLabel": "{count} Einträge kopiert",
+  "undoLabel": "Rückgängig"
 }

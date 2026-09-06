@@ -1266,5 +1266,14 @@
   "smartScaleWaiting": "Váha: čaká na hmotnosť",
   "smartScaleUseGrams": "Nastavte váhu na gramy",
   "smartScaleReading": "Váha: {value} g",
-  "settingsSmartScaleSubtitle": "Pripojiť nutričnú váhu COSORI"
+  "settingsSmartScaleSubtitle": "Pripojiť nutričnú váhu COSORI",
+  "copyYesterdayLabel": "Skopírovať včerajšok",
+  "allMealsLabel": "Všetky jedlá",
+  "logAgainLabel": "Zapísať znova",
+  "appendCopiedMealsTitle": "Pridať k existujúcim jedlám?",
+  "appendCopiedMealsContent": "Cieľ už obsahuje potraviny. Skopírované položky sa pridajú; nič sa nenahradí.",
+  "appendActionLabel": "Pridať",
+  "nothingToCopyLabel": "Nie je čo kopírovať",
+  "copiedItemsLabel": "Skopírovaných položiek: {count}",
+  "undoLabel": "Späť"
 }
