@@ -1218,5 +1218,22 @@
   "healthSyncDisclosureContinueAction": "Pokračovat",
   "healthSyncUnavailableLabel": "Zdravotní data nejsou na tomto zařízení dostupná. Import tréninků vyžaduje Health Connect v Androidu nebo Apple Health v iOS.",
   "sourcesEnergyCompensationTitle": "Započítání kalorií z tréninku",
-  "sourcesEnergyCompensationDescription": "Importované tréninky se započítávají s nižší energií, než jakou hlásí zařízení. Lidé cvičení kompenzují tím, že po zbytek dne spálí méně kalorií – v průměru asi 28 %, při vyšším podílu tělesného tuku více. Doporučená hodnota vychází z tohoto výzkumu a lze ji změnit v Nastavení → Synchronizace zdravotních dat. Samotnou energii hlásí aplikace nebo zařízení, které trénink zaznamenalo; nepočítá se vzorcem MET v aplikaci."
+  "sourcesEnergyCompensationDescription": "Importované tréninky se započítávají s nižší energií, než jakou hlásí zařízení. Lidé cvičení kompenzují tím, že po zbytek dne spálí méně kalorií – v průměru asi 28 %, při vyšším podílu tělesného tuku více. Doporučená hodnota vychází z tohoto výzkumu a lze ji změnit v Nastavení → Synchronizace zdravotních dat. Samotnou energii hlásí aplikace nebo zařízení, které trénink zaznamenalo; nepočítá se vzorcem MET v aplikaci.",
+  "smartScaleTitle": "Chytrá váha",
+  "smartScaleDescription": "Připojte kompatibilní nutriční váhu COSORI. Hmotnost zůstává v tomto zařízení a VeSync není potřeba.",
+  "smartScaleScanAction": "Vyhledat váhu",
+  "smartScaleReconnectAction": "Znovu připojit",
+  "smartScaleForgetAction": "Zapomenout váhu",
+  "smartScaleWakeHint": "Probuďte váhu a během vyhledávání ji nechte poblíž.",
+  "smartScaleConnected": "Připojeno",
+  "smartScaleConnecting": "Připojování…",
+  "smartScaleScanning": "Vyhledávání…",
+  "smartScaleDisconnected": "Odpojeno",
+  "smartScalePermissionDenied": "Oprávnění Bluetooth bylo zamítnuto",
+  "smartScaleBluetoothOff": "Bluetooth je vypnuté",
+  "smartScaleError": "Připojení se nezdařilo",
+  "smartScaleWaiting": "Váha: čeká na hmotnost",
+  "smartScaleUseGrams": "Nastavte váhu na gramy",
+  "smartScaleReading": "Váha: {value} g",
+  "settingsSmartScaleSubtitle": "Připojit nutriční váhu COSORI"
 }

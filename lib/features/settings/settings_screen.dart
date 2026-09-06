@@ -474,6 +474,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => _openFoodSourcesScreen(context),
                   ),
                   _SettingsTile(
+                    identifier: 'settings-smart-scale',
+                    palette: palette,
+                    icon: Icons.scale_rounded,
+                    title: S.of(context).smartScaleTitle,
+                    subtitle: S.of(context).settingsSmartScaleSubtitle,
+                    showChevron: true,
+                    onTap: () => Navigator.of(context).pushNamed(NavigationOptions.smartScaleRoute),
+                  ),
+                  _SettingsTile(
                     identifier: 'settings-health-sync',
                     palette: palette,
                     icon: Icons.favorite_rounded,

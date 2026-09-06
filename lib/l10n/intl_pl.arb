@@ -1218,5 +1218,22 @@
   "healthSyncDisclosureContinueAction": "Dalej",
   "healthSyncUnavailableLabel": "Dane zdrowotne nie są dostępne na tym urządzeniu. Import treningów wymaga Health Connect na Androidzie lub Apple Health na iOS.",
   "sourcesEnergyCompensationTitle": "Zaliczanie kalorii z treningu",
-  "sourcesEnergyCompensationDescription": "Zaimportowane treningi są zaliczane z mniejszą energią, niż raportuje urządzenie. Ludzie kompensują wysiłek, spalając mniej kalorii przez resztę dnia — średnio około 28%, a przy wyższej zawartości tkanki tłuszczowej więcej. Sugerowana wartość pochodzi z tych badań i możesz ją zmienić w Ustawieniach → Synchronizacja zdrowia. Sama energia pochodzi z aplikacji lub urządzenia, które zarejestrowało trening, i nie jest obliczana wzorem MET w aplikacji."
+  "sourcesEnergyCompensationDescription": "Zaimportowane treningi są zaliczane z mniejszą energią, niż raportuje urządzenie. Ludzie kompensują wysiłek, spalając mniej kalorii przez resztę dnia — średnio około 28%, a przy wyższej zawartości tkanki tłuszczowej więcej. Sugerowana wartość pochodzi z tych badań i możesz ją zmienić w Ustawieniach → Synchronizacja zdrowia. Sama energia pochodzi z aplikacji lub urządzenia, które zarejestrowało trening, i nie jest obliczana wzorem MET w aplikacji.",
+  "smartScaleTitle": "Inteligentna waga",
+  "smartScaleDescription": "Połącz zgodną wagę kuchenną COSORI. Pomiar pozostaje na tym urządzeniu, a VeSync nie jest wymagany.",
+  "smartScaleScanAction": "Szukaj wagi",
+  "smartScaleReconnectAction": "Połącz ponownie",
+  "smartScaleForgetAction": "Zapomnij wagę",
+  "smartScaleWakeHint": "Włącz wagę i trzymaj ją w pobliżu podczas wyszukiwania.",
+  "smartScaleConnected": "Połączono",
+  "smartScaleConnecting": "Łączenie…",
+  "smartScaleScanning": "Wyszukiwanie…",
+  "smartScaleDisconnected": "Rozłączono",
+  "smartScalePermissionDenied": "Odmówiono dostępu do Bluetooth",
+  "smartScaleBluetoothOff": "Bluetooth jest wyłączony",
+  "smartScaleError": "Nie można połączyć",
+  "smartScaleWaiting": "Waga: oczekiwanie na pomiar",
+  "smartScaleUseGrams": "Ustaw wagę na gramy",
+  "smartScaleReading": "Waga: {value} g",
+  "settingsSmartScaleSubtitle": "Połącz wagę kuchenną COSORI"
 }

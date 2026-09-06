@@ -1,0 +1,9 @@
+[
+  {"plaintext": "00000000020000", "value": 0.0, "unit": "grams", "stable": false},
+  {"plaintext": "008c0000020001", "value": 14.0, "unit": "grams", "stable": true},
+  {"plaintext": "00260700020001", "value": 183.0, "unit": "grams", "stable": true},
+  {"plaintext": "00c80000020001", "value": 20.0, "unit": "grams", "stable": true},
+  {"plaintext": "00b40000030101", "value": 18.0, "unit": "millilitres", "stable": true},
+  {"plaintext": "00400100040101", "value": 3.2, "unit": "fluidOunces", "stable": true},
+  {"plaintext": "017c0100040101", "value": -3.8, "unit": "fluidOunces", "stable": true}
+]

@@ -14,6 +14,7 @@ import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_b
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
+import 'package:opennutritracker/features/smart_scale/presentation/widgets/meal_scale_control.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 class MealDetailBottomSheet extends StatefulWidget {
@@ -26,6 +27,9 @@ class MealDetailBottomSheet extends StatefulWidget {
   final String selectedUnit;
 
   final Function(String?, String?) onQuantityOrUnitChanged;
+  final bool useScale;
+  final bool showScale;
+  final ValueChanged<bool> onScaleActiveChanged;
 
   const MealDetailBottomSheet({
     super.key,
@@ -36,6 +40,9 @@ class MealDetailBottomSheet extends StatefulWidget {
     required this.onQuantityOrUnitChanged,
     required this.mealDetailBloc,
     required this.selectedUnit,
+    required this.useScale,
+    this.showScale = true,
+    required this.onScaleActiveChanged,
   });
 
   @override
@@ -48,7 +55,6 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
   @override
   void initState() {
     super.initState();
-    widget.quantityTextController.addListener(_onQuantityChanged);
     _quantityFocusNode.addListener(_onQuantityFocusChanged);
   }
 
@@ -56,7 +62,6 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
   void dispose() {
     _quantityFocusNode.removeListener(_onQuantityFocusChanged);
     _quantityFocusNode.dispose();
-    widget.quantityTextController.removeListener(_onQuantityChanged);
     super.dispose();
   }
 
@@ -77,18 +82,26 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     );
   }
 
-  void _onQuantityChanged() {
-    widget.onQuantityOrUnitChanged(
-      widget.quantityTextController.text,
-      widget.selectedUnit,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final productMissingRequiredInfo = _hasRequiredProductInfoMissing();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final unitItems = <DropdownMenuItem<String>>[
+      if (widget.product.scalableServingQuantity != null)
+        _getServingDropdownItem(context),
+      if (widget.product.isSolid ||
+          !widget.product.isLiquid && !widget.product.isSolid)
+        ..._getSolidUnitDropdownItems(context),
+      if (widget.product.isLiquid ||
+          !widget.product.isLiquid && !widget.product.isSolid)
+        ..._getLiquidUnitDropdownItems(context),
+      ..._getOtherDropdownItems(context),
+    ];
+    final effectiveSelectedUnit =
+        unitItems.any((item) => item.value == widget.selectedUnit)
+        ? widget.selectedUnit
+        : unitItems.first.value;
     return BottomSheet(
       elevation: 0,
       onClosing: () {},
@@ -121,6 +134,11 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                               controller: widget.quantityTextController,
                               focusNode: _quantityFocusNode,
                               onTap: _selectAllQuantityText,
+                              onChanged: (value) =>
+                                  widget.onQuantityOrUnitChanged(
+                                    value,
+                                    widget.selectedUnit,
+                                  ),
                               keyboardType: TextInputType.numberWithOptions(
                                 decimal: true,
                               ),
@@ -142,29 +160,15 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                             child: DropdownButtonFormField(
                               isExpanded: true,
                               itemHeight: null,
-                              initialValue: widget.selectedUnit,
-                              key: ValueKey(widget.selectedUnit),
+                              initialValue: effectiveSelectedUnit,
+                              key: ValueKey(effectiveSelectedUnit),
                               decoration: InputDecoration(
                                 border: const OutlineInputBorder(
                                   borderRadius: Dimens.borderRadiusM,
                                 ),
                                 labelText: S.of(context).unitLabel,
                               ),
-                              items: <DropdownMenuItem<String>>[
-                                // #629: a serving the app cannot scale
-                                // is a no-op dressed as a unit.
-                                if (widget.product.scalableServingQuantity != null)
-                                  _getServingDropdownItem(context),
-                                if (widget.product.isSolid ||
-                                    !widget.product.isLiquid &&
-                                        !widget.product.isSolid)
-                                  ..._getSolidUnitDropdownItems(context),
-                                if (widget.product.isLiquid ||
-                                    !widget.product.isLiquid &&
-                                        !widget.product.isSolid)
-                                  ..._getLiquidUnitDropdownItems(context),
-                                ..._getOtherDropdownItems(context),
-                              ],
+                              items: unitItems,
                               onChanged: (value) {
                                 widget.onQuantityOrUnitChanged(
                                   widget.quantityTextController.text,
@@ -175,6 +179,11 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                           ),
                         ],
                       ),
+                      if (widget.showScale)
+                        MealScaleControl(
+                          active: widget.useScale,
+                          onActiveChanged: widget.onScaleActiveChanged,
+                        ),
                       if (!productMissingRequiredInfo) ...[
                         const SizedBox(height: Dimens.spacing12),
                         Align(
@@ -184,11 +193,18 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                             children: [
                               // Quick-quantity presets — one tap to a common
                               // serving size instead of typing.
-                              for (final preset in const [50, 100, 150, 200, 250])
+                              for (final preset in const [
+                                50,
+                                100,
+                                150,
+                                200,
+                                250,
+                              ])
                                 ActionChip(
                                   label: Text('$preset'),
                                   onPressed: () {
-                                    widget.quantityTextController.text = '$preset';
+                                    widget.quantityTextController.text =
+                                        '$preset';
                                     widget.onQuantityOrUnitChanged(
                                       '$preset',
                                       widget.selectedUnit,
@@ -388,11 +404,7 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
         : '${S.of(context).servingLabel} (${widget.product.servingQuantity} ${widget.product.servingUnit})';
     return DropdownMenuItem(
       value: UnitDropdownItem.serving.toString(),
-      child: Text(
-        servingText,
-        overflow: TextOverflow.ellipsis,
-        maxLines: 1,
-      ),
+      child: Text(servingText, overflow: TextOverflow.ellipsis, maxLines: 1),
     );
   }
 

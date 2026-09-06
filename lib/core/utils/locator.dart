@@ -131,6 +131,9 @@ import 'package:opennutritracker/features/settings/domain/usecase/import_recipes
 import 'package:opennutritracker/features/settings/presentation/bloc/custom_meals_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/export_import_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:opennutritracker/features/smart_scale/data/cosori_ble_scale_repository.dart';
+import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
+import 'package:opennutritracker/features/smart_scale/presentation/bloc/smart_scale_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final locator = GetIt.instance;
@@ -205,6 +208,9 @@ Future<void> initLocator() async {
   // Notification service (#312)
   locator.registerLazySingleton<NotificationService>(
     () => NotificationService(),
+  );
+  locator.registerLazySingleton<ScaleRepository>(
+    () => CosoriBleScaleRepository(),
   );
 
   // Cache manager
@@ -321,6 +327,9 @@ Future<void> initLocator() async {
       locator(),
       locator(),
     ),
+  );
+  locator.registerFactory<SmartScaleBloc>(
+    () => SmartScaleBloc(locator<ScaleRepository>()),
   );
   locator.registerFactory<ScannerBloc>(() => ScannerBloc(locator(), locator()));
   locator.registerFactory<EditMealBloc>(

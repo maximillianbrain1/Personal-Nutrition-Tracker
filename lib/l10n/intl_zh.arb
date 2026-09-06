@@ -1219,5 +1219,22 @@
   "healthSyncDisclosureContinueAction": "继续",
   "healthSyncUnavailableLabel": "此设备上无法使用健康数据。导入锻炼需要 Android 上的 Health Connect 或 iOS 上的 Apple Health。",
   "sourcesEnergyCompensationTitle": "锻炼热量计入比例",
-  "sourcesEnergyCompensationDescription": "导入的锻炼计入的热量少于设备报告的数值。人体会在一天中的其余时间少消耗热量来补偿运动，平均约为 28%，体脂率越高补偿越多。建议值来自该研究，你可以在设置 → 健康同步中修改。热量数值由记录该锻炼的应用或设备提供，并非由应用内的 MET 公式计算。"
+  "sourcesEnergyCompensationDescription": "导入的锻炼计入的热量少于设备报告的数值。人体会在一天中的其余时间少消耗热量来补偿运动，平均约为 28%，体脂率越高补偿越多。建议值来自该研究，你可以在设置 → 健康同步中修改。热量数值由记录该锻炼的应用或设备提供，并非由应用内的 MET 公式计算。",
+  "smartScaleTitle": "智能秤",
+  "smartScaleDescription": "连接兼容的 COSORI 营养秤。重量数据仅保留在此设备上，无需 VeSync。",
+  "smartScaleScanAction": "扫描体重秤",
+  "smartScaleReconnectAction": "重新连接",
+  "smartScaleForgetAction": "忘记体重秤",
+  "smartScaleWakeHint": "唤醒体重秤，并在扫描时将其放在附近。",
+  "smartScaleConnected": "已连接",
+  "smartScaleConnecting": "正在连接…",
+  "smartScaleScanning": "正在扫描…",
+  "smartScaleDisconnected": "已断开",
+  "smartScalePermissionDenied": "蓝牙权限被拒绝",
+  "smartScaleBluetoothOff": "蓝牙已关闭",
+  "smartScaleError": "无法连接",
+  "smartScaleWaiting": "体重秤：等待重量",
+  "smartScaleUseGrams": "请将体重秤设置为克",
+  "smartScaleReading": "体重秤：{value} 克",
+  "settingsSmartScaleSubtitle": "连接 COSORI 营养秤"
 }

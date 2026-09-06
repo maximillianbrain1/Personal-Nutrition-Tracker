@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,6 +26,11 @@ import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_placeholder.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_title_expanded.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/off_disclaimer.dart';
+import 'package:opennutritracker/features/smart_scale/domain/entity/scale_reading.dart';
+import 'package:opennutritracker/features/smart_scale/domain/entity/scale_food_profile.dart';
+import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
+import 'package:opennutritracker/features/smart_scale/domain/scale_quantity_policy.dart';
+import 'package:opennutritracker/features/smart_scale/presentation/bloc/smart_scale_bloc.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 class MealDetailScreen extends StatefulWidget {
@@ -42,6 +49,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   final log = Logger('ItemDetailScreen');
 
   late MealDetailBloc _mealDetailBloc;
+  SmartScaleBloc? _smartScaleBloc;
+  ScaleRepository? _scaleRepository;
   final _scrollController = ScrollController();
 
   late MealEntity meal;
@@ -57,6 +66,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
   bool _hydrationRequested = false;
   bool _userChangedSelection = false;
+  bool _useScale = true;
 
   // Scroll distance from expandedHeight down to the collapsed SliverAppBar
   // (toolbar + bottom bar): 268-124 with the DailyKcalOverview bottom bar,
@@ -68,6 +78,12 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   @override
   void initState() {
     _mealDetailBloc = locator<MealDetailBloc>();
+    if (locator.isRegistered<ScaleRepository>() &&
+        locator.isRegistered<SmartScaleBloc>()) {
+      _scaleRepository = locator<ScaleRepository>();
+      _smartScaleBloc = locator<SmartScaleBloc>()
+        ..add(const InitializeSmartScaleEvent(connect: true));
+    }
     _loadMicronutrientSetting();
     _scrollController.addListener(_handleScroll);
     super.initState();
@@ -78,6 +94,10 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     _scrollController.removeListener(_handleScroll);
     _scrollController.dispose();
     quantityTextController.dispose();
+    final scaleRepository = _scaleRepository;
+    final smartScaleBloc = _smartScaleBloc;
+    if (scaleRepository != null) unawaited(scaleRepository.disconnect());
+    if (smartScaleBloc != null) unawaited(smartScaleBloc.close());
     super.dispose();
   }
 
@@ -100,6 +120,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     final args =
         ModalRoute.of(context)?.settings.arguments as MealDetailScreenArguments;
     meal = args.mealEntity;
+    _syncScaleFoodProfile();
     _day = args.day;
     intakeTypeEntity = args.intakeTypeEntity;
     _usesImperialUnits = args.usesImperialUnits;
@@ -171,12 +192,20 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   /// against the fuller nutriments while keeping the user's selection.
   void _onMealHydrated(MealEntity full) {
     setState(() => meal = full);
+    _syncScaleFoodProfile();
     if (_userChangedSelection) {
+      var selectedUnit = _mealDetailBloc.state.selectedUnit;
+      if (selectedUnit == UnitDropdownItem.serving.toString() &&
+          full.scalableServingQuantity == null) {
+        selectedUnit = full.isLiquid
+            ? UnitDropdownItem.ml.toString()
+            : UnitDropdownItem.g.toString();
+      }
       _mealDetailBloc.add(
         UpdateKcalEvent(
           meal: meal,
           totalQuantity: quantityTextController.text,
-          selectedUnit: _mealDetailBloc.state.selectedUnit,
+          selectedUnit: selectedUnit,
         ),
       );
     } else {
@@ -186,8 +215,47 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     }
   }
 
+  void _syncScaleFoodProfile() {
+    final repository = _scaleRepository;
+    if (repository == null) return;
+    final nutrients = meal.nutriments;
+    unawaited(
+      repository.setFoodProfile(
+        ScaleFoodProfile(
+          name: meal.name ?? 'Food',
+          nutrientsPer100g: [
+            nutrients.energyKcal100,
+            nutrients.proteins100,
+            nutrients.fat100,
+            nutrients.saturatedFat100,
+            nutrients.transFat100,
+            nutrients.carbohydrates100,
+            nutrients.fiber100,
+            nutrients.sugars100,
+            nutrients.cholesterol100,
+            nutrients.sodium100,
+            nutrients.iron100,
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final smartScaleBloc = _smartScaleBloc;
+    if (smartScaleBloc == null) return _buildScreen(context);
+    return BlocProvider.value(
+      value: smartScaleBloc,
+      child: BlocListener<SmartScaleBloc, SmartScaleState>(
+        listenWhen: (previous, current) => current.reading != previous.reading,
+        listener: (context, state) => _applyScaleReading(state.reading),
+        child: _buildScreen(context),
+      ),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     return BlocListener<MealDetailBloc, MealDetailState>(
       bloc: _mealDetailBloc,
       listenWhen: (prev, curr) =>
@@ -196,7 +264,10 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       child: SafeArea(
         child: Scaffold(
           backgroundColor:
-              (Theme.of(context).brightness == Brightness.dark ? AppPalette.dark : AppPalette.light).canvas,
+              (Theme.of(context).brightness == Brightness.dark
+                      ? AppPalette.dark
+                      : AppPalette.light)
+                  .canvas,
           body: BlocBuilder<MealDetailBloc, MealDetailState>(
             bloc: _mealDetailBloc,
             builder: (context, state) {
@@ -217,22 +288,48 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
               return const Center(child: CircularProgressIndicator());
             },
           ),
-        bottomSheet: BlocSelector<MealDetailBloc, MealDetailState, String>(
-          bloc: _mealDetailBloc,
-          selector: (state) => state.selectedUnit,
-          builder: (context, selectedUnit) {
-            return MealDetailBottomSheet(
-              product: meal,
-              day: _day,
-              intakeTypeEntity: intakeTypeEntity,
-              selectedUnit: selectedUnit,
-              mealDetailBloc: _mealDetailBloc,
-              quantityTextController: quantityTextController,
-              onQuantityOrUnitChanged: onQuantityOrUnitChanged,
-            );
-          },
+          bottomSheet: BlocSelector<MealDetailBloc, MealDetailState, String>(
+            bloc: _mealDetailBloc,
+            selector: (state) => state.selectedUnit,
+            builder: (context, selectedUnit) {
+              return MealDetailBottomSheet(
+                product: meal,
+                day: _day,
+                intakeTypeEntity: intakeTypeEntity,
+                selectedUnit: selectedUnit,
+                mealDetailBloc: _mealDetailBloc,
+                quantityTextController: quantityTextController,
+                onQuantityOrUnitChanged: onQuantityOrUnitChanged,
+                useScale: _useScale,
+                showScale: _smartScaleBloc != null,
+                onScaleActiveChanged: (active) {
+                  setState(() => _useScale = active);
+                  if (active) {
+                    _smartScaleBloc?.add(const ConnectSelectedScaleEvent());
+                  }
+                },
+              );
+            },
           ),
         ),
+      ),
+    );
+  }
+
+  void _applyScaleReading(ScaleReading? reading) {
+    if (!_useScale || reading == null) return;
+    final grams = mealQuantityFromScale(reading);
+    if (grams == null) return;
+    _userChangedSelection = true;
+    quantityTextController.value = TextEditingValue(
+      text: grams,
+      selection: TextSelection.collapsed(offset: grams.length),
+    );
+    _mealDetailBloc.add(
+      UpdateKcalEvent(
+        meal: meal,
+        totalQuantity: grams,
+        selectedUnit: UnitDropdownItem.g.toString(),
       ),
     );
   }
@@ -269,10 +366,9 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
             duration: const Duration(milliseconds: 200),
             child: Text(
               meal.name ?? '',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -286,9 +382,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
           ),
           flexibleSpace: FlexibleSpaceBar(
             background: Padding(
-              padding: EdgeInsets.only(
-                bottom: dayKcalGoal > 0 ? 68 : 0,
-              ),
+              padding: EdgeInsets.only(bottom: dayKcalGoal > 0 ? 68 : 0),
               child: MealTitleExpanded(
                 meal: meal,
                 usesImperialUnits: _usesImperialUnits,
@@ -355,9 +449,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                     children: [
                       Text(
                         EnergyDisplay.formatWithUnit(context, totalKcal),
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
+                        style: Theme.of(context).textTheme.headlineSmall
                             ?.copyWith(fontWeight: FontWeight.w800),
                       ),
                       MealValueUnitText(
@@ -365,8 +457,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                         meal: meal,
                         displayUnit:
                             selectedUnit == UnitDropdownItem.serving.toString()
-                                ? meal.servingUnit
-                                : selectedUnit,
+                            ? meal.servingUnit
+                            : selectedUnit,
                         usesImperialUnits: _usesImperialUnits,
                         textStyle: Theme.of(context).textTheme.bodyMedium,
                         prefix: ' / ',
@@ -435,6 +527,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
       return;
     }
     _userChangedSelection = true;
+    if (_useScale) setState(() => _useScale = false);
     _mealDetailBloc.add(
       UpdateKcalEvent(
         meal: meal,
@@ -469,4 +562,3 @@ class MealDetailScreenArguments {
     this.usesImperialUnits,
   );
 }
-
