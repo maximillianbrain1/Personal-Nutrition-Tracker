@@ -115,6 +115,23 @@ class IntakeDataSource {
     return [...custom, ...others].take(number).toList();
   }
 
+  /// A bounded newest-first window for local recommendation aggregation.
+  ///
+  /// Hive does not provide a date index. Reading backwards with `getAt`
+  /// avoids materialising the user's entire diary whenever Add Food opens;
+  /// copied/imported records are sorted inside the bounded window afterward.
+  Future<List<IntakeDBO>> getRecommendationHistory({int number = 750}) async {
+    final result = <IntakeDBO>[];
+    for (var index = _intakeBox.length - 1;
+        index >= 0 && result.length < number;
+        index--) {
+      final intake = _intakeBox.getAt(index);
+      if (intake != null) result.add(intake);
+    }
+    result.sort((a, b) => b.dateTime.compareTo(a.dateTime));
+    return result;
+  }
+
   Future<List<IntakeDBO>> getCustomMealIntakes() async {
     return _intakeBox.values.where((dbo) => dbo.meal.source == MealSourceDBO.custom).toList();
   }

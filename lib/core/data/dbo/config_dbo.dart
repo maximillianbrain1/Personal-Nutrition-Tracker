@@ -181,6 +181,11 @@ class ConfigDBO extends HiveObject {
   // existed before the field did — exactly the users the notice is for.
   @HiveField(37)
   int? policyNoticeRevisionSeen;
+  // Per-profile stable food keys explicitly starred in Add Food. The meal
+  // snapshot continues to come from bounded diary history, avoiding another
+  // source of nutrition truth. Null is an empty set for existing installs.
+  @HiveField(39)
+  List<String>? favoriteMealKeys;
 
   ConfigDBO(
     this.hasAcceptedDisclaimer,
@@ -219,6 +224,7 @@ class ConfigDBO extends HiveObject {
     this.healthDeletedExternalIds,
     this.policyNoticeRevisionSeen,
     this.healthDeletedWorkouts,
+    this.favoriteMealKeys,
   });
 
   factory ConfigDBO.empty() =>
@@ -233,6 +239,7 @@ class ConfigDBO extends HiveObject {
     usesImperialFoodUnits: entity.usesImperialFoodUnits,
     usesImperialHeightUnits: entity.usesImperialHeightUnits,
     bodyWeightUnitIndex: entity.bodyWeightUnit.index,
+    favoriteMealKeys: entity.favoriteMealKeys.toList(growable: false),
   );
 
   factory ConfigDBO.fromJson(Map<String, dynamic> json) =>

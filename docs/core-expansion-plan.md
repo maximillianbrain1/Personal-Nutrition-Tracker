@@ -92,3 +92,46 @@ documented here, and committed before the next phase.
   The simulator reached onboarding; its optional demo-data bootstrap remained
   in a loading state, so interactive seeded-history verification was not
   available in that run.
+
+## Phase 2 result — local smart foods
+
+Add Food now derives three mutually exclusive groups from diary history:
+**Suggested for you**, **Recently**, and **Favorites**. A stable key combines
+the source and food code, falling back to normalized name plus brand, so the
+same food cannot occupy more than one group. Favorites are explicit,
+per-profile keys stored as optional Hive field 39; older databases therefore
+read an empty set without a migration. The food snapshot and its nutrition
+remain sourced from diary history rather than being duplicated in config.
+
+The history read is capped at the 750 newest Hive records and cached for 30
+seconds by a singleton use case. The entire diary is never materialized just
+for opening search. Ranking is pure, local, deterministic, and normalized:
+
+```text
+score = 0.22 * exp(-ageDays / 30)
+      + 0.20 * log(1 + count) / log(1 + largestCount)
+      + 0.32 * (logs in requested meal / all logs)
+      + 0.08 * mean(exp(-circularHourDistance / 4))
+      + 0.06 * smoothed weekday share
+      + 0.05 * recent consecutive-day streak / 7
+      + 0.20 when manually favorited
+```
+
+Ties use the stable food key. Favorites are allocated first, then the six
+highest-scoring non-favorites, then newest remaining foods, which guarantees
+cross-section deduplication. The displayed “Usually” quantity is the median of
+the nine newest logs in the requested meal when at least two exist, otherwise
+the nine newest logs overall. The modal unit is retained and the stored base
+quantity is converted back for the editable meal-detail form, so isolated
+outliers do not dominate and scale-assisted editing still uses the existing
+path.
+
+The acceptance fixture (12 egg breakfasts, 10 yogurt breakfasts, chicken
+mostly at lunch, rice at dinner) ranks eggs/yogurt first at breakfast and rice
+first at dinner; a 1,000 g yogurt outlier leaves its usual amount at 185 g.
+Focused recommendation, recipe-search compatibility, localization, and COSORI
+tests pass, and `flutter analyze` is clean. The complete suite reaches 2,190
+passes with only the recorded baseline IPv6 failure. The iOS develop simulator
+build succeeds. Manual simulator verification with sample history showed both
+deduplicated sections and favorite controls, and opening Brown rice carried its
+displayed usual 520 g into the editable quantity field.

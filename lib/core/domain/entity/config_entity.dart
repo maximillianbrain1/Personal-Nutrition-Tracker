@@ -87,6 +87,9 @@ class ConfigEntity extends Equatable {
   // always enabled and never appears here.
   final Map<String, bool> foodSourceToggles;
 
+  /// Stable keys of foods the active profile explicitly starred.
+  final Set<String> favoriteMealKeys;
+
   /// True only when the active profile holds sample data seeded from the
   /// onboarding "try it with sample data" link, not a real user's own
   /// data — drives the Home screen's demo-mode banner. See
@@ -256,6 +259,7 @@ class ConfigEntity extends Equatable {
     this.accentColor,
     this.scannerPortraitLock,
     this.foodSourceToggles = const <String, bool>{},
+    this.favoriteMealKeys = const <String>{},
     this.isDemoData = false,
     this.healthImportEnabled = false,
     this.healthWorkoutKcalMultiplier,
@@ -371,6 +375,9 @@ class ConfigEntity extends Equatable {
     foodSourceToggles: dbo.foodSourceToggles != null
         ? Map<String, bool>.from(dbo.foodSourceToggles!)
         : const <String, bool>{},
+    favoriteMealKeys: dbo.favoriteMealKeys != null
+        ? Set<String>.from(dbo.favoriteMealKeys!)
+        : const <String>{},
     isDemoData: dbo.isDemoData ?? false,
     healthImportEnabled: dbo.healthImportEnabled ?? false,
     healthWorkoutKcalMultiplier: _normaliseHealthMultiplier(
@@ -481,6 +488,7 @@ class ConfigEntity extends Equatable {
     accentColor,
     scannerPortraitLock,
     foodSourceToggles,
+    favoriteMealKeys,
     isDemoData,
     healthImportEnabled,
     healthWorkoutKcalMultiplier,

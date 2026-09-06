@@ -13,7 +13,8 @@ import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 ///   active;
 /// - the **per-profile** [HiveDBProvider.configBox] holds the personal
 ///   nutrition goals (kcal adjustment, macro split, per-meal kcal shares and
-///   the daily water goal) plus the health-import settings (opt-in flag,
+///   the daily water goal), favorite foods, plus the health-import settings
+///   (opt-in flag,
 ///   calorie-credit multiplier, import watermark), which differ from one
 ///   profile to the next. The health settings belong here because the
 ///   activity box they write into is itself per-profile
@@ -61,6 +62,7 @@ class ConfigDataSource {
       merged.healthLastImportAt = profile.healthLastImportAt;
       merged.healthDeletedExternalIds = profile.healthDeletedExternalIds;
       merged.healthDeletedWorkouts = profile.healthDeletedWorkouts;
+      merged.favoriteMealKeys = profile.favoriteMealKeys;
     } else {
       // Explicitly clear personal fields so they don't leak from the
       // app box after a profile reset. A fresh profile therefore reads as
@@ -77,6 +79,7 @@ class ConfigDataSource {
       merged.healthLastImportAt = null;
       merged.healthDeletedExternalIds = null;
       merged.healthDeletedWorkouts = null;
+      merged.favoriteMealKeys = null;
     }
     return merged;
   }
@@ -252,6 +255,12 @@ class ConfigDataSource {
   Future<void> setConfigMealKcalSharesPct(Map<String, int> shares) async {
     // Copy into a fresh map so Hive sees a distinct object reference on save.
     await _update((c) => c.mealKcalSharesPct = Map<String, int>.from(shares));
+  }
+
+  Future<void> setFavoriteMealKeys(Set<String> keys) async {
+    await _update(
+      (c) => c.favoriteMealKeys = keys.toList(growable: false)..sort(),
+    );
   }
 
   Future<String?> getCustomMealFormMode() async =>

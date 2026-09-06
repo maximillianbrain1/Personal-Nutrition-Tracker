@@ -14,6 +14,7 @@ import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dar
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/add_meal/util/food_emoji_resolver.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
+import 'package:opennutritracker/features/meal_detail/util/meal_quantity_converter.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 class MealItemCard extends StatelessWidget {
@@ -21,6 +22,10 @@ class MealItemCard extends StatelessWidget {
   final AddMealType addMealType;
   final MealEntity mealEntity;
   final bool usesImperialUnits;
+  final double? usualBaseAmount;
+  final String? usualUnit;
+  final bool? isFavorite;
+  final ValueChanged<bool>? onFavoriteChanged;
 
   const MealItemCard({
     super.key,
@@ -28,6 +33,10 @@ class MealItemCard extends StatelessWidget {
     required this.mealEntity,
     required this.addMealType,
     required this.usesImperialUnits,
+    this.usualBaseAmount,
+    this.usualUnit,
+    this.isFavorite,
+    this.onFavoriteChanged,
   });
 
   @override
@@ -78,10 +87,42 @@ class MealItemCard extends StatelessWidget {
                   ),
                   const SizedBox(height: Dimens.spacing4),
                   _buildSubtitle(context, palette, accent, isRecipe),
+                  if (usualBaseAmount != null && usualUnit != null) ...[
+                    const SizedBox(height: Dimens.spacing4),
+                    Text(
+                      S.of(context).usualAmountLabel(
+                            _formatQuantity(
+                              convertBaseQuantityToSelectedUnit(
+                                usualBaseAmount!,
+                                usualUnit!,
+                                mealEntity,
+                              ),
+                            ),
+                            usualUnit!,
+                          ),
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: palette.textMuted,
+                          ),
+                    ),
+                  ],
                 ],
               ),
             ),
             const SizedBox(width: Dimens.spacing8),
+            if (isFavorite != null && onFavoriteChanged != null)
+              Semantics(
+                identifier: 'meal-item-favorite',
+                child: IconButton(
+                  tooltip: isFavorite!
+                      ? S.of(context).removeFavoriteLabel
+                      : S.of(context).addFavoriteLabel,
+                  onPressed: () => onFavoriteChanged!(!isFavorite!),
+                  icon: Icon(
+                    isFavorite! ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    color: isFavorite! ? accent : palette.textMuted,
+                  ),
+                ),
+              ),
             Semantics(
               identifier: 'meal-item-add',
               child: IconButton(
@@ -226,7 +267,20 @@ class MealItemCard extends StatelessWidget {
         addMealType.getIntakeType(),
         day,
         usesImperialUnits,
+        initialUnit: usualUnit,
+        initialQuantity: usualBaseAmount != null && usualUnit != null
+            ? convertBaseQuantityToSelectedUnit(
+                usualBaseAmount!,
+                usualUnit!,
+                mealEntity,
+              )
+            : null,
       ),
     );
+  }
+
+  String _formatQuantity(double value) {
+    final fixed = value.toStringAsFixed(2);
+    return fixed.replaceFirst(RegExp(r'\.?0+$'), '');
   }
 }

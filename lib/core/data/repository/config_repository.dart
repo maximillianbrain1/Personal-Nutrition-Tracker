@@ -126,6 +126,10 @@ class ConfigRepository {
     await _configDataSource.setConfigMealKcalSharesPct(shares);
   }
 
+  Future<void> setFavoriteMealKeys(Set<String> keys) async {
+    await _configDataSource.setFavoriteMealKeys(keys);
+  }
+
   Future<String?> getCustomMealFormMode() async {
     return await _configDataSource.getCustomMealFormMode();
   }

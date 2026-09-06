@@ -6,10 +6,25 @@ abstract class RecentMealEvent extends Equatable {
 
 class LoadRecentMealEvent extends RecentMealEvent {
   final String searchString;
+  final IntakeTypeEntity targetType;
+  final bool forceRefresh;
 
-  /// an empty `searchString` will load all RecentMeal
-  const LoadRecentMealEvent({required this.searchString});
+  const LoadRecentMealEvent({
+    required this.searchString,
+    this.targetType = IntakeTypeEntity.breakfast,
+    this.forceRefresh = false,
+  });
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [searchString, targetType, forceRefresh];
+}
+
+class ToggleFavoriteMealEvent extends RecentMealEvent {
+  final String key;
+  final bool favorite;
+
+  const ToggleFavoriteMealEvent({required this.key, required this.favorite});
+
+  @override
+  List<Object?> get props => [key, favorite];
 }

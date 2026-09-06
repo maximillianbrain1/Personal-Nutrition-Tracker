@@ -62,6 +62,13 @@ class IntakeRepository {
         .toList();
   }
 
+  Future<List<IntakeEntity>> getRecommendationHistory({int number = 750}) async {
+    final intakes = await _intakeDataSource.getRecommendationHistory(
+      number: number,
+    );
+    return intakes.map(IntakeEntity.fromIntakeDBO).toList(growable: false);
+  }
+
   Future<IntakeEntity?> getIntakeById(String intakeId) async {
     final result = await _intakeDataSource.getIntakeById(intakeId);
     return result == null ? null : IntakeEntity.fromIntakeDBO(result);

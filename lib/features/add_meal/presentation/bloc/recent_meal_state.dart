@@ -15,16 +15,23 @@ class RecentMealLoadingState extends RecentMealState {
 }
 
 class RecentMealLoadedState extends RecentMealState {
-  final List<MealEntity> recentMeals;
+  final FoodSuggestionSections sections;
   final bool usesImperialUnits;
 
   const RecentMealLoadedState({
-    required this.recentMeals,
+    required this.sections,
     this.usesImperialUnits = false,
   });
 
+  /// Flat compatibility view for recipe ingredient search.
+  List<MealEntity> get recentMeals => [
+    ...sections.suggested.map((item) => item.meal),
+    ...sections.recent.map((item) => item.meal),
+    ...sections.favorites.map((item) => item.meal),
+  ];
+
   @override
-  List<Object?> get props => [recentMeals, usesImperialUnits];
+  List<Object?> get props => [sections, usesImperialUnits];
 }
 
 class RecentMealFailedState extends RecentMealState {

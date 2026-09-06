@@ -5,6 +5,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/food_suggestion_entity.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/add_meal/presentation/bloc/add_meal_bloc.dart';
 import 'package:opennutritracker/features/add_meal/presentation/screens/bulk_add_screen.dart';
@@ -162,7 +163,13 @@ class _AddMealScreenState extends State<AddMealScreen> {
   }
 
   void _onRecentMealsRefreshButtonPressed() {
-    _recentMealBloc.add(const LoadRecentMealEvent(searchString: ""));
+    _recentMealBloc.add(
+      LoadRecentMealEvent(
+        searchString: '',
+        targetType: _mealType.getIntakeType(),
+        forceRefresh: true,
+      ),
+    );
   }
 
   /// Resolves the source to search for a query: an empty query always returns
@@ -203,7 +210,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       _foodBloc.add(LoadFoodEvent(searchString: inputText));
     }
     if (source == _SearchSource.recent) {
-      _recentMealBloc.add(LoadRecentMealEvent(searchString: inputText));
+      _loadSmartFoods(inputText);
     }
   }
 
@@ -221,7 +228,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
       _foodBloc.add(SearchFoodInputChangedEvent(searchString: inputText));
     }
     if (source == _SearchSource.recent) {
-      _recentMealBloc.add(LoadRecentMealEvent(searchString: inputText));
+      _loadSmartFoods(inputText);
     }
   }
 
@@ -235,8 +242,17 @@ class _AddMealScreenState extends State<AddMealScreen> {
       _foodBloc.add(LoadFoodEvent(searchString: query));
     }
     if (source == _SearchSource.recent) {
-      _recentMealBloc.add(LoadRecentMealEvent(searchString: query));
+      _loadSmartFoods(query);
     }
+  }
+
+  void _loadSmartFoods(String query) {
+    _recentMealBloc.add(
+      LoadRecentMealEvent(
+        searchString: query,
+        targetType: _mealType.getIntakeType(),
+      ),
+    );
   }
 
   Widget _buildSourceChips(BuildContext context, AppPalette palette) {
@@ -466,7 +482,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
           bloc: _recentMealBloc,
           builder: (context, state) {
             if (state is RecentMealInitial) {
-              _recentMealBloc.add(const LoadRecentMealEvent(searchString: ""));
+              _loadSmartFoods('');
               return const SizedBox();
             } else if (state is RecentMealLoadingState) {
               return const Padding(
@@ -474,19 +490,34 @@ class _AddMealScreenState extends State<AddMealScreen> {
                 child: CircularProgressIndicator(),
               );
             } else if (state is RecentMealLoadedState) {
-              return state.recentMeals.isNotEmpty
-                  ? ListView.builder(
-                      itemCount: state.recentMeals.length,
-                      itemBuilder: (context, index) {
-                        return MealItemCard(
-                          day: _day,
-                          mealEntity: state.recentMeals[index],
-                          addMealType: _mealType,
-                          usesImperialUnits: state.usesImperialUnits,
-                        );
-                      },
-                    )
-                  : const NoResultsWidget();
+              final sections = state.sections;
+              if (sections.suggested.isEmpty &&
+                  sections.recent.isEmpty &&
+                  sections.favorites.isEmpty) {
+                return const NoResultsWidget();
+              }
+              return ListView(
+                children: [
+                  ..._smartSection(
+                    context,
+                    S.of(context).suggestedForYouLabel,
+                    sections.suggested,
+                    state.usesImperialUnits,
+                  ),
+                  ..._smartSection(
+                    context,
+                    S.of(context).recentlyAddedLabel,
+                    sections.recent,
+                    state.usesImperialUnits,
+                  ),
+                  ..._smartSection(
+                    context,
+                    S.of(context).favoritesLabel,
+                    sections.favorites,
+                    state.usesImperialUnits,
+                  ),
+                ],
+              );
             } else if (state is RecentMealFailedState) {
               return ErrorDialog(
                 errorText: S.of(context).noMealsRecentlyAddedLabel,
@@ -497,6 +528,44 @@ class _AddMealScreenState extends State<AddMealScreen> {
           },
         );
     }
+  }
+
+  List<Widget> _smartSection(
+    BuildContext context,
+    String title,
+    List<FoodSuggestionEntity> items,
+    bool usesImperialUnits,
+  ) {
+    if (items.isEmpty) return const [];
+    return [
+      Padding(
+        padding: const EdgeInsets.only(
+          top: Dimens.spacing16,
+          bottom: Dimens.spacing4,
+        ),
+        child: Text(
+          title,
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+        ),
+      ),
+      for (final item in items)
+        MealItemCard(
+          day: _day,
+          mealEntity: item.meal,
+          addMealType: _mealType,
+          usesImperialUnits: usesImperialUnits,
+          usualBaseAmount: item.usualBaseAmount,
+          usualUnit: item.usualUnit,
+          isFavorite: item.isFavorite,
+          onFavoriteChanged: (favorite) {
+            _recentMealBloc.add(
+              ToggleFavoriteMealEvent(key: item.key, favorite: favorite),
+            );
+          },
+        ),
+    ];
   }
 
   void _onBarcodeIconPressed() {
