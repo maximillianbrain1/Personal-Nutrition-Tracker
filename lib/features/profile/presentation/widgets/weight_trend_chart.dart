@@ -18,6 +18,7 @@ class WeightTrendChart extends StatelessWidget {
   final BodyWeightUnit bodyWeightUnit;
   final double? targetWeightKg;
   final int windowDays;
+  final DateTime? endDate;
   final double chartHeight;
 
   const WeightTrendChart({
@@ -26,6 +27,7 @@ class WeightTrendChart extends StatelessWidget {
     required this.bodyWeightUnit,
     required this.targetWeightKg,
     this.windowDays = 30,
+    this.endDate,
     this.chartHeight = 220,
   });
 
@@ -47,7 +49,7 @@ class WeightTrendChart extends StatelessWidget {
     final theme = Theme.of(context);
     final lineColor = theme.colorScheme.primary;
 
-    final now = DateTime.now();
+    final now = endDate ?? DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     // windowDays days ending today (today sits at the right edge), matching
     // how the calorie/water charts window their range.

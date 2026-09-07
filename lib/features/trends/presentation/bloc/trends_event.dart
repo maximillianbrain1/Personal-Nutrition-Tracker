@@ -8,12 +8,13 @@ abstract class TrendsEvent extends Equatable {
 }
 
 class LoadTrendsEvent extends TrendsEvent {
-  /// Window for the calorie and macro trends, in days (7, 30 or 90). The
-  /// on-track streak is always the most recent 7 days within the window.
+  /// Window in days: 7, 30, 90, 0 for all history, or -1 with custom dates.
   final int rangeDays;
+  final DateTime? customStart;
+  final DateTime? customEnd;
 
-  const LoadTrendsEvent({this.rangeDays = 7});
+  const LoadTrendsEvent({this.rangeDays = 7, this.customStart, this.customEnd});
 
   @override
-  List<Object?> get props => [rangeDays];
+  List<Object?> get props => [rangeDays, customStart, customEnd];
 }

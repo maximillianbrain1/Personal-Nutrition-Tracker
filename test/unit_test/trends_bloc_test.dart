@@ -38,7 +38,6 @@ class _FakeGetTrackedDayUsecase implements GetTrackedDayUsecase {
   @override
   Future<TrackedDayEntity?> getTrackedDay(DateTime day) async => null;
 }
-
 /// The bloc pulls the full weight history (getAllEntries) and windows it in
 /// the UI, mirroring the weight-history screen.
 class _FakeGetWeightLogUsecase implements GetWeightLogUsecase {
@@ -220,6 +219,34 @@ void main() {
     test('a fixed range sets windowDays equal to the chip', () async {
       final emitted = await load(const LoadTrendsEvent(rangeDays: 30));
       expect((emitted.last as TrendsLoaded).windowDays, 30);
+    });
+
+    test('a custom range uses its exact inclusive dates', () async {
+      final start = today.subtract(const Duration(days: 20));
+      final end = today.subtract(const Duration(days: 10));
+      final emitted = await load(
+        LoadTrendsEvent(rangeDays: -1, customStart: start, customEnd: end),
+      );
+      final loaded = emitted.last as TrendsLoaded;
+
+      expect(loaded.rangeDays, -1);
+      expect(loaded.windowDays, 11);
+      expect(loaded.periodStart, start);
+      expect(loaded.periodEnd, end);
+      expect(trackedDay.rangeCalls.first.start, start);
+      expect(
+        trackedDay.rangeCalls.first.end,
+        DateTime(end.year, end.month, end.day, 23, 59, 59),
+      );
+    });
+
+    test('a custom sentinel without dates safely falls back to 30 days',
+        () async {
+      final emitted = await load(const LoadTrendsEvent(rangeDays: -1));
+      final loaded = emitted.last as TrendsLoaded;
+
+      expect(loaded.rangeDays, 30);
+      expect(loaded.windowDays, 30);
     });
 
     test('the "All" range (0) spans back to the earliest data', () async {

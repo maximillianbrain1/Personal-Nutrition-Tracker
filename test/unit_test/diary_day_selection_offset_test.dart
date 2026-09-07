@@ -116,6 +116,25 @@ void main() {
         {'20th-midday', '20th-diary-added', '20th-imported'},
       );
     });
+
+    test('analytics range query filters by logical day without losing labels',
+        () async {
+      final result = await dataSource.getIntakesByLogicalDayRange(
+        DateTime(2026, 7, 20),
+        DateTime(2026, 7, 20),
+        dayStartOffsetMinutes: sixAmOffset * 60,
+      );
+
+      expect(
+        result.map((entry) => entry.id).toSet(),
+        {
+          '20th-midday',
+          '20th-diary-added',
+          '20th-imported',
+          '21st-small-hours',
+        },
+      );
+    });
   });
 
   // The Home page asks for "today" rather than a selected day, so it has

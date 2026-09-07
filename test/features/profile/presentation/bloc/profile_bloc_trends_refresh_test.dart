@@ -144,4 +144,39 @@ void main() {
     final event = trendsBloc.addedEvents.single as LoadTrendsEvent;
     expect(event.rangeDays, 7);
   });
+
+  test('updateUser preserves custom Trends dates', () async {
+    final user = UserEntityFixtures.youngSedentaryMaleWantingToMaintainWeight;
+    final start = DateTime(2026, 5, 2);
+    final end = DateTime(2026, 5, 17);
+    trendsBloc = _FakeTrendsBloc(
+      TrendsLoaded(
+        rangeDays: -1,
+        windowDays: 16,
+        days: const <TrackedDayEntity>[],
+        priorWeek: const <TrackedDayEntity>[],
+        weight: const [],
+        bodyWeightUnit: BodyWeightUnit.kg,
+        targetWeightKg: null,
+        waterByDay: const {},
+        waterGoalMl: 2000,
+        periodStart: start,
+        periodEnd: end,
+      ),
+    );
+
+    locator.registerSingleton<HomeBloc>(_FakeHomeBloc());
+    locator.registerSingleton<DiaryBloc>(_FakeDiaryBloc());
+    locator.registerSingleton<CalendarDayBloc>(_FakeCalendarDayBloc());
+    locator.registerSingleton<TrendsBloc>(trendsBloc);
+
+    final profileBloc = buildProfileBloc(user);
+    addTearDown(profileBloc.close);
+    await profileBloc.updateUser(user);
+
+    final event = trendsBloc.addedEvents.single as LoadTrendsEvent;
+    expect(event.rangeDays, -1);
+    expect(event.customStart, start);
+    expect(event.customEnd, end);
+  });
 }

@@ -220,3 +220,56 @@ reaches 2,202 passes with only the recorded baseline zoned-IPv6 failure; all
 including the ML Kit native pods, succeeds and the rebuilt app launches. The
 Mac remained locked, so the camera/review UI could not be interactively driven
 in the simulator; simulator cameras also cannot validate real label capture.
+
+## Phase 5 result — advanced nutrition analytics
+
+Trends now supports 7-, 30-, and 90-day windows plus an explicit custom date
+range. The selected custom dates survive profile, weight, and unit refreshes.
+The existing All option remains available. Charts use the selected period end
+instead of assuming today, so historical custom ranges render consistently.
+
+`NutritionAnalyticsService` owns the calculations outside the widget tree. A
+bounded Hive repository query filters intakes while iterating storage and reads
+only the current and analogous previous period. Logical-day assignment uses the
+configured day-start offset and preserves date-only diary/import labels. The
+service emits `NutritionPeriod`, `NutrientSummary`, `NutrientContribution`,
+`FoodUsageSummary`, and `EnergyBalanceSummary` values consumed by Trends.
+
+Daily averages cover calories, protein, carbohydrate, fat, fiber, sodium, and
+saturated fat. Only days represented by a tracked-day record enter the
+denominator: a tracked day with zero intake remains zero, while a missing diary
+day is omitted. Protein and fiber use minimum semantics; sodium and saturated
+fat use maximum semantics; calories use the app's existing asymmetric target
+window; carbohydrate and fat use a ±10% target range. The UI shows those
+directions/ranges explicitly along with hit counts and consistency percentages.
+
+Nutrient detail screens include a tracked-day chart, comparison with the
+analogous prior period, and exact food contributions calculated from each
+logged quantity (`per100 × amount / 100`). The acceptance fixture totals 180 g
+protein and produces Chicken 90 g / 50%, Eggs 50 g / 27.78%, and Yogurt 40 g /
+22.22%. The overview also offers net carbs only when both carbohydrate and
+fiber data exist. Food analytics reports most frequently logged foods and
+their average logged amount; every core nutrient's detail view provides its
+corresponding top contributors.
+
+The energy/weight card is deliberately descriptive. It compares average logged
+calories with the average tracked calorie target, totals that logged
+difference, shows weight change, and reports a rough body-mass-change energy
+equivalent. The single assumption is centralized as 7,700 kcal/kg in
+`EnergyBalanceSummary.approximateKcalPerKgBodyMass`. The interface states that
+food logs and body weight are imperfect proxies and does not present the values
+as a metabolic measurement.
+
+Deterministic tests cover all seven nutrient averages, exact contribution
+amounts and shares, tracked-zero versus missing days, minimum/maximum/range
+goals, prior-period comparisons, custom inclusive ranges, energy estimates,
+weight change, net carbs, refresh preservation, and the 06:00 logical-day
+boundary. All supported locales contain the new UI strings and `flutter
+analyze` is clean. The complete suite reaches 2,213 passing tests with only the
+same pre-existing zoned link-local IPv6 failure recorded at baseline. All 15
+scale/COSORI-focused tests pass. The iOS develop simulator build succeeds; the
+rebuilt app installs and launches, and a manual simulator walkthrough confirms
+the 7/30/90/custom controls, tracked-day overview, directional targets, net
+carbs, and nutrient-detail navigation. Android remains unavailable because no
+Android SDK is installed. Phase 5 adds derived queries and no persisted fields,
+so it requires no database migration and leaves existing history untouched.

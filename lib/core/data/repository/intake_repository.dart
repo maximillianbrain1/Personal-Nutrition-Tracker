@@ -36,6 +36,19 @@ class IntakeRepository {
     return await _intakeDataSource.getAllIntakes();
   }
 
+  Future<List<IntakeEntity>> getIntakesByLogicalDayRange(
+    DateTime start,
+    DateTime end, {
+    required int dayStartOffsetMinutes,
+  }) async {
+    final values = await _intakeDataSource.getIntakesByLogicalDayRange(
+      start,
+      end,
+      dayStartOffsetMinutes: dayStartOffsetMinutes,
+    );
+    return values.map(IntakeEntity.fromIntakeDBO).toList(growable: false);
+  }
+
   Future<List<IntakeEntity>> getIntakeByDateAndType(
     IntakeTypeEntity intakeType,
     DateTime date, {

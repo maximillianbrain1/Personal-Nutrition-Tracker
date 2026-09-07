@@ -63,6 +63,33 @@ class IntakeDataSource {
     return _intakeBox.values.toList();
   }
 
+  /// Filters while iterating Hive so analytics materializes only the current
+  /// and comparison windows, rather than copying years of unrelated diary
+  /// records into memory. Hive has no secondary date index.
+  Future<List<IntakeDBO>> getIntakesByLogicalDayRange(
+    DateTime start,
+    DateTime end, {
+    required int dayStartOffsetMinutes,
+  }) async {
+    final startDay = DateTime(start.year, start.month, start.day);
+    final endDay = DateTime(end.year, end.month, end.day);
+    return _intakeBox.values.where((intake) {
+      final timestamp = intake.dateTime;
+      final isDayLabel = timestamp.hour == 0 &&
+          timestamp.minute == 0 &&
+          timestamp.second == 0 &&
+          timestamp.millisecond == 0 &&
+          timestamp.microsecond == 0;
+      final day = isDayLabel
+          ? DateTime(timestamp.year, timestamp.month, timestamp.day)
+          : DayBoundaryCalc.logicalDayOfMinutes(
+              timestamp,
+              dayStartOffsetMinutes,
+            );
+      return !day.isBefore(startDay) && !day.isAfter(endDay);
+    }).toList(growable: false);
+  }
+
   /// Intakes of [intakeType] filed under the calendar day [day].
   ///
   /// [day] is a day label — the date the user is looking at — not a

@@ -16,7 +16,7 @@ class TrendsLoading extends TrendsState {
 }
 
 class TrendsLoaded extends TrendsState {
-  final int rangeDays; // the selected range chip: 7, 30, 90, or 0 for "All"
+  final int rangeDays; // 7, 30, 90, 0 for "All", or -1 for a custom range
   final int windowDays; // effective span the charts plot over (resolved "All")
   final List<TrackedDayEntity> days; // tracked days over the selected window
   final List<TrackedDayEntity> priorWeek; // the 7 days before this week
@@ -25,6 +25,9 @@ class TrendsLoaded extends TrendsState {
   final double? targetWeightKg; // user's #119 target, for the chart reference
   final Map<DateTime, int> waterByDay; // ml logged per calendar day
   final int waterGoalMl;
+  final DateTime? periodStart;
+  final DateTime? periodEnd;
+  final NutritionAnalyticsReport? analytics;
 
   const TrendsLoaded({
     required this.rangeDays,
@@ -36,20 +39,26 @@ class TrendsLoaded extends TrendsState {
     required this.targetWeightKg,
     required this.waterByDay,
     required this.waterGoalMl,
+    this.periodStart,
+    this.periodEnd,
+    this.analytics,
   });
 
   @override
   List<Object?> get props => [
-        rangeDays,
-        windowDays,
-        days,
-        priorWeek,
-        weight,
-        bodyWeightUnit,
-        targetWeightKg,
-        waterByDay,
-        waterGoalMl,
-      ];
+    rangeDays,
+    windowDays,
+    days,
+    priorWeek,
+    weight,
+    bodyWeightUnit,
+    targetWeightKg,
+    waterByDay,
+    waterGoalMl,
+    periodStart,
+    periodEnd,
+    analytics,
+  ];
 }
 
 class TrendsFailed extends TrendsState {
