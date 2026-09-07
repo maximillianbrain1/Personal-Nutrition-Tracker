@@ -55,6 +55,18 @@ class RecipeDBO extends HiveObject {
   @HiveField(11)
   final String? imagePath;
 
+  // A cooked yield is valid only for the exact ingredient fingerprint it was
+  // measured against. Optional fields preserve all pre-feature recipes.
+  @HiveField(12)
+  final String? cookedYieldIngredientFingerprint;
+
+  @HiveField(13)
+  final DateTime? cookedYieldMeasuredAt;
+
+  // `manual` or `scale`; display/audit metadata only.
+  @HiveField(14)
+  final String? cookedYieldSource;
+
   RecipeDBO({
     required this.id,
     required this.name,
@@ -67,6 +79,9 @@ class RecipeDBO extends HiveObject {
     required this.servingsCount,
     required this.tags,
     required this.imagePath,
+    this.cookedYieldIngredientFingerprint,
+    this.cookedYieldMeasuredAt,
+    this.cookedYieldSource,
   });
 
   factory RecipeDBO.fromJson(Map<String, dynamic> json) =>

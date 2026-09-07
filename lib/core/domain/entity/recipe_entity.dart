@@ -24,6 +24,9 @@ class RecipeEntity extends Equatable {
   // resolve the absolute path via `path_provider` at read/write time so
   // we never persist a stale sandbox-specific prefix.
   final String? imagePath;
+  final String? cookedYieldIngredientFingerprint;
+  final DateTime? cookedYieldMeasuredAt;
+  final String? cookedYieldSource;
 
   const RecipeEntity({
     required this.id,
@@ -37,15 +40,66 @@ class RecipeEntity extends Equatable {
     required this.servingsCount,
     this.tags = const [],
     this.imagePath,
+    this.cookedYieldIngredientFingerprint,
+    this.cookedYieldMeasuredAt,
+    this.cookedYieldSource,
   });
+
+  String get currentIngredientFingerprint => ingredientFingerprint(ingredients);
+
+  double get ingredientWeightG => ingredients.fold(
+    0,
+    (total, ingredient) => total + ingredient.convertedAmountG,
+  );
+
+  bool get hasValidCookedYield =>
+      totalWeightG > 0 &&
+      cookedYieldIngredientFingerprint != null &&
+      cookedYieldIngredientFingerprint == currentIngredientFingerprint;
+
+  // Recipes saved before cooked-yield revision tracking may already contain a
+  // deliberate total-weight override. Preserve that value and migrate it to a
+  // fingerprint the next time the recipe is saved.
+  bool get hasLegacyWeightOverride =>
+      cookedYieldIngredientFingerprint == null &&
+      totalWeightG > 0 &&
+      (totalWeightG - ingredientWeightG).abs() > 0.01;
+
+  bool get hasUsableCookedYield =>
+      hasValidCookedYield || hasLegacyWeightOverride;
+
+  static String ingredientFingerprint(
+    List<RecipeIngredientEntity> ingredients,
+  ) {
+    final canonical = ingredients
+        .map((ingredient) {
+          final meal = ingredient.snapshotMeal;
+          return [
+            meal.source.name,
+            meal.code ?? '',
+            meal.name ?? '',
+            ingredient.unit,
+            ingredient.amount.toStringAsPrecision(15),
+            ingredient.convertedAmountG.toStringAsPrecision(15),
+          ].join('|');
+        })
+        .join('\n');
+    // FNV-1a produces a compact deterministic revision marker. This is not a
+    // security hash; it only detects whether the ingredient snapshot changed.
+    var hash = 0x811c9dc5;
+    for (final unit in canonical.codeUnits) {
+      hash ^= unit;
+      hash = (hash * 0x01000193) & 0xffffffff;
+    }
+    return hash.toRadixString(16).padLeft(8, '0');
+  }
 
   factory RecipeEntity.fromDBO(RecipeDBO dbo) {
     return RecipeEntity(
       id: dbo.id,
       name: dbo.name,
       description: dbo.description,
-      ingredients:
-          dbo.ingredients.map(RecipeIngredientEntity.fromDBO).toList(),
+      ingredients: dbo.ingredients.map(RecipeIngredientEntity.fromDBO).toList(),
       totalWeightG: dbo.totalWeightG,
       aggregatedNutrimentsPer100: MealNutrimentsEntity.fromMealNutrimentsDBO(
         dbo.aggregatedNutrimentsPer100,
@@ -55,6 +109,9 @@ class RecipeEntity extends Equatable {
       servingsCount: dbo.servingsCount,
       tags: dbo.tags ?? const [],
       imagePath: dbo.imagePath,
+      cookedYieldIngredientFingerprint: dbo.cookedYieldIngredientFingerprint,
+      cookedYieldMeasuredAt: dbo.cookedYieldMeasuredAt,
+      cookedYieldSource: dbo.cookedYieldSource,
     );
   }
 
@@ -65,8 +122,7 @@ class RecipeEntity extends Equatable {
       description: description,
       ingredients: ingredients.map((i) => i.toDBO()).toList(),
       totalWeightG: totalWeightG,
-      aggregatedNutrimentsPer100:
-          MealNutrimentsDBO.fromProductNutrimentsEntity(
+      aggregatedNutrimentsPer100: MealNutrimentsDBO.fromProductNutrimentsEntity(
         aggregatedNutrimentsPer100,
       ),
       createdAt: createdAt,
@@ -74,6 +130,9 @@ class RecipeEntity extends Equatable {
       servingsCount: servingsCount,
       tags: tags.isEmpty ? null : tags,
       imagePath: imagePath,
+      cookedYieldIngredientFingerprint: cookedYieldIngredientFingerprint,
+      cookedYieldMeasuredAt: cookedYieldMeasuredAt,
+      cookedYieldSource: cookedYieldSource,
     );
   }
 
@@ -113,9 +172,13 @@ class RecipeEntity extends Equatable {
     int? servingsCount,
     List<String>? tags,
     String? imagePath,
+    String? cookedYieldIngredientFingerprint,
+    DateTime? cookedYieldMeasuredAt,
+    String? cookedYieldSource,
     bool clearServingsCount = false,
     bool clearDescription = false,
     bool clearImagePath = false,
+    bool clearCookedYield = false,
   }) {
     return RecipeEntity(
       id: id ?? this.id,
@@ -127,25 +190,39 @@ class RecipeEntity extends Equatable {
           aggregatedNutrimentsPer100 ?? this.aggregatedNutrimentsPer100,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      servingsCount:
-          clearServingsCount ? null : (servingsCount ?? this.servingsCount),
+      servingsCount: clearServingsCount
+          ? null
+          : (servingsCount ?? this.servingsCount),
       tags: tags ?? this.tags,
       imagePath: clearImagePath ? null : (imagePath ?? this.imagePath),
+      cookedYieldIngredientFingerprint: clearCookedYield
+          ? null
+          : (cookedYieldIngredientFingerprint ??
+                this.cookedYieldIngredientFingerprint),
+      cookedYieldMeasuredAt: clearCookedYield
+          ? null
+          : (cookedYieldMeasuredAt ?? this.cookedYieldMeasuredAt),
+      cookedYieldSource: clearCookedYield
+          ? null
+          : (cookedYieldSource ?? this.cookedYieldSource),
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        description,
-        ingredients,
-        totalWeightG,
-        aggregatedNutrimentsPer100,
-        createdAt,
-        updatedAt,
-        servingsCount,
-        tags,
-        imagePath,
-      ];
+    id,
+    name,
+    description,
+    ingredients,
+    totalWeightG,
+    aggregatedNutrimentsPer100,
+    createdAt,
+    updatedAt,
+    servingsCount,
+    tags,
+    imagePath,
+    cookedYieldIngredientFingerprint,
+    cookedYieldMeasuredAt,
+    cookedYieldSource,
+  ];
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -18,6 +19,11 @@ import 'package:opennutritracker/features/recipes/presentation/widgets/ingredien
 import 'package:opennutritracker/features/recipes/presentation/widgets/ingredient_quantity_dialog.dart';
 import 'package:opennutritracker/features/recipes/presentation/widgets/recipe_nutrition_summary.dart';
 import 'package:opennutritracker/features/scanner/scanner_screen.dart';
+import 'package:opennutritracker/features/smart_scale/domain/entity/scale_reading.dart';
+import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
+import 'package:opennutritracker/features/smart_scale/domain/scale_quantity_policy.dart';
+import 'package:opennutritracker/features/smart_scale/presentation/bloc/smart_scale_bloc.dart';
+import 'package:opennutritracker/features/smart_scale/presentation/widgets/meal_scale_control.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 class RecipeBuilderArguments {
@@ -39,6 +45,9 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
   late TextEditingController _servingsController;
   late TextEditingController _totalWeightController;
   late TextEditingController _tagsController;
+  SmartScaleBloc? _smartScaleBloc;
+  ScaleRepository? _scaleRepository;
+  bool _useScaleForYield = false;
 
   bool _initialized = false;
 
@@ -51,6 +60,12 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     _servingsController = TextEditingController();
     _totalWeightController = TextEditingController();
     _tagsController = TextEditingController();
+    if (locator.isRegistered<ScaleRepository>() &&
+        locator.isRegistered<SmartScaleBloc>()) {
+      _scaleRepository = locator<ScaleRepository>();
+      _smartScaleBloc = locator<SmartScaleBloc>()
+        ..add(const InitializeSmartScaleEvent());
+    }
   }
 
   @override
@@ -58,8 +73,8 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      final args = ModalRoute.of(context)?.settings.arguments
-          as RecipeBuilderArguments?;
+      final args =
+          ModalRoute.of(context)?.settings.arguments as RecipeBuilderArguments?;
       _bloc.add(InitializeBuilderEvent(existing: args?.existing));
       if (args?.existing != null) {
         final r = args!.existing!;
@@ -79,6 +94,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     _servingsController.dispose();
     _totalWeightController.dispose();
     _tagsController.dispose();
+    final scaleRepository = _scaleRepository;
+    final smartScaleBloc = _smartScaleBloc;
+    if (scaleRepository != null) unawaited(scaleRepository.disconnect());
+    if (smartScaleBloc != null) unawaited(smartScaleBloc.close());
     super.dispose();
   }
 
@@ -91,6 +110,19 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final smartScaleBloc = _smartScaleBloc;
+    if (smartScaleBloc == null) return _buildScreen(context);
+    return BlocProvider.value(
+      value: smartScaleBloc,
+      child: BlocListener<SmartScaleBloc, SmartScaleState>(
+        listenWhen: (previous, current) => current.reading != previous.reading,
+        listener: (context, state) => _applyScaleReading(state.reading),
+        child: _buildScreen(context),
+      ),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final palette = isDark ? AppPalette.dark : AppPalette.light;
     final fieldBorder = _fieldBorder(palette);
@@ -125,185 +157,242 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
           },
           child: Scaffold(
             appBar: AppBar(
-            toolbarHeight: MediaQuery.textScalerOf(context).scale(kToolbarHeight),
-            title: Text(
-              state.isExistingRecipe
-                  ? S.of(context).editRecipeTitle
-                  : S.of(context).createRecipeTitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            actions: [
-              if (state.isSaving)
-                const Padding(
-                  padding: EdgeInsets.only(right: 16),
-                  child: Center(
-                    child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                  ),
-                )
-              else
-                Semantics(
-                  identifier: 'recipe-builder-save',
-                  child: TextButton.icon(
-                    onPressed: () => _bloc.add(const SaveRecipeEvent()),
-                    icon: const Icon(Icons.save_outlined),
-                    label: Text(S.of(context).recipeSaveLabel),
-                  ),
-                ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(Dimens.spacing16),
-            children: [
-              UserImagePickerTile(
-                kind: UserImageKind.recipe,
-                imagePath: state.imagePath,
-                onPickFromGallery: () => _onPickImage(
-                  context,
-                  source: ImageSource.gallery,
-                ),
-                onTakePhoto: () => _onPickImage(
-                  context,
-                  source: ImageSource.camera,
-                ),
-                onRemove: () => _onRemoveImage(context),
-              ),
-              const SizedBox(height: Dimens.spacing16),
-              TextField(
-                controller: _nameController,
-                decoration: InputDecoration(
-                  labelText: S.of(context).recipeNameLabel,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
-                ),
-                onChanged: (v) => _bloc.add(UpdateNameEvent(v)),
-              ),
-              const SizedBox(height: Dimens.spacing12),
-              TextField(
-                controller: _descriptionController,
+              toolbarHeight: MediaQuery.textScalerOf(
+                context,
+              ).scale(kToolbarHeight),
+              title: Text(
+                state.isExistingRecipe
+                    ? S.of(context).editRecipeTitle
+                    : S.of(context).createRecipeTitle,
                 maxLines: 2,
-                decoration: InputDecoration(
-                  labelText: S.of(context).recipeDescriptionLabel,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
-                ),
-                onChanged: (v) => _bloc.add(UpdateDescriptionEvent(v)),
+                overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: Dimens.spacing12),
-              TextField(
-                controller: _servingsController,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                ],
-                decoration: InputDecoration(
-                  labelText: S.of(context).recipeServingsCountLabel,
-                  helperText: S.of(context).recipeServingsCountHelper,
-                  helperMaxLines: 2,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
-                ),
-                onChanged: (v) {
-                  final parsed = v.trim().isEmpty ? null : int.tryParse(v);
-                  _bloc.add(UpdateServingsCountEvent(parsed));
-                },
-              ),
-              const SizedBox(height: Dimens.spacing12),
-              TextField(
-                controller: _tagsController,
-                decoration: InputDecoration(
-                  labelText: S.of(context).recipeTagsLabel,
-                  helperText: S.of(context).recipeTagsHelper,
-                  helperMaxLines: 2,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
-                ),
-                onChanged: (v) {
-                  final parsed = v
-                      .split(',')
-                      .map((t) => t.trim())
-                      .where((t) => t.isNotEmpty)
-                      .toList();
-                  _bloc.add(UpdateTagsEvent(parsed));
-                },
-              ),
-              const SizedBox(height: Dimens.spacing24),
-              Text(
-                S.of(context).recipeIngredientsLabel,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              const SizedBox(height: Dimens.spacing8),
-              if (state.ingredients.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: Dimens.spacing16),
-                  child: Center(
-                    child: Text(
-                      S.of(context).recipeNoIngredientsLabel,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: palette.textMuted),
+              actions: [
+                if (state.isSaving)
+                  const Padding(
+                    padding: EdgeInsets.only(right: 16),
+                    child: Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    ),
+                  )
+                else
+                  Semantics(
+                    identifier: 'recipe-builder-save',
+                    child: TextButton.icon(
+                      onPressed: () => _bloc.add(const SaveRecipeEvent()),
+                      icon: const Icon(Icons.save_outlined),
+                      label: Text(S.of(context).recipeSaveLabel),
                     ),
                   ),
-                )
-              else
-                ...List.generate(
-                  state.ingredients.length,
-                  (i) => IngredientListItem(
-                    ingredient: state.ingredients[i],
-                    onEdit: () => _onEditIngredient(context, i),
-                    onRemove: () => _bloc.add(RemoveIngredientEvent(i)),
+              ],
+            ),
+            body: ListView(
+              padding: const EdgeInsets.all(Dimens.spacing16),
+              children: [
+                UserImagePickerTile(
+                  kind: UserImageKind.recipe,
+                  imagePath: state.imagePath,
+                  onPickFromGallery: () =>
+                      _onPickImage(context, source: ImageSource.gallery),
+                  onTakePhoto: () =>
+                      _onPickImage(context, source: ImageSource.camera),
+                  onRemove: () => _onRemoveImage(context),
+                ),
+                const SizedBox(height: Dimens.spacing16),
+                TextField(
+                  controller: _nameController,
+                  decoration: InputDecoration(
+                    labelText: S.of(context).recipeNameLabel,
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                  ),
+                  onChanged: (v) => _bloc.add(UpdateNameEvent(v)),
+                ),
+                const SizedBox(height: Dimens.spacing12),
+                TextField(
+                  controller: _descriptionController,
+                  maxLines: 2,
+                  decoration: InputDecoration(
+                    labelText: S.of(context).recipeDescriptionLabel,
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                  ),
+                  onChanged: (v) => _bloc.add(UpdateDescriptionEvent(v)),
+                ),
+                const SizedBox(height: Dimens.spacing12),
+                TextField(
+                  controller: _servingsController,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: S.of(context).recipeServingsCountLabel,
+                    helperText: S.of(context).recipeServingsCountHelper,
+                    helperMaxLines: 2,
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                  ),
+                  onChanged: (v) {
+                    final parsed = v.trim().isEmpty ? null : int.tryParse(v);
+                    _bloc.add(UpdateServingsCountEvent(parsed));
+                  },
+                ),
+                const SizedBox(height: Dimens.spacing12),
+                TextField(
+                  controller: _tagsController,
+                  decoration: InputDecoration(
+                    labelText: S.of(context).recipeTagsLabel,
+                    helperText: S.of(context).recipeTagsHelper,
+                    helperMaxLines: 2,
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                  ),
+                  onChanged: (v) {
+                    final parsed = v
+                        .split(',')
+                        .map((t) => t.trim())
+                        .where((t) => t.isNotEmpty)
+                        .toList();
+                    _bloc.add(UpdateTagsEvent(parsed));
+                  },
+                ),
+                const SizedBox(height: Dimens.spacing24),
+                Text(
+                  S.of(context).recipeIngredientsLabel,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              const SizedBox(height: Dimens.spacing8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: Dimens.spacing16),
-                  side: BorderSide(color: palette.border, width: Dimens.hairline),
-                  shape: Dimens.shapeM,
+                const SizedBox(height: Dimens.spacing8),
+                if (state.ingredients.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: Dimens.spacing16,
+                    ),
+                    child: Center(
+                      child: Text(
+                        S.of(context).recipeNoIngredientsLabel,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: palette.textMuted,
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  ...List.generate(
+                    state.ingredients.length,
+                    (i) => IngredientListItem(
+                      ingredient: state.ingredients[i],
+                      onEdit: () => _onEditIngredient(context, i),
+                      onRemove: () => _bloc.add(RemoveIngredientEvent(i)),
+                    ),
+                  ),
+                const SizedBox(height: Dimens.spacing8),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: Dimens.spacing16,
+                    ),
+                    side: BorderSide(
+                      color: palette.border,
+                      width: Dimens.hairline,
+                    ),
+                    shape: Dimens.shapeM,
+                  ),
+                  onPressed: () => _onAddIngredient(context),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(S.of(context).recipeAddIngredientLabel),
                 ),
-                onPressed: () => _onAddIngredient(context),
-                icon: const Icon(Icons.add_rounded),
-                label: Text(S.of(context).recipeAddIngredientLabel),
-              ),
-              const SizedBox(height: Dimens.spacing24),
-              TextField(
-                controller: _totalWeightController,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
+                const SizedBox(height: Dimens.spacing24),
+                TextField(
+                  controller: _totalWeightController,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d+([.,]\d{0,2})?$'),
+                    ),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: S.of(context).recipeCookedYieldLabel,
+                    helperText: S.of(context).recipeCookedYieldHelper,
+                    helperMaxLines: 3,
+                    border: fieldBorder,
+                    enabledBorder: fieldBorder,
+                  ),
+                  onChanged: (v) {
+                    final raw = v.replaceAll(',', '.');
+                    _bloc.add(
+                      UpdateTotalWeightEvent(double.tryParse(raw) ?? 0),
+                    );
+                  },
                 ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(
-                    RegExp(r'^\d+([.,]\d{0,2})?$'),
+                if (state.cookedYieldInvalidated) ...[
+                  const SizedBox(height: Dimens.spacing8),
+                  Text(
+                    S.of(context).recipeCookedYieldInvalidated,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
-                decoration: InputDecoration(
-                  labelText: S.of(context).recipeTotalWeightLabel,
-                  helperText: S.of(context).recipeTotalWeightHelper,
-                  helperMaxLines: 3,
-                  border: fieldBorder,
-                  enabledBorder: fieldBorder,
+                if (state.totalWeightOverridden || state.cookedYieldInvalidated)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () => _bloc.add(const ClearCookedYieldEvent()),
+                      child: Text(
+                        S.of(context).recipeUseIngredientWeightAction,
+                      ),
+                    ),
+                  ),
+                if (_smartScaleBloc != null)
+                  Semantics(
+                    identifier: 'recipe-use-scale-yield',
+                    child: MealScaleControl(
+                      active: _useScaleForYield,
+                      onActiveChanged: (active) {
+                        setState(() => _useScaleForYield = active);
+                        if (active) {
+                          _smartScaleBloc?.add(
+                            const ConnectSelectedScaleEvent(),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                const SizedBox(height: Dimens.spacing16),
+                RecipeNutritionSummary(
+                  nutrimentsPer100: state.aggregatedNutrimentsPer100,
+                  totalWeightG: state.totalWeightG,
                 ),
-                onChanged: (v) {
-                  final raw = v.replaceAll(',', '.');
-                  final parsed = double.tryParse(raw);
-                  if (parsed != null && parsed > 0) {
-                    _bloc.add(UpdateTotalWeightEvent(parsed));
-                  }
-                },
-              ),
-              const SizedBox(height: Dimens.spacing16),
-              RecipeNutritionSummary(
-                nutrimentsPer100: state.aggregatedNutrimentsPer100,
-                totalWeightG: state.totalWeightG,
-              ),
-              const SizedBox(height: Dimens.spacing32),
-            ],
-          ),
+                const SizedBox(height: Dimens.spacing32),
+              ],
+            ),
           ),
         );
       },
+    );
+  }
+
+  void _applyScaleReading(ScaleReading? reading) {
+    if (!_useScaleForYield || reading == null) return;
+    final grams = mealQuantityFromScale(reading);
+    if (grams == null) return;
+    _totalWeightController.value = TextEditingValue(
+      text: grams,
+      selection: TextSelection.collapsed(offset: grams.length),
+    );
+    _bloc.add(
+      UpdateTotalWeightEvent(
+        double.parse(grams),
+        source: 'scale',
+        measuredAt: reading.timestamp,
+      ),
     );
   }
 
@@ -342,9 +431,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     final selectedMeal = await Navigator.of(context).push<MealEntity>(
       MaterialPageRoute(
         builder: (searchContext) => Scaffold(
-          appBar: AppBar(
-            title: Text(S.of(context).recipeAddIngredientLabel),
-          ),
+          appBar: AppBar(title: Text(S.of(context).recipeAddIngredientLabel)),
           body: FoodSearchTabView(
             onMealSelected: (meal) => Navigator.of(searchContext).pop(meal),
             onBarcodePressed: () async {
@@ -353,11 +440,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
               // then thread the scanned meal through the same code path the
               // tap-to-pick handler uses, so the quantity dialog runs
               // identically whether the user typed or scanned.
-              final scannedMeal = await Navigator.of(searchContext)
-                  .pushNamed(
-                    NavigationOptions.scannerRoute,
-                    arguments: ScannerScreenArguments.pick(),
-                  );
+              final scannedMeal = await Navigator.of(searchContext).pushNamed(
+                NavigationOptions.scannerRoute,
+                arguments: ScannerScreenArguments.pick(),
+              );
               if (scannedMeal is MealEntity && searchContext.mounted) {
                 Navigator.of(searchContext).pop(scannedMeal);
               }
@@ -421,8 +507,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
       );
       // Bust the in-memory Image.file cache so the new picture shows up
       // immediately instead of redrawing the previous bytes for this path.
-      FileImage(File(await UserImageStorage.absolutePath(relative)))
-          .evict();
+      FileImage(File(await UserImageStorage.absolutePath(relative))).evict();
       _bloc.add(UpdateImagePathEvent(relative));
     } catch (_) {
       if (!context.mounted) return;
@@ -447,9 +532,8 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
       SaveError.invalidTotalWeight => s.recipeInvalidTotalWeightLabel,
       SaveError.unknown => s.recipeSaveErrorLabel,
     };
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
-
 }

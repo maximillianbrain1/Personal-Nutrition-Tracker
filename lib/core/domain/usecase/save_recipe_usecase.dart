@@ -24,6 +24,10 @@ class SaveRecipeUseCase {
       totalWeightG: result.totalWeightG,
       aggregatedNutrimentsPer100: result.perHundredG,
       updatedAt: DateTime.now(),
+      cookedYieldIngredientFingerprint: totalWeightOverridden
+          ? RecipeEntity.ingredientFingerprint(recipe.ingredients)
+          : null,
+      clearCookedYield: !totalWeightOverridden,
     );
 
     await _repository.saveRecipe(updated);

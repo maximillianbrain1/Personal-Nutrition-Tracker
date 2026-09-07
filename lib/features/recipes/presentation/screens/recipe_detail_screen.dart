@@ -45,8 +45,8 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     super.didChangeDependencies();
     if (!_initialized) {
       _initialized = true;
-      final args = ModalRoute.of(context)?.settings.arguments
-          as RecipeDetailArguments;
+      final args =
+          ModalRoute.of(context)?.settings.arguments as RecipeDetailArguments;
       _bloc.add(LoadRecipeEvent(args.recipeId));
     }
   }
@@ -64,9 +64,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         if (state is RecipeDetailLoaded) {
           return _buildLoaded(context, state.recipe);
         }
-        return const Scaffold(
-          body: Center(child: CircularProgressIndicator()),
-        );
+        return const Scaffold(body: Center(child: CircularProgressIndicator()));
       },
     );
   }
@@ -83,7 +81,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             tooltip: S.of(context).shareRecipeLabel,
             icon: const Icon(Icons.share_outlined),
             onPressed: () {
-              final code = SharedRecipePayload.fromRecipe(recipe).toJsonString();
+              final code = SharedRecipePayload.fromRecipe(
+                recipe,
+              ).toJsonString();
               showDialog(
                 context: context,
                 builder: (_) => ShareQrDialog(
@@ -147,15 +147,48 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             nutrimentsPer100: recipe.aggregatedNutrimentsPer100,
             totalWeightG: recipe.totalWeightG,
           ),
+          const SizedBox(height: Dimens.spacing12),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.scale_rounded),
+            title: Text(
+              recipe.hasUsableCookedYield
+                  ? S
+                        .of(context)
+                        .recipeCookedYieldSummary(
+                          recipe.totalWeightG.toStringAsFixed(1),
+                        )
+                  : S.of(context).recipeNoCookedYield,
+            ),
+            subtitle:
+                recipe.cookedYieldIngredientFingerprint != null &&
+                    !recipe.hasValidCookedYield
+                ? Text(
+                    S.of(context).recipeCookedYieldInvalidated,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  )
+                : null,
+          ),
+          OutlinedButton.icon(
+            onPressed: () async {
+              await Navigator.of(context).pushNamed(
+                NavigationOptions.recipeBuilderRoute,
+                arguments: RecipeBuilderArguments(existing: recipe),
+              );
+              if (mounted) _bloc.add(LoadRecipeEvent(recipe.id));
+            },
+            icon: const Icon(Icons.scale_outlined),
+            label: Text(S.of(context).recipeYieldSetAction),
+          ),
           const SizedBox(height: Dimens.spacing24),
           Text(
             S.of(context).recipeIngredientsLabel,
             style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: Dimens.spacing8),
-          ...recipe.ingredients.map(
-            (i) => IngredientListItem(ingredient: i),
-          ),
+          ...recipe.ingredients.map((i) => IngredientListItem(ingredient: i)),
           const SizedBox(height: Dimens.spacing24),
           SizedBox(
             width: double.infinity,
@@ -187,10 +220,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         // user can rename before saving — common workflow is "tweak one
         // ingredient and save as new".
         final suffix = S.of(context).duplicateRecipeNameSuffix;
-        final draft = recipe.copyWith(
-          id: '',
-          name: '${recipe.name} $suffix',
-        );
+        final draft = recipe.copyWith(id: '', name: '${recipe.name} $suffix');
         // copyWith on RecipeEntity always carries the id forward; we want a
         // fresh one. The builder treats an empty id as a "create new"
         // sentinel: it generates a UUID at save time.
@@ -240,6 +270,23 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
   }
 
   Future<void> _onLogPressed(BuildContext context, RecipeEntity recipe) async {
+    if (recipe.cookedYieldIngredientFingerprint != null &&
+        !recipe.hasValidCookedYield) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(S.of(context).recipeYieldSetAction),
+          content: Text(S.of(context).recipeCookedYieldInvalidated),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(S.of(context).dialogOKLabel),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final intakeType = await _pickIntakeType(context);
     if (intakeType == null || !context.mounted) return;
     final config = await locator<GetConfigUsecase>().getConfig();
@@ -276,7 +323,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             title: Text(
               label,
-              style: Theme.of(ctx).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+              style: Theme.of(
+                ctx,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
             onTap: () => Navigator.of(ctx).pop(type),
           );

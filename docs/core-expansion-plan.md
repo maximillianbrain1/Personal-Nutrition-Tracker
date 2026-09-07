@@ -135,3 +135,35 @@ passes with only the recorded baseline IPv6 failure. The iOS develop simulator
 build succeeds. Manual simulator verification with sample history showed both
 deduplicated sections and favorite controls, and opening Brown rice carried its
 displayed usual 520 g into the editable quantity field.
+
+## Phase 3 result — cooked recipe yield
+
+Recipes can now store the actual finished batch mass independently of the raw
+ingredient total. The builder accepts decimal gram values manually and, when a
+scale is configured, reuses the existing `ScaleRepository`, `SmartScaleBloc`,
+settled-reading policy, and scale controls. The saved record includes the
+measurement source/time and a deterministic fingerprint of the ingredient
+snapshot. No second BLE path was introduced.
+
+All supported nutrient fields are first summed from the ingredient snapshots
+and then normalized against the finished mass. The acceptance fixture starts
+with 2,000 g of ingredients, records a 1,600 g finished yield, and verifies that
+a 400 g portion receives exactly one quarter of calories and every other
+supported nutrient. Recipe logging continues through the existing editable
+meal-detail screen, including its scale-assisted quantity entry; portions over
+the saved batch mass show a warning without corrupting the value.
+
+Any ingredient add, edit, or removal explicitly invalidates the measurement,
+clears its metadata, and restores ingredient-mass nutrition until the yield is
+confirmed again. Users can also deliberately clear a yield. Missing and zero
+weights are handled without division by zero, decimal measurements round-trip
+through Hive, and pre-existing recipes with a deliberate total-weight override
+retain it as a legacy yield and gain a fingerprint on their next save.
+
+Localization generation has no untranslated keys; `flutter analyze` and 33
+focused cooked-yield tests pass. The full suite reaches 2,197 passes with only
+the recorded baseline zoned-IPv6 failure, all 10 COSORI/scale regression tests
+pass, and the iOS develop simulator build succeeds. The rebuilt app installed
+and launched on the booted iPhone 16 Pro simulator, but the host locked before
+the final interactive UI walkthrough, so that visual smoke check could not be
+completed in this run.

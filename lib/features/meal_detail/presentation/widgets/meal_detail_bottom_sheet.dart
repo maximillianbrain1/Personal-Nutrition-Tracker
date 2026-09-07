@@ -14,6 +14,7 @@ import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_b
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
+import 'package:opennutritracker/features/meal_detail/util/meal_quantity_converter.dart';
 import 'package:opennutritracker/features/smart_scale/presentation/widgets/meal_scale_control.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
@@ -102,6 +103,20 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
         unitItems.any((item) => item.value == widget.selectedUnit)
         ? widget.selectedUnit
         : unitItems.first.value;
+    final entered = double.tryParse(
+      widget.quantityTextController.text.replaceAll(',', '.'),
+    );
+    final batchWeight = double.tryParse(widget.product.mealQuantity ?? '');
+    final exceedsRecipeBatch =
+        widget.product.source == MealSourceEntity.recipe &&
+        entered != null &&
+        batchWeight != null &&
+        convertQuantityToBaseUnit(
+              entered,
+              effectiveSelectedUnit ?? widget.selectedUnit,
+              widget.product,
+            ) >
+            batchWeight;
     return BottomSheet(
       elevation: 0,
       onClosing: () {},
@@ -183,6 +198,19 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                         MealScaleControl(
                           active: widget.useScale,
                           onActiveChanged: widget.onScaleActiveChanged,
+                        ),
+                      if (exceedsRecipeBatch)
+                        Padding(
+                          padding: const EdgeInsets.only(top: Dimens.spacing8),
+                          child: Text(
+                            S.of(context).recipePortionExceedsBatch(
+                                  batchWeight.toStringAsFixed(1),
+                                ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                          ),
                         ),
                       if (!productMissingRequiredInfo) ...[
                         const SizedBox(height: Dimens.spacing12),

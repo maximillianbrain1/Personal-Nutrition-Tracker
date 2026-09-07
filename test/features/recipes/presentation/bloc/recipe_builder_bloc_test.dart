@@ -66,20 +66,26 @@ void main() {
       expect(bloc.state.isExistingRecipe, isFalse);
     });
 
-    test('AddIngredientEvent recomputes total weight + per-100g nutrition',
-        () async {
-      bloc.add(AddIngredientEvent(
-        meal: _meal('flour', kcal: 340),
-        amount: 100,
-        unit: 'g',
-      ));
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'AddIngredientEvent recomputes total weight + per-100g nutrition',
+      () async {
+        bloc.add(
+          AddIngredientEvent(
+            meal: _meal('flour', kcal: 340),
+            amount: 100,
+            unit: 'g',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.ingredients, hasLength(1));
-      expect(bloc.state.totalWeightG, 100);
-      expect(
-          bloc.state.aggregatedNutrimentsPer100.energyKcal100, closeTo(340, 0.01));
-    });
+        expect(bloc.state.ingredients, hasLength(1));
+        expect(bloc.state.totalWeightG, 100);
+        expect(
+          bloc.state.aggregatedNutrimentsPer100.energyKcal100,
+          closeTo(340, 0.01),
+        );
+      },
+    );
 
     test('save with empty name emits nameRequired error', () async {
       bloc.add(const SaveRecipeEvent());
@@ -98,31 +104,37 @@ void main() {
       expect(repo.saved, isEmpty);
     });
 
-    test('save with explicit zero total weight emits invalidTotalWeight',
-        () async {
-      bloc.add(const UpdateNameEvent('Cake'));
-      bloc.add(AddIngredientEvent(
-        meal: _meal('flour', kcal: 340),
-        amount: 100,
-        unit: 'g',
-      ));
-      await Future<void>.delayed(Duration.zero);
-      bloc.add(const UpdateTotalWeightEvent(0));
-      await Future<void>.delayed(Duration.zero);
-      bloc.add(const SaveRecipeEvent());
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'save with explicit zero total weight emits invalidTotalWeight',
+      () async {
+        bloc.add(const UpdateNameEvent('Cake'));
+        bloc.add(
+          AddIngredientEvent(
+            meal: _meal('flour', kcal: 340),
+            amount: 100,
+            unit: 'g',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const UpdateTotalWeightEvent(0));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const SaveRecipeEvent());
+        await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.saveError, SaveError.invalidTotalWeight);
-      expect(repo.saved, isEmpty);
-    });
+        expect(bloc.state.saveError, SaveError.invalidTotalWeight);
+        expect(repo.saved, isEmpty);
+      },
+    );
 
     test('successful save persists and emits didSave', () async {
       bloc.add(const UpdateNameEvent('Cake'));
-      bloc.add(AddIngredientEvent(
-        meal: _meal('flour', kcal: 340),
-        amount: 100,
-        unit: 'g',
-      ));
+      bloc.add(
+        AddIngredientEvent(
+          meal: _meal('flour', kcal: 340),
+          amount: 100,
+          unit: 'g',
+        ),
+      );
       await Future<void>.delayed(Duration.zero);
       bloc.add(const SaveRecipeEvent());
       await Future<void>.delayed(Duration.zero);
@@ -132,6 +144,89 @@ void main() {
       expect(repo.saved, hasLength(1));
       expect(repo.saved.single.name, 'Cake');
       expect(repo.saved.single.id, isNotEmpty);
+    });
+
+    test(
+      'ingredient edits explicitly invalidate a measured cooked yield',
+      () async {
+        bloc.add(
+          AddIngredientEvent(
+            meal: _meal('beef', kcal: 200),
+            amount: 100,
+            unit: 'g',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          UpdateTotalWeightEvent(
+            80.5,
+            source: 'scale',
+            measuredAt: DateTime(2026, 9, 7, 12),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.totalWeightOverridden, isTrue);
+        expect(bloc.state.totalWeightG, 80.5);
+
+        bloc.add(const UpdateIngredientEvent(index: 0, amount: 120, unit: 'g'));
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state.totalWeightOverridden, isFalse);
+        expect(bloc.state.cookedYieldInvalidated, isTrue);
+        expect(bloc.state.cookedYieldMeasuredAt, isNull);
+        expect(bloc.state.totalWeightG, 120);
+        expect(bloc.state.aggregatedNutrimentsPer100.energyKcal100, 200);
+      },
+    );
+
+    test(
+      'a decimal scale yield is saved with valid measurement metadata',
+      () async {
+        final measuredAt = DateTime(2026, 9, 7, 12);
+        bloc.add(const UpdateNameEvent('Batch'));
+        bloc.add(
+          AddIngredientEvent(
+            meal: _meal('beans', kcal: 100),
+            amount: 2000,
+            unit: 'g',
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          UpdateTotalWeightEvent(
+            1600.5,
+            source: 'scale',
+            measuredAt: measuredAt,
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const SaveRecipeEvent());
+        await Future<void>.delayed(Duration.zero);
+
+        final saved = repo.saved.single;
+        expect(saved.totalWeightG, 1600.5);
+        expect(saved.cookedYieldSource, 'scale');
+        expect(saved.cookedYieldMeasuredAt, measuredAt);
+        expect(saved.hasValidCookedYield, isTrue);
+      },
+    );
+
+    test('clearing cooked yield restores ingredient weight', () async {
+      bloc.add(
+        AddIngredientEvent(meal: _meal('beans'), amount: 500, unit: 'g'),
+      );
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const UpdateTotalWeightEvent(420));
+      await Future<void>.delayed(Duration.zero);
+
+      bloc.add(const ClearCookedYieldEvent());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.totalWeightOverridden, isFalse);
+      expect(bloc.state.totalWeightG, 500);
+      expect(bloc.state.cookedYieldMeasuredAt, isNull);
+      expect(bloc.state.cookedYieldSource, isNull);
+      expect(bloc.state.cookedYieldInvalidated, isFalse);
     });
 
     test('initialize with existing recipe sets isExistingRecipe', () async {
@@ -154,25 +249,27 @@ void main() {
       expect(bloc.state.name, 'Original');
     });
 
-    test('initialize with empty-id recipe (duplicate sentinel) treats as create',
-        () async {
-      final duplicate = RecipeEntity(
-        id: '',
-        name: 'Cake (copy)',
-        description: null,
-        ingredients: const [],
-        totalWeightG: 100,
-        aggregatedNutrimentsPer100: MealNutrimentsEntity.empty(),
-        createdAt: DateTime.utc(2024, 1, 1),
-        updatedAt: DateTime.utc(2024, 1, 1),
-        servingsCount: null,
-      );
-      bloc.add(InitializeBuilderEvent(existing: duplicate));
-      await Future<void>.delayed(Duration.zero);
+    test(
+      'initialize with empty-id recipe (duplicate sentinel) treats as create',
+      () async {
+        final duplicate = RecipeEntity(
+          id: '',
+          name: 'Cake (copy)',
+          description: null,
+          ingredients: const [],
+          totalWeightG: 100,
+          aggregatedNutrimentsPer100: MealNutrimentsEntity.empty(),
+          createdAt: DateTime.utc(2024, 1, 1),
+          updatedAt: DateTime.utc(2024, 1, 1),
+          servingsCount: null,
+        );
+        bloc.add(InitializeBuilderEvent(existing: duplicate));
+        await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.isExistingRecipe, isFalse);
-      expect(bloc.state.id, isNull);
-      expect(bloc.state.name, 'Cake (copy)');
-    });
+        expect(bloc.state.isExistingRecipe, isFalse);
+        expect(bloc.state.id, isNull);
+        expect(bloc.state.name, 'Cake (copy)');
+      },
+    );
   });
 }

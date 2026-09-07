@@ -1,11 +1,6 @@
 part of 'recipe_builder_bloc.dart';
 
-enum SaveError {
-  nameRequired,
-  needsIngredients,
-  invalidTotalWeight,
-  unknown,
-}
+enum SaveError { nameRequired, needsIngredients, invalidTotalWeight, unknown }
 
 class RecipeBuilderState extends Equatable {
   final String? id;
@@ -15,6 +10,9 @@ class RecipeBuilderState extends Equatable {
   final List<RecipeIngredientEntity> ingredients;
   final double totalWeightG;
   final bool totalWeightOverridden;
+  final DateTime? cookedYieldMeasuredAt;
+  final String? cookedYieldSource;
+  final bool cookedYieldInvalidated;
   final MealNutrimentsEntity aggregatedNutrimentsPer100;
   final List<String> tags;
   final String? imagePath;
@@ -32,6 +30,9 @@ class RecipeBuilderState extends Equatable {
     required this.ingredients,
     required this.totalWeightG,
     required this.totalWeightOverridden,
+    required this.cookedYieldMeasuredAt,
+    required this.cookedYieldSource,
+    required this.cookedYieldInvalidated,
     required this.aggregatedNutrimentsPer100,
     required this.tags,
     required this.imagePath,
@@ -43,22 +44,25 @@ class RecipeBuilderState extends Equatable {
   });
 
   factory RecipeBuilderState.initial() => RecipeBuilderState(
-        id: null,
-        name: '',
-        description: null,
-        servingsCount: null,
-        ingredients: const [],
-        totalWeightG: 0,
-        totalWeightOverridden: false,
-        aggregatedNutrimentsPer100: MealNutrimentsEntity.empty(),
-        tags: const [],
-        imagePath: null,
-        isExistingRecipe: false,
-        isSaving: false,
-        didSave: false,
-        saveError: null,
-        errorMessage: null,
-      );
+    id: null,
+    name: '',
+    description: null,
+    servingsCount: null,
+    ingredients: const [],
+    totalWeightG: 0,
+    totalWeightOverridden: false,
+    cookedYieldMeasuredAt: null,
+    cookedYieldSource: null,
+    cookedYieldInvalidated: false,
+    aggregatedNutrimentsPer100: MealNutrimentsEntity.empty(),
+    tags: const [],
+    imagePath: null,
+    isExistingRecipe: false,
+    isSaving: false,
+    didSave: false,
+    saveError: null,
+    errorMessage: null,
+  );
 
   RecipeBuilderState copyWith({
     String? id,
@@ -68,6 +72,9 @@ class RecipeBuilderState extends Equatable {
     List<RecipeIngredientEntity>? ingredients,
     double? totalWeightG,
     bool? totalWeightOverridden,
+    DateTime? cookedYieldMeasuredAt,
+    String? cookedYieldSource,
+    bool? cookedYieldInvalidated,
     MealNutrimentsEntity? aggregatedNutrimentsPer100,
     List<String>? tags,
     String? imagePath,
@@ -79,17 +86,27 @@ class RecipeBuilderState extends Equatable {
     bool clearServingsCount = false,
     bool clearSaveError = false,
     bool clearImagePath = false,
+    bool clearCookedYield = false,
   }) {
     return RecipeBuilderState(
       id: id ?? this.id,
       name: name ?? this.name,
       description: description ?? this.description,
-      servingsCount:
-          clearServingsCount ? null : (servingsCount ?? this.servingsCount),
+      servingsCount: clearServingsCount
+          ? null
+          : (servingsCount ?? this.servingsCount),
       ingredients: ingredients ?? this.ingredients,
       totalWeightG: totalWeightG ?? this.totalWeightG,
       totalWeightOverridden:
           totalWeightOverridden ?? this.totalWeightOverridden,
+      cookedYieldMeasuredAt: clearCookedYield
+          ? null
+          : (cookedYieldMeasuredAt ?? this.cookedYieldMeasuredAt),
+      cookedYieldSource: clearCookedYield
+          ? null
+          : (cookedYieldSource ?? this.cookedYieldSource),
+      cookedYieldInvalidated:
+          cookedYieldInvalidated ?? this.cookedYieldInvalidated,
       aggregatedNutrimentsPer100:
           aggregatedNutrimentsPer100 ?? this.aggregatedNutrimentsPer100,
       tags: tags ?? this.tags,
@@ -104,20 +121,23 @@ class RecipeBuilderState extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        description,
-        servingsCount,
-        ingredients,
-        totalWeightG,
-        totalWeightOverridden,
-        aggregatedNutrimentsPer100,
-        tags,
-        imagePath,
-        isExistingRecipe,
-        isSaving,
-        didSave,
-        saveError,
-        errorMessage,
-      ];
+    id,
+    name,
+    description,
+    servingsCount,
+    ingredients,
+    totalWeightG,
+    totalWeightOverridden,
+    cookedYieldMeasuredAt,
+    cookedYieldSource,
+    cookedYieldInvalidated,
+    aggregatedNutrimentsPer100,
+    tags,
+    imagePath,
+    isExistingRecipe,
+    isSaving,
+    didSave,
+    saveError,
+    errorMessage,
+  ];
 }

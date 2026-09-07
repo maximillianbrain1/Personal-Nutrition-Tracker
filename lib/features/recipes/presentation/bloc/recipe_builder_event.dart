@@ -85,10 +85,20 @@ class RemoveIngredientEvent extends RecipeBuilderEvent {
 
 class UpdateTotalWeightEvent extends RecipeBuilderEvent {
   final double totalWeightG;
-  const UpdateTotalWeightEvent(this.totalWeightG);
+  final String source;
+  final DateTime? measuredAt;
+  const UpdateTotalWeightEvent(
+    this.totalWeightG, {
+    this.source = 'manual',
+    this.measuredAt,
+  });
 
   @override
-  List<Object?> get props => [totalWeightG];
+  List<Object?> get props => [totalWeightG, source, measuredAt];
+}
+
+class ClearCookedYieldEvent extends RecipeBuilderEvent {
+  const ClearCookedYieldEvent();
 }
 
 class SaveRecipeEvent extends RecipeBuilderEvent {

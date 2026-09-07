@@ -28,13 +28,16 @@ class RecipeDBOAdapter extends TypeAdapter<RecipeDBO> {
       servingsCount: (fields[8] as num?)?.toInt(),
       tags: (fields[9] as List?)?.cast<String>(),
       imagePath: fields[11] as String?,
+      cookedYieldIngredientFingerprint: fields[12] as String?,
+      cookedYieldMeasuredAt: fields[13] as DateTime?,
+      cookedYieldSource: fields[14] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, RecipeDBO obj) {
     writer
-      ..writeByte(11)
+      ..writeByte(14)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -56,7 +59,13 @@ class RecipeDBOAdapter extends TypeAdapter<RecipeDBO> {
       ..writeByte(9)
       ..write(obj.tags)
       ..writeByte(11)
-      ..write(obj.imagePath);
+      ..write(obj.imagePath)
+      ..writeByte(12)
+      ..write(obj.cookedYieldIngredientFingerprint)
+      ..writeByte(13)
+      ..write(obj.cookedYieldMeasuredAt)
+      ..writeByte(14)
+      ..write(obj.cookedYieldSource);
   }
 
   @override
@@ -90,6 +99,12 @@ RecipeDBO _$RecipeDBOFromJson(Map<String, dynamic> json) => RecipeDBO(
   servingsCount: (json['servingsCount'] as num?)?.toInt(),
   tags: (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList(),
   imagePath: json['imagePath'] as String?,
+  cookedYieldIngredientFingerprint:
+      json['cookedYieldIngredientFingerprint'] as String?,
+  cookedYieldMeasuredAt: json['cookedYieldMeasuredAt'] == null
+      ? null
+      : DateTime.parse(json['cookedYieldMeasuredAt'] as String),
+  cookedYieldSource: json['cookedYieldSource'] as String?,
 );
 
 Map<String, dynamic> _$RecipeDBOToJson(RecipeDBO instance) => <String, dynamic>{
@@ -104,4 +119,7 @@ Map<String, dynamic> _$RecipeDBOToJson(RecipeDBO instance) => <String, dynamic>{
   'servingsCount': instance.servingsCount,
   'tags': instance.tags,
   'imagePath': instance.imagePath,
+  'cookedYieldIngredientFingerprint': instance.cookedYieldIngredientFingerprint,
+  'cookedYieldMeasuredAt': instance.cookedYieldMeasuredAt?.toIso8601String(),
+  'cookedYieldSource': instance.cookedYieldSource,
 };
