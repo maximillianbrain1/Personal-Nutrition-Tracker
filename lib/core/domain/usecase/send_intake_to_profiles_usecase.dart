@@ -22,6 +22,38 @@ import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/scoped_hive_db_provider.dart';
 
+class ProfileIntakeTarget {
+  final ProfileEntity profile;
+  final IntakeEntity intake;
+
+  const ProfileIntakeTarget({required this.profile, required this.intake});
+}
+
+enum ProfileIntakeWriteStatus { logged, alreadyLogged, skipped, failed }
+
+class ProfileIntakeWriteResult {
+  final ProfileIntakeTarget target;
+  final ProfileIntakeWriteStatus status;
+  final Object? error;
+
+  const ProfileIntakeWriteResult(this.target, this.status, {this.error});
+
+  bool get succeeded =>
+      status == ProfileIntakeWriteStatus.logged ||
+      status == ProfileIntakeWriteStatus.alreadyLogged;
+}
+
+class HouseholdIntakeWriteResult {
+  final List<ProfileIntakeWriteResult> results;
+
+  const HouseholdIntakeWriteResult(this.results);
+
+  bool get allSucceeded =>
+      results.isNotEmpty && results.every((r) => r.succeeded);
+  List<ProfileIntakeWriteResult> get failed =>
+      results.where((r) => !r.succeeded).toList(growable: false);
+}
+
 /// Copies logged intakes into one or more *other* profiles.
 ///
 /// Each target profile keeps its own isolated box-set, so this opens the
@@ -32,6 +64,113 @@ class SendIntakeToProfilesUsecase {
   final HiveDBProvider _hiveDBProvider;
 
   SendIntakeToProfilesUsecase(this._hiveDBProvider);
+
+  /// Writes independently-sized intake snapshots to their destination
+  /// profiles without changing the globally active profile.
+  ///
+  /// Hive cannot transact across isolated profile boxes. Targets therefore
+  /// commit sequentially and report per-profile outcomes. Stable intake ids
+  /// make retries idempotent; tracked-day totals are reconciled from the
+  /// profile's actual intakes on every attempt, including a retry after a
+  /// previous write stopped between the intake and summary writes.
+  Future<HouseholdIntakeWriteResult> sendIntakesToProfiles(
+    List<ProfileIntakeTarget> targets,
+  ) async {
+    final results = <ProfileIntakeWriteResult>[];
+    for (final target in targets) {
+      try {
+        results.add(await _writeTarget(target));
+      } on Object catch (error) {
+        results.add(
+          ProfileIntakeWriteResult(
+            target,
+            ProfileIntakeWriteStatus.failed,
+            error: error,
+          ),
+        );
+      }
+    }
+    return HouseholdIntakeWriteResult(results);
+  }
+
+  Future<ProfileIntakeWriteResult> _writeTarget(
+    ProfileIntakeTarget target,
+  ) async {
+    final active = target.profile.id == _hiveDBProvider.activeProfileId;
+    if (active) {
+      return _writeToProvider(target, _hiveDBProvider);
+    }
+
+    final suffix = target.profile.boxSuffix;
+    final scoped = await _openScoped(suffix);
+    try {
+      return await _writeToProvider(target, scoped);
+    } finally {
+      await _closeScoped(suffix);
+    }
+  }
+
+  Future<ProfileIntakeWriteResult> _writeToProvider(
+    ProfileIntakeTarget target,
+    HiveDBProvider provider,
+  ) async {
+    final userRepository = UserRepository(UserDataSource(provider));
+    if (!await userRepository.hasUserData()) {
+      return ProfileIntakeWriteResult(target, ProfileIntakeWriteStatus.skipped);
+    }
+
+    final intakeRepository = IntakeRepository(IntakeDataSource(provider));
+    final trackedDayRepository = TrackedDayRepository(
+      TrackedDayDataSource(provider),
+    );
+    final addTrackedDay = AddTrackedDayUsecase(trackedDayRepository);
+    final configRepository = ConfigRepository(ConfigDataSource(provider));
+    final getKcalGoal = GetKcalGoalUsecase(
+      userRepository,
+      configRepository,
+      UserActivityRepository(UserActivityDataSource(provider)),
+    );
+    final getMacroGoal = GetMacroGoalUsecase(configRepository);
+
+    final existed =
+        await intakeRepository.getIntakeById(target.intake.id) != null;
+    if (!existed) await intakeRepository.addIntake(target.intake);
+
+    final day = target.intake.dateTime;
+    if (!await addTrackedDay.hasTrackedDay(day)) {
+      final kcalGoal = await getKcalGoal.getKcalGoal();
+      await addTrackedDay.addNewTrackedDay(
+        day,
+        kcalGoal,
+        await getMacroGoal.getCarbsGoal(kcalGoal),
+        await getMacroGoal.getFatsGoal(kcalGoal),
+        await getMacroGoal.getProteinsGoal(kcalGoal),
+      );
+    }
+
+    // Rebuild the summary from diary truth. This is safe to repeat and repairs
+    // the only meaningful partial-write boundary inside a profile.
+    final sameDay = (await intakeRepository.getAllIntakesDBO())
+        .map(IntakeEntity.fromIntakeDBO)
+        .where((intake) => _sameCalendarDay(intake.dateTime, day));
+    await trackedDayRepository.reconcileDayTracked(
+      day,
+      sameDay.fold(0, (sum, intake) => sum + intake.totalKcal),
+      sameDay.fold(0, (sum, intake) => sum + intake.totalCarbsGram),
+      sameDay.fold(0, (sum, intake) => sum + intake.totalFatsGram),
+      sameDay.fold(0, (sum, intake) => sum + intake.totalProteinsGram),
+    );
+
+    return ProfileIntakeWriteResult(
+      target,
+      existed
+          ? ProfileIntakeWriteStatus.alreadyLogged
+          : ProfileIntakeWriteStatus.logged,
+    );
+  }
+
+  bool _sameCalendarDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   Future<void> copyToProfiles(
     List<IntakeEntity> intakes,
@@ -54,30 +193,7 @@ class SendIntakeToProfilesUsecase {
     // today, but this keeps the usecase safe regardless of caller.
     if (target.id == _hiveDBProvider.activeProfileId) return;
 
-    final scoped = ScopedHiveDBProvider(
-      intakeBox: await _hiveDBProvider.openScopedBox<IntakeDBO>(
-        HiveDBProvider.intakeBoxName,
-        suffix,
-      ),
-      trackedDayBox: await _hiveDBProvider.openScopedBox<TrackedDayDBO>(
-        HiveDBProvider.trackedDayBoxName,
-        suffix,
-      ),
-      userBox: await _hiveDBProvider.openScopedBox<UserDBO>(
-        HiveDBProvider.userBoxName,
-        suffix,
-      ),
-      configBox: await _hiveDBProvider.openScopedBox<ConfigDBO>(
-        HiveDBProvider.configBoxName,
-        suffix,
-      ),
-      userActivityBox: await _hiveDBProvider.openScopedBox<UserActivityDBO>(
-        HiveDBProvider.userActivityBoxName,
-        suffix,
-      ),
-      // App config is shared, so the goal calc reads the same global box.
-      appConfigBox: _hiveDBProvider.appConfigBox,
-    );
+    final scoped = await _openScoped(suffix);
 
     final userRepository = UserRepository(UserDataSource(scoped));
     // A profile that hasn't finished onboarding has no user data and no
@@ -137,6 +253,37 @@ class SendIntakeToProfilesUsecase {
       // lifetime, mirroring how switching profiles closes the outgoing
       // box-set. The shared appConfigBox is left untouched.
       await _closeScoped(suffix);
+    }
+  }
+
+  Future<ScopedHiveDBProvider> _openScoped(String suffix) async {
+    try {
+      return ScopedHiveDBProvider(
+        intakeBox: await _hiveDBProvider.openScopedBox<IntakeDBO>(
+          HiveDBProvider.intakeBoxName,
+          suffix,
+        ),
+        trackedDayBox: await _hiveDBProvider.openScopedBox<TrackedDayDBO>(
+          HiveDBProvider.trackedDayBoxName,
+          suffix,
+        ),
+        userBox: await _hiveDBProvider.openScopedBox<UserDBO>(
+          HiveDBProvider.userBoxName,
+          suffix,
+        ),
+        configBox: await _hiveDBProvider.openScopedBox<ConfigDBO>(
+          HiveDBProvider.configBoxName,
+          suffix,
+        ),
+        userActivityBox: await _hiveDBProvider.openScopedBox<UserActivityDBO>(
+          HiveDBProvider.userActivityBoxName,
+          suffix,
+        ),
+        appConfigBox: _hiveDBProvider.appConfigBox,
+      );
+    } on Object {
+      await _closeScoped(suffix);
+      rethrow;
     }
   }
 

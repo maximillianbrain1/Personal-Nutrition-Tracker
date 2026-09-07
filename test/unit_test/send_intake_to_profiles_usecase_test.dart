@@ -23,11 +23,32 @@ import '../helpers/hive_test_setup.dart';
 class _TestHiveDBProvider extends HiveDBProvider {
   final Map<String, Box<dynamic>> _scoped;
   final List<(String, String)> closedBoxes = [];
+  final String? failingSuffix;
 
-  _TestHiveDBProvider(this._scoped);
+  _TestHiveDBProvider(this._scoped, {this.failingSuffix});
+
+  @override
+  String get activeProfileId => 'active-profile';
+
+  @override
+  Box<IntakeDBO> get intakeBox =>
+      _scoped[HiveDBProvider.intakeBoxName] as Box<IntakeDBO>;
+  @override
+  Box<TrackedDayDBO> get trackedDayBox =>
+      _scoped[HiveDBProvider.trackedDayBoxName] as Box<TrackedDayDBO>;
+  @override
+  Box<UserDBO> get userBox =>
+      _scoped[HiveDBProvider.userBoxName] as Box<UserDBO>;
+  @override
+  Box<ConfigDBO> get configBox =>
+      _scoped[HiveDBProvider.configBoxName] as Box<ConfigDBO>;
+  @override
+  Box<UserActivityDBO> get userActivityBox =>
+      _scoped[HiveDBProvider.userActivityBoxName] as Box<UserActivityDBO>;
 
   @override
   Future<Box<E>> openScopedBox<E>(String baseName, String boxSuffix) async {
+    if (boxSuffix == failingSuffix) throw StateError('simulated write failure');
     return _scoped[baseName] as Box<E>;
   }
 
@@ -225,4 +246,146 @@ void main() {
       });
     },
   );
+
+  test(
+    'writes a per-profile quantity without switching the active profile',
+    () async {
+      final target = ProfileEntity(
+        id: 'target',
+        name: 'Max',
+        createdAt: DateTime(2026),
+        boxSuffix: 'target',
+      );
+      final intake = buildIntake();
+      final portion = IntakeEntity(
+        id: 'household:session:target',
+        unit: intake.unit,
+        amount: 428.2,
+        type: intake.type,
+        meal: intake.meal,
+        dateTime: intake.dateTime,
+      );
+      final activeBefore = provider.activeProfileId;
+
+      final result = await sut.sendIntakesToProfiles([
+        ProfileIntakeTarget(profile: target, intake: portion),
+      ]);
+
+      expect(result.allSucceeded, isTrue);
+      expect(intakeBox.values.single.amount, 428.2);
+      expect(
+        trackedDayBox.values.single.caloriesTracked,
+        closeTo(856.4, 0.001),
+      );
+      expect(provider.activeProfileId, activeBefore);
+    },
+  );
+
+  test(
+    'retry is idempotent and does not double-count the tracked day',
+    () async {
+      final target = ProfileEntity(
+        id: 'target',
+        name: 'Max',
+        createdAt: DateTime(2026),
+        boxSuffix: 'target',
+      );
+      final intake = buildIntake();
+      final portion = IntakeEntity(
+        id: 'household:session:target',
+        unit: intake.unit,
+        amount: 250,
+        type: intake.type,
+        meal: intake.meal,
+        dateTime: intake.dateTime,
+      );
+      final targets = [ProfileIntakeTarget(profile: target, intake: portion)];
+
+      await sut.sendIntakesToProfiles(targets);
+      final retry = await sut.sendIntakesToProfiles(targets);
+
+      expect(
+        retry.results.single.status,
+        ProfileIntakeWriteStatus.alreadyLogged,
+      );
+      expect(intakeBox.length, 1);
+      expect(trackedDayBox.values.single.caloriesTracked, 500);
+    },
+  );
+
+  test('reports partial success and identifies the failed profile', () async {
+    provider = _TestHiveDBProvider({
+      HiveDBProvider.intakeBoxName: intakeBox,
+      HiveDBProvider.trackedDayBoxName: trackedDayBox,
+      HiveDBProvider.userBoxName: userBox,
+      HiveDBProvider.configBoxName: configBox,
+      HiveDBProvider.userActivityBoxName: activityBox,
+    }, failingSuffix: 'broken');
+    sut = SendIntakeToProfilesUsecase(provider);
+    final good = ProfileEntity(
+      id: 'good',
+      name: 'Max',
+      createdAt: DateTime(2026),
+      boxSuffix: 'good',
+    );
+    final broken = ProfileEntity(
+      id: 'broken',
+      name: 'Diana',
+      createdAt: DateTime(2026),
+      boxSuffix: 'broken',
+    );
+    final source = buildIntake();
+    IntakeEntity portion(String id, double grams) => IntakeEntity(
+      id: id,
+      unit: source.unit,
+      amount: grams,
+      type: source.type,
+      meal: source.meal,
+      dateTime: source.dateTime,
+    );
+
+    final result = await sut.sendIntakesToProfiles([
+      ProfileIntakeTarget(
+        profile: good,
+        intake: portion('household:s:good', 400),
+      ),
+      ProfileIntakeTarget(
+        profile: broken,
+        intake: portion('household:s:broken', 250),
+      ),
+    ]);
+
+    expect(result.allSucceeded, isFalse);
+    expect(result.results.first.status, ProfileIntakeWriteStatus.logged);
+    expect(result.results.last.status, ProfileIntakeWriteStatus.failed);
+    expect(result.failed.single.target.profile.name, 'Diana');
+    expect(intakeBox.values.single.amount, 400);
+  });
+
+  test('active-profile target uses live boxes and never closes them', () async {
+    final source = buildIntake();
+    final active = ProfileEntity(
+      id: provider.activeProfileId,
+      name: 'Active',
+      createdAt: DateTime(2026),
+      boxSuffix: '',
+    );
+    final result = await sut.sendIntakesToProfiles([
+      ProfileIntakeTarget(
+        profile: active,
+        intake: IntakeEntity(
+          id: 'household:s:active',
+          unit: source.unit,
+          amount: 100,
+          type: source.type,
+          meal: source.meal,
+          dateTime: source.dateTime,
+        ),
+      ),
+    ]);
+
+    expect(result.allSucceeded, isTrue);
+    expect(provider.closedBoxes, isEmpty);
+    expect(provider.activeProfileId, 'active-profile');
+  });
 }
