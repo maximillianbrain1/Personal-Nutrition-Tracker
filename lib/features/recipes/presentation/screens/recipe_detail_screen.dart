@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
+import 'package:opennutritracker/features/household/presentation/household_serving_screen.dart';
 import 'package:opennutritracker/features/recipes/domain/entity/shared_recipe_payload.dart';
 import 'package:opennutritracker/features/recipes/presentation/bloc/recipe_detail_bloc.dart';
 import 'package:opennutritracker/features/recipes/presentation/screens/recipe_builder_screen.dart';
@@ -202,6 +203,24 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               label: Text(S.of(context).recipeLogCtaLabel),
             ),
           ),
+          const SizedBox(height: Dimens.spacing12),
+          SizedBox(
+            width: double.infinity,
+            child: Semantics(
+              identifier: 'recipe-serve-household',
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: Dimens.spacing16,
+                  ),
+                  shape: Dimens.shapeM,
+                ),
+                onPressed: () => _onServeHouseholdPressed(context, recipe),
+                icon: const Icon(Icons.groups_rounded),
+                label: Text(S.of(context).householdServeAction),
+              ),
+            ),
+          ),
           const SizedBox(height: Dimens.spacing32),
         ],
       ),
@@ -298,6 +317,30 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
         intakeType,
         DateTime.now(),
         config.usesImperialFoodUnits,
+      ),
+    );
+  }
+
+  Future<void> _onServeHouseholdPressed(
+    BuildContext context,
+    RecipeEntity recipe,
+  ) async {
+    if (recipe.cookedYieldIngredientFingerprint != null &&
+        !recipe.hasValidCookedYield) {
+      await _onLogPressed(context, recipe);
+      return;
+    }
+    final intakeType = await _pickIntakeType(context);
+    if (intakeType == null || !context.mounted) return;
+    Navigator.of(context).pushNamed(
+      NavigationOptions.householdServingRoute,
+      arguments: HouseholdServingArguments(
+        meal: recipe.toMealEntity(),
+        mealType: intakeType,
+        dateTime: DateTime.now(),
+        batchWeightGrams: recipe.hasUsableCookedYield
+            ? recipe.totalWeightG
+            : null,
       ),
     );
   }

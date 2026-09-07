@@ -466,6 +466,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 palette: palette,
                 tiles: [
                   _SettingsTile(
+                    identifier: 'settings-household',
+                    palette: palette,
+                    icon: Icons.groups_rounded,
+                    title: S.of(context).householdSettingsTitle,
+                    subtitle: S.of(context).householdSettingsSubtitle,
+                    showChevron: true,
+                    onTap: () => Navigator.of(context).pushNamed(
+                      NavigationOptions.householdSettingsRoute,
+                    ),
+                  ),
+                  _SettingsTile(
                     identifier: 'settings-food-sources',
                     palette: palette,
                     icon: Icons.travel_explore_rounded,

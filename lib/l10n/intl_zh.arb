@@ -1298,4 +1298,5 @@
   "analyticsEnergyDisclaimer": "根据饮食记录和体重变化的近似能量当量估算。饮食记录和体重都是不精确的替代指标；这并非对新陈代谢的测量。",
   "analyticsNoTarget": "未设置目标",
   "analyticsGoalSummary": "目标：{target} {unit} · 达标：{hit}/{total} 天（{percent}%）"
+  ,"householdSettingsTitle":"家庭","householdSettingsSubtitle":"选择共享餐食分装的档案","householdSettingsDescription":"选择通常共享餐食的档案。每个档案的日记仍保持独立。","householdMemberIncluded":"包含在家庭分装中","householdMemberExcluded":"未包含","householdServingTitle":"家庭分装","householdServeAction":"为家庭分装","householdEmptyMessage":"请先在“设置 → 家庭”中选择至少一位成员。","householdBatchWeight":"成品总重：{weight} 克","householdServeMember":"为{name}分装","householdUseWeight":"使用 {weight} 克","householdManualEntry":"或手动输入份量","householdReviewAction":"检查各份","householdNextMember":"下一位","householdMembersLabel":"家庭成员","householdTareHint":"每份之间请按秤上的实体去皮按钮。","householdAddMember":"添加其他档案","householdTotalPortioned":"已分装总重：{weight} 克","householdRemaining":"剩余：{weight} 克","householdLogAction":"记录家庭餐食","householdBackToWeighing":"返回称重","householdLoggedSuccess":"家庭餐食已记录","householdPartialFailure":"部分餐食未记录：{names}。可以安全重试。","householdNotWeighed":"尚未称重"
 }

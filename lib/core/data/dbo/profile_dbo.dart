@@ -23,12 +23,18 @@ class ProfileDBO extends HiveObject {
   @HiveField(4)
   String boxSuffix;
 
+  /// Opt-in membership in the device's household serving group. Nullable so
+  /// profiles written by older builds migrate in place as non-members.
+  @HiveField(5)
+  bool? isHouseholdMember;
+
   ProfileDBO({
     required this.id,
     required this.name,
     required this.createdAt,
     required this.boxSuffix,
     this.imagePath,
+    this.isHouseholdMember,
   });
 
   factory ProfileDBO.fromProfileEntity(ProfileEntity entity) {
@@ -38,6 +44,7 @@ class ProfileDBO extends HiveObject {
       createdAt: entity.createdAt,
       boxSuffix: entity.boxSuffix,
       imagePath: entity.imagePath,
+      isHouseholdMember: entity.isHouseholdMember,
     );
   }
 }

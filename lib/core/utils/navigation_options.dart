@@ -27,4 +27,6 @@ class NavigationOptions {
   static const healthSyncRoute = "healthSync";
   static const smartScaleRoute = "smartScale";
   static const manageProfilesRoute = "manageProfiles";
+  static const householdSettingsRoute = "householdSettings";
+  static const householdServingRoute = "householdServing";
 }

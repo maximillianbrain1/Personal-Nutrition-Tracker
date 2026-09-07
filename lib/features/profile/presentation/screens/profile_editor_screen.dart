@@ -131,6 +131,7 @@ class _ProfileEditorScreenState extends State<ProfileEditorScreen> {
       createdAt: widget.profile.createdAt,
       boxSuffix: widget.profile.boxSuffix,
       imagePath: _imagePath,
+      isHouseholdMember: widget.profile.isHouseholdMember,
     );
     await locator<UpdateProfileUsecase>().updateProfile(toSave);
     if (!mounted) return;

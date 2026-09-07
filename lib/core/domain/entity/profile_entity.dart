@@ -7,6 +7,7 @@ class ProfileEntity extends Equatable {
   final String? imagePath;
   final DateTime createdAt;
   final String boxSuffix;
+  final bool isHouseholdMember;
 
   const ProfileEntity({
     required this.id,
@@ -14,6 +15,7 @@ class ProfileEntity extends Equatable {
     required this.createdAt,
     required this.boxSuffix,
     this.imagePath,
+    this.isHouseholdMember = false,
   });
 
   bool get isDefault => boxSuffix.isEmpty;
@@ -25,9 +27,17 @@ class ProfileEntity extends Equatable {
       createdAt: dbo.createdAt,
       boxSuffix: dbo.boxSuffix,
       imagePath: dbo.imagePath,
+      isHouseholdMember: dbo.isHouseholdMember ?? false,
     );
   }
 
   @override
-  List<Object?> get props => [id, name, imagePath, createdAt, boxSuffix];
+  List<Object?> get props => [
+    id,
+    name,
+    imagePath,
+    createdAt,
+    boxSuffix,
+    isHouseholdMember,
+  ];
 }

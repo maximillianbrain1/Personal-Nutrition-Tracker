@@ -42,6 +42,8 @@ import 'package:opennutritracker/features/recipes/presentation/screens/recipe_de
 import 'package:opennutritracker/features/recipes/presentation/screens/recipes_page.dart';
 import 'package:opennutritracker/features/home/presentation/screens/import_activity_scanner_screen.dart';
 import 'package:opennutritracker/features/home/presentation/screens/import_meal_scanner_screen.dart';
+import 'package:opennutritracker/features/household/presentation/household_serving_screen.dart';
+import 'package:opennutritracker/features/household/presentation/household_settings_screen.dart';
 import 'package:opennutritracker/features/scanner/scanner_screen.dart';
 import 'package:opennutritracker/features/nutrition_label/presentation/nutrition_label_scanner_screen.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
@@ -342,6 +344,10 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
         NavigationOptions.fastingRoute: (context) => const FastingScreen(),
         NavigationOptions.manageProfilesRoute: (context) =>
             const ManageProfilesScreen(),
+        NavigationOptions.householdSettingsRoute: (context) =>
+            const HouseholdSettingsScreen(),
+        NavigationOptions.householdServingRoute: (context) =>
+            const HouseholdServingScreen(),
       },
     );
   }
