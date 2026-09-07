@@ -1257,5 +1257,20 @@
   "appendActionLabel": "Додати",
   "nothingToCopyLabel": "Немає чого копіювати",
   "copiedItemsLabel": "Скопійовано позицій: {count}",
-  "undoLabel": "Скасувати"
+  "undoLabel": "Скасувати",
+  "nutritionLabelScanTitle": "Сканувати харчову цінність",
+  "nutritionLabelScanAction": "Сканувати харчову цінність",
+  "nutritionLabelProcessing": "Етикетка розпізнається на цьому пристрої…",
+  "nutritionLabelPrivacyHint": "Фото обробляється на цьому пристрої та видаляється після розпізнавання.",
+  "nutritionLabelCaptureAction": "Сфотографувати етикетку",
+  "nutritionLabelScanFailed": "Не вдалося прочитати етикетку. Зробіть чітке фото всієї етикетки ще раз.",
+  "nutritionLabelChooseColumnTitle": "Які значення використати?",
+  "nutritionLabelChooseColumnBody": "Етикетка містить кілька стовпців. Виберіть один; застосунок не вгадуватиме.",
+  "nutritionLabelReviewTitle": "Перевірити відскановану етикетку",
+  "nutritionLabelReviewHint": "OCR може помилятися. Перевірте всі значення й додайте назву продукту перед збереженням.",
+  "nutritionLabelPerContainer": "На всю упаковку",
+  "nutritionLabelAsPackaged": "У пакованні",
+  "nutritionLabelAsPrepared": "Після приготування",
+  "nutritionLabelUnknownColumn": "Харчові значення",
+  "nutritionLabelServingMassRequired": "Введіть вагу в грамах, яку представляє вибраний стовпець."
 }

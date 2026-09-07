@@ -63,14 +63,16 @@ void main() {
       );
     }
 
-    test('serving unit is the selected unit, not the serving quantity text',
-        () {
-      final meal = build(servingQuantity: '50', unit: 'g');
-      expect(meal.servingUnit, 'g');
-      expect(meal.servingQuantity, 50);
-      // The old bug stored the quantity text as the unit.
-      expect(meal.servingUnit, isNot('50'));
-    });
+    test(
+      'serving unit is the selected unit, not the serving quantity text',
+      () {
+        final meal = build(servingQuantity: '50', unit: 'g');
+        expect(meal.servingUnit, 'g');
+        expect(meal.servingQuantity, 50);
+        // The old bug stored the quantity text as the unit.
+        expect(meal.servingUnit, isNot('50'));
+      },
+    );
 
     test('serving and meal units agree (one shared selector)', () {
       final meal = build(servingQuantity: '30', unit: 'ml');
@@ -81,6 +83,39 @@ void main() {
     test('the g/ml default unit is preserved on the serving', () {
       final meal = build(servingQuantity: '100', unit: 'g/ml');
       expect(meal.servingUnit, 'g/ml');
+    });
+
+    test('label values are converted once from serving mass to per 100 g', () {
+      final meal = bloc.createNewMealEntity(
+        MealEntity.empty(),
+        'Cereal',
+        '',
+        '55',
+        '55',
+        '55',
+        'g',
+        '230',
+        '37',
+        '8',
+        '3',
+        fiberText: '4',
+        saturatedFatText: '1',
+        transFatText: '0',
+        cholesterolText: '5',
+        sugarsText: '12',
+        sodiumText: '160',
+        calciumText: '260',
+        ironText: '8',
+        potassiumText: '235',
+        vitaminDText: '2',
+      );
+
+      expect(meal.nutriments.energyKcal100, closeTo(418.1818, 0.0001));
+      expect(meal.nutriments.proteins100, closeTo(5.4545, 0.0001));
+      expect(meal.nutriments.sodium100, closeTo(290.9090, 0.0001));
+      expect(meal.nutriments.transFat100, 0);
+      expect(meal.nutriments.cholesterol100, closeTo(9.0909, 0.0001));
+      expect(meal.nutriments.vitaminD100, closeTo(3.6363, 0.0001));
     });
   });
 }

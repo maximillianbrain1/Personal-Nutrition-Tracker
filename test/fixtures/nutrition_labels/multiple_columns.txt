@@ -1,0 +1,11 @@
+Nutrition Facts
+Per serving    Per container
+Serving Size 1 bar (40g)
+Calories 150 300
+Total Fat 5g 10g
+Saturated Fat 1g 2g
+Sodium 120mg 240mg
+Total Carbohydrate 20g 40g
+Dietary Fiber 3g 6g
+Total Sugars 8g 16g
+Protein 4g 8g

@@ -1288,5 +1288,20 @@
   "appendActionLabel": "Hinzufügen",
   "nothingToCopyLabel": "Nichts zu kopieren",
   "copiedItemsLabel": "{count} Einträge kopiert",
-  "undoLabel": "Rückgängig"
+  "undoLabel": "Rückgängig",
+  "nutritionLabelScanTitle": "Nährwertangaben scannen",
+  "nutritionLabelScanAction": "Nährwertangaben scannen",
+  "nutritionLabelProcessing": "Das Etikett wird auf diesem Gerät gelesen…",
+  "nutritionLabelPrivacyHint": "Das Foto wird auf diesem Gerät verarbeitet und danach gelöscht.",
+  "nutritionLabelCaptureAction": "Etikett fotografieren",
+  "nutritionLabelScanFailed": "Das Etikett konnte nicht gelesen werden. Fotografiere es vollständig und scharf erneut.",
+  "nutritionLabelChooseColumnTitle": "Welche Werte sollen verwendet werden?",
+  "nutritionLabelChooseColumnBody": "Dieses Etikett enthält mehrere Nährwertspalten. Wähle eine aus; die App rät nicht.",
+  "nutritionLabelReviewTitle": "Gescanntes Etikett prüfen",
+  "nutritionLabelReviewHint": "OCR kann Fehler machen. Prüfe alle Werte und gib vor dem Speichern einen Lebensmittelnamen ein.",
+  "nutritionLabelPerContainer": "Pro Packung",
+  "nutritionLabelAsPackaged": "Wie verpackt",
+  "nutritionLabelAsPrepared": "Wie zubereitet",
+  "nutritionLabelUnknownColumn": "Nährwerte",
+  "nutritionLabelServingMassRequired": "Gib das Grammgewicht für die ausgewählte Nährwertspalte ein."
 }

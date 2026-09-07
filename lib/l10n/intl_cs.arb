@@ -1257,5 +1257,20 @@
   "appendActionLabel": "Přidat",
   "nothingToCopyLabel": "Není co kopírovat",
   "copiedItemsLabel": "Zkopírováno položek: {count}",
-  "undoLabel": "Zpět"
+  "undoLabel": "Zpět",
+  "nutritionLabelScanTitle": "Naskenovat výživové údaje",
+  "nutritionLabelScanAction": "Naskenovat výživové údaje",
+  "nutritionLabelProcessing": "Čtení etikety v tomto zařízení…",
+  "nutritionLabelPrivacyHint": "Fotografie se zpracuje v tomto zařízení a po přečtení se odstraní.",
+  "nutritionLabelCaptureAction": "Vyfotit etiketu",
+  "nutritionLabelScanFailed": "Etiketu se nepodařilo přečíst. Vyfoťte znovu celou zaostřenou etiketu.",
+  "nutritionLabelChooseColumnTitle": "Které hodnoty použít?",
+  "nutritionLabelChooseColumnBody": "Etiketa obsahuje více sloupců. Vyberte jeden; aplikace nebude hádat.",
+  "nutritionLabelReviewTitle": "Zkontrolovat naskenovanou etiketu",
+  "nutritionLabelReviewHint": "OCR může chybovat. Před uložením zkontrolujte hodnoty a doplňte název potraviny.",
+  "nutritionLabelPerContainer": "Na celé balení",
+  "nutritionLabelAsPackaged": "V baleném stavu",
+  "nutritionLabelAsPrepared": "Po přípravě",
+  "nutritionLabelUnknownColumn": "Výživové hodnoty",
+  "nutritionLabelServingMassRequired": "Zadejte hmotnost v gramech pro vybraný sloupec."
 }

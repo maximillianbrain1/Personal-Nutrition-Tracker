@@ -74,6 +74,9 @@ dependencies:
   qr_flutter: ^4.1.0
   share_plus: ^12.0.2
   image_picker: ^1.2.3
+  # On-device OCR bridge (ML Kit native SDKs); label images never leave the
+  # device and are discarded after recognition.
+  google_mlkit_text_recognition: ^0.17.1
   flutter_image_compress: ^2.5.1
 
   hive_ce: ^2.19.3

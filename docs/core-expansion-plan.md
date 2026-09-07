@@ -167,3 +167,56 @@ pass, and the iOS develop simulator build succeeds. The rebuilt app installed
 and launched on the booted iPhone 16 Pro simulator, but the host locked before
 the final interactive UI walkthrough, so that visual smoke check could not be
 completed in this run.
+
+## Phase 4 result — Nutrition Facts scanner
+
+The custom-food flow now offers **Scan Nutrition Facts** from Add Food and the
+Recipes/Custom Foods page. A failed product-barcode lookup offers the same
+local fallback, and the custom-food editor itself has a scan action so an
+inaccurate database result can be replaced with a reviewed local food.
+
+The implementation keeps strict boundaries: `image_picker` captures a single
+camera image; `NutritionLabelOcrService` passes its temporary path to the
+native on-device recognizer; `NutritionLabelParser` consumes only raw text;
+and the result opens the existing advanced custom-food editor. The image is
+deleted immediately after recognition. OCR results are never saved
+automatically: the user must review the values, enter a valid food name, and
+use the existing save action/persistence path.
+
+The selected OCR dependency is
+[`google_mlkit_text_recognition` 0.17.1](https://pub.dev/packages/google_mlkit_text_recognition/versions),
+published under the MIT license for Android/iOS and updated for this app's
+Flutter 3.44 / Dart 3.12 toolchain. It is the narrow text-recognition package,
+not the size-heavy umbrella plugin. The native APIs run on-device. Its iOS
+15.5 minimum matches the project. The plugin's documented Apple-silicon
+simulator hook is enabled in the Podfile because Google's binary ML Kit pods
+do not natively expose an arm64-simulator slice.
+
+The pure parser tolerates optional unit spaces, decimal values, common OCR
+`I`/`l`/`O` substitutions, `Total Carbs`, British `Dietary Fibre`, and the
+“Includes 5 g Added Sugars” order. It separates a description such as `2/3
+cup` from the parenthesized 55 g serving mass. Nutrient values remain
+per-serving in the review form and the existing custom-food transformation
+converts them exactly once to per 100 g. The advanced editor now exposes the
+remaining supported label nutrients (including trans fat, cholesterol, and
+the stored vitamins/minerals) rather than discarding recognized values.
+Added-sugar extraction is tested but is not persisted because the current
+nutrient data model has no added-sugar field.
+
+Labels containing “per serving / per container” or “as packaged / as
+prepared” produce separate candidates and block on an explicit localized
+column choice. A second column's mass is deliberately left blank and must be
+entered during review, since applying the first column's serving grams would
+silently mis-normalize container/prepared values.
+
+Four deterministic fixtures cover a clean US label, noisy OCR, a compact
+label, and multiple columns. They verify serving grams, calories, fat,
+saturated fat, carbohydrates, fiber, sugars, added sugars, protein, sodium,
+and unit conversion. A save-pipeline test verifies one-time per-serving to
+per-100-g conversion, including extended nutrients. Localization generation
+has no untranslated keys and `flutter analyze` is clean. The full suite
+reaches 2,202 passes with only the recorded baseline zoned-IPv6 failure; all
+10 COSORI/scale regression tests pass. The iOS develop simulator build,
+including the ML Kit native pods, succeeds and the rebuilt app launches. The
+Mac remained locked, so the camera/review UI could not be interactively driven
+in the simulator; simulator cameras also cannot validate real label capture.

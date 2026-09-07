@@ -1257,5 +1257,20 @@
   "appendActionLabel": "Dodaj",
   "nothingToCopyLabel": "Nie ma nic do skopiowania",
   "copiedItemsLabel": "Skopiowano pozycji: {count}",
-  "undoLabel": "Cofnij"
+  "undoLabel": "Cofnij",
+  "nutritionLabelScanTitle": "Skanuj wartości odżywcze",
+  "nutritionLabelScanAction": "Skanuj wartości odżywcze",
+  "nutritionLabelProcessing": "Odczytywanie etykiety na tym urządzeniu…",
+  "nutritionLabelPrivacyHint": "Zdjęcie jest przetwarzane na tym urządzeniu i usuwane po odczycie.",
+  "nutritionLabelCaptureAction": "Zrób zdjęcie etykiety",
+  "nutritionLabelScanFailed": "Nie udało się odczytać etykiety. Zrób ponownie ostre zdjęcie całej etykiety.",
+  "nutritionLabelChooseColumnTitle": "Których wartości użyć?",
+  "nutritionLabelChooseColumnBody": "Etykieta zawiera kilka kolumn. Wybierz jedną; aplikacja nie będzie zgadywać.",
+  "nutritionLabelReviewTitle": "Sprawdź zeskanowaną etykietę",
+  "nutritionLabelReviewHint": "OCR może się mylić. Sprawdź każdą wartość i dodaj nazwę produktu przed zapisaniem.",
+  "nutritionLabelPerContainer": "Na opakowanie",
+  "nutritionLabelAsPackaged": "Produkt zapakowany",
+  "nutritionLabelAsPrepared": "Produkt przygotowany",
+  "nutritionLabelUnknownColumn": "Wartości odżywcze",
+  "nutritionLabelServingMassRequired": "Wpisz masę w gramach odpowiadającą wybranej kolumnie."
 }

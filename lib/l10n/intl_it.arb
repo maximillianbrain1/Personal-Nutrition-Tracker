@@ -1257,5 +1257,20 @@
   "appendActionLabel": "Aggiungi",
   "nothingToCopyLabel": "Nulla da copiare",
   "copiedItemsLabel": "Copiati {count} elementi",
-  "undoLabel": "Annulla"
+  "undoLabel": "Annulla",
+  "nutritionLabelScanTitle": "Scansiona valori nutrizionali",
+  "nutritionLabelScanAction": "Scansiona valori nutrizionali",
+  "nutritionLabelProcessing": "Lettura dell'etichetta su questo dispositivo…",
+  "nutritionLabelPrivacyHint": "La foto viene elaborata su questo dispositivo e poi eliminata.",
+  "nutritionLabelCaptureAction": "Fotografa etichetta",
+  "nutritionLabelScanFailed": "Impossibile leggere l'etichetta. Scatta di nuovo una foto nitida dell'etichetta completa.",
+  "nutritionLabelChooseColumnTitle": "Quali valori usare?",
+  "nutritionLabelChooseColumnBody": "L'etichetta contiene più colonne nutrizionali. Scegline una; l'app non farà supposizioni.",
+  "nutritionLabelReviewTitle": "Controlla etichetta scansionata",
+  "nutritionLabelReviewHint": "L'OCR può sbagliare. Controlla ogni valore e aggiungi il nome dell'alimento prima di salvare.",
+  "nutritionLabelPerContainer": "Per confezione",
+  "nutritionLabelAsPackaged": "Come confezionato",
+  "nutritionLabelAsPrepared": "Come preparato",
+  "nutritionLabelUnknownColumn": "Valori nutrizionali",
+  "nutritionLabelServingMassRequired": "Inserisci il peso in grammi rappresentato dalla colonna scelta."
 }

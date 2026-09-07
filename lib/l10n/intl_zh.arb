@@ -1258,5 +1258,20 @@
   "appendActionLabel": "添加",
   "nothingToCopyLabel": "没有可复制的内容",
   "copiedItemsLabel": "已复制 {count} 项",
-  "undoLabel": "撤销"
+  "undoLabel": "撤销",
+  "nutritionLabelScanTitle": "扫描营养成分表",
+  "nutritionLabelScanAction": "扫描营养成分表",
+  "nutritionLabelProcessing": "正在此设备上读取标签…",
+  "nutritionLabelPrivacyHint": "照片仅在此设备上处理，读取后即删除。",
+  "nutritionLabelCaptureAction": "拍摄标签",
+  "nutritionLabelScanFailed": "无法读取标签。请确保完整标签清晰对焦后重新拍摄。",
+  "nutritionLabelChooseColumnTitle": "使用哪一列数值？",
+  "nutritionLabelChooseColumnBody": "此标签包含多列营养数据。请选择一列；应用不会自行猜测。",
+  "nutritionLabelReviewTitle": "检查扫描结果",
+  "nutritionLabelReviewHint": "OCR 可能出错。保存前请检查每项数值并添加食品名称。",
+  "nutritionLabelPerContainer": "每包装",
+  "nutritionLabelAsPackaged": "包装状态",
+  "nutritionLabelAsPrepared": "制备后",
+  "nutritionLabelUnknownColumn": "营养数值",
+  "nutritionLabelServingMassRequired": "请输入所选营养数据列对应的克重。"
 }

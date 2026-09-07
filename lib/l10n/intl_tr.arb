@@ -1288,5 +1288,20 @@
   "appendActionLabel": "Ekle",
   "nothingToCopyLabel": "Kopyalanacak bir şey yok",
   "copiedItemsLabel": "{count} öğe kopyalandı",
-  "undoLabel": "Geri al"
+  "undoLabel": "Geri al",
+  "nutritionLabelScanTitle": "Besin Değerlerini Tara",
+  "nutritionLabelScanAction": "Besin Değerlerini Tara",
+  "nutritionLabelProcessing": "Etiket bu cihazda okunuyor…",
+  "nutritionLabelPrivacyHint": "Fotoğraf bu cihazda işlenir ve okunduktan sonra silinir.",
+  "nutritionLabelCaptureAction": "Etiket fotoğrafı çek",
+  "nutritionLabelScanFailed": "Etiket okunamadı. Etiketin tamamını net biçimde yeniden çekin.",
+  "nutritionLabelChooseColumnTitle": "Hangi değerler kullanılmalı?",
+  "nutritionLabelChooseColumnBody": "Bu etikette birden çok besin sütunu var. Birini seçin; uygulama tahmin etmez.",
+  "nutritionLabelReviewTitle": "Taranan etiketi incele",
+  "nutritionLabelReviewHint": "OCR hata yapabilir. Kaydetmeden önce tüm değerleri kontrol edin ve yiyecek adı ekleyin.",
+  "nutritionLabelPerContainer": "Kap başına",
+  "nutritionLabelAsPackaged": "Paketlendiği gibi",
+  "nutritionLabelAsPrepared": "Hazırlandığı gibi",
+  "nutritionLabelUnknownColumn": "Besin değerleri",
+  "nutritionLabelServingMassRequired": "Seçilen besin sütununun temsil ettiği gram ağırlığını girin."
 }

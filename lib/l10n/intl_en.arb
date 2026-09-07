@@ -1399,5 +1399,20 @@
   "nothingToCopyLabel": "Nothing to copy",
   "copiedItemsLabel": "Copied {count} items",
   "@copiedItemsLabel": {"placeholders": {"count": {"type": "int"}}},
-  "undoLabel": "Undo"
+  "undoLabel": "Undo",
+  "nutritionLabelScanTitle": "Scan Nutrition Facts",
+  "nutritionLabelScanAction": "Scan Nutrition Facts",
+  "nutritionLabelProcessing": "Reading the label on this device…",
+  "nutritionLabelPrivacyHint": "The photo is processed on this device and discarded after reading.",
+  "nutritionLabelCaptureAction": "Take label photo",
+  "nutritionLabelScanFailed": "The label could not be read. Retake the photo with the full label in focus.",
+  "nutritionLabelChooseColumnTitle": "Which values should be used?",
+  "nutritionLabelChooseColumnBody": "This label contains multiple nutrition columns. Choose one; the app will not guess.",
+  "nutritionLabelReviewTitle": "Review scanned label",
+  "nutritionLabelReviewHint": "OCR can make mistakes. Review every value and add a food name before saving.",
+  "nutritionLabelPerContainer": "Per container",
+  "nutritionLabelAsPackaged": "As packaged",
+  "nutritionLabelAsPrepared": "As prepared",
+  "nutritionLabelUnknownColumn": "Nutrition values",
+  "nutritionLabelServingMassRequired": "Enter the gram weight represented by the selected nutrition column."
 }

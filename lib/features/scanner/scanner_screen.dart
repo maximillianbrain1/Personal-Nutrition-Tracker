@@ -17,6 +17,9 @@ import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.da
 import 'package:opennutritracker/features/home/presentation/screens/import_activity_scanner_screen.dart';
 import 'package:opennutritracker/features/home/presentation/screens/import_meal_scanner_screen.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
+import 'package:opennutritracker/features/edit_meal/presentation/edit_meal_screen.dart';
+import 'package:opennutritracker/features/nutrition_label/domain/entity/nutrition_label_candidate.dart';
+import 'package:opennutritracker/features/nutrition_label/domain/usecase/build_nutrition_label_meal.dart';
 import 'package:opennutritracker/features/recipes/presentation/screens/import_recipe_scanner_screen.dart';
 import 'package:opennutritracker/features/scanner/presentation/scanner_bloc.dart';
 import 'package:opennutritracker/features/scanner/util/barcode_check_digit.dart';
@@ -144,13 +147,29 @@ class _ScannerScreenState extends State<ScannerScreen>
           return Scaffold(
             backgroundColor: palette.canvas,
             appBar: AppBar(backgroundColor: palette.canvas),
-            body: Center(
-              child: ErrorDialog(
-                errorText: state.type == ScannerFailedStateType.productNotFound
-                    ? S.of(context).errorProductNotFound
-                    : S.of(context).errorFetchingProductData,
-                onRefreshPressed: _onRefreshButtonPressed,
-              ),
+            body: Stack(
+              alignment: Alignment.center,
+              children: [
+                ErrorDialog(
+                  errorText:
+                      state.type == ScannerFailedStateType.productNotFound
+                      ? S.of(context).errorProductNotFound
+                      : S.of(context).errorFetchingProductData,
+                  onRefreshPressed: _onRefreshButtonPressed,
+                ),
+                if (!_pickMode &&
+                    state.type == ScannerFailedStateType.productNotFound)
+                  Positioned(
+                    left: Dimens.spacing16,
+                    right: Dimens.spacing16,
+                    bottom: Dimens.spacing32,
+                    child: OutlinedButton.icon(
+                      onPressed: _scanNutritionLabelFallback,
+                      icon: const Icon(Icons.document_scanner_outlined),
+                      label: Text(S.of(context).nutritionLabelScanAction),
+                    ),
+                  ),
+              ],
             ),
           );
         }
@@ -244,8 +263,13 @@ class _ScannerScreenState extends State<ScannerScreen>
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   shape: Dimens.shapeM,
-                  side: BorderSide(color: palette.border, width: Dimens.hairline),
-                  padding: const EdgeInsets.symmetric(vertical: Dimens.spacing16),
+                  side: BorderSide(
+                    color: palette.border,
+                    width: Dimens.hairline,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: Dimens.spacing16,
+                  ),
                 ),
                 icon: const Icon(Icons.keyboard_rounded),
                 label: Text(S.of(context).scannerManualEntryButton),
@@ -292,7 +316,8 @@ class _ScannerScreenState extends State<ScannerScreen>
             Semantics(
               identifier: 'scanner-manual-entry-submit',
               child: TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+                onPressed: () =>
+                    Navigator.of(dialogContext).pop(controller.text.trim()),
                 child: Text(S.of(dialogContext).scannerManualEntrySubmit),
               ),
             ),
@@ -358,6 +383,23 @@ class _ScannerScreenState extends State<ScannerScreen>
       );
     }
   }
+
+  Future<void> _scanNutritionLabelFallback() async {
+    final result = await Navigator.of(
+      context,
+    ).pushNamed(NavigationOptions.nutritionLabelScannerRoute);
+    if (result is! NutritionLabelCandidate || !mounted) return;
+    Navigator.of(context).pushReplacementNamed(
+      NavigationOptions.editMealRoute,
+      arguments: EditMealScreenArguments(
+        _day!,
+        buildNutritionLabelMealSeed(result),
+        _intakeTypeEntity!,
+        false,
+        nutritionLabelCandidate: result,
+      ),
+    );
+  }
 }
 
 class ScannerScreenArguments {
@@ -376,15 +418,15 @@ class ScannerScreenArguments {
     DateTime forDay,
     IntakeTypeEntity forIntakeType, {
     this.initialBarcode,
-  })  : day = forDay,
-        intakeTypeEntity = forIntakeType,
-        pickMode = false;
+  }) : day = forDay,
+       intakeTypeEntity = forIntakeType,
+       pickMode = false;
 
   /// Opens the scanner in "pick" mode: on a successful product load it pops
   /// the resulting [MealEntity] back to the caller instead of routing into
   /// the meal-detail logging screen. Used by the recipe ingredient picker.
   ScannerScreenArguments.pick({this.initialBarcode})
-      : day = null,
-        intakeTypeEntity = null,
-        pickMode = true;
+    : day = null,
+      intakeTypeEntity = null,
+      pickMode = true;
 }
