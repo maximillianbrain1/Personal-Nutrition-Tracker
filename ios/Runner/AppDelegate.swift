@@ -3,12 +3,11 @@ import Flutter
 import UserNotifications
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
     // Required by flutter_local_notifications so foreground notifications
     // are displayed instead of being silently dropped (#312).
     // FlutterAppDelegate already conforms to UNUserNotificationCenterDelegate,
@@ -22,6 +21,10 @@ import UserNotifications
     // Exclude the documents folder from iCloud backup.
     try! setExcludeFromiCloudBackup(isExcluded: true)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
 }
 

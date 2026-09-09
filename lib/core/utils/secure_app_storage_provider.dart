@@ -40,9 +40,14 @@ class SecureAppStorageProvider {
   );
 
   Future<Uint8List> getHiveEncryptionKey() async {
-    if (await _secureStorage.containsKey(key: _hiveEncryptionTag)) {
-      final raw = await _secureStorage.read(key: _hiveEncryptionTag);
-      if (raw == null || raw.isEmpty) {
+    // Read directly instead of calling containsKey first. On iOS the secure
+    // storage plugin implements containsKey by probing the synchronizable
+    // Keychain before the local Keychain, and iOS can reject that unrelated
+    // probe with errSecInteractionNotAllowed (-25308). That used to abort
+    // bootstrap before the app could render its first frame.
+    final raw = await _secureStorage.read(key: _hiveEncryptionTag);
+    if (raw != null) {
+      if (raw.isEmpty) {
         throw HiveStorageIntegrityException.emptyKey();
       }
       final Uint8List key;
