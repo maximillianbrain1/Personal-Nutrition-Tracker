@@ -156,7 +156,89 @@ class RecipeImportDraft {
     final container = document.querySelector(
       '[itemtype*="schema.org/Recipe"], .wprm-recipe-container, .tasty-recipes, .recipe-card',
     );
-    if (container == null) throw const FormatException('Recipe data not found');
+    if (container == null) {
+      // Some editorial recipes publish ordinary headings and lists rather
+      // than JSON-LD. Only read the adjacent recipe sections, not article
+      // recommendations, navigation, or the nutrition panel.
+      bool inArticle(dom.Element heading) {
+        dom.Element? ancestor = heading.parent;
+        var inContent = false;
+        while (ancestor != null) {
+          if ([
+            'nav',
+            'aside',
+            'header',
+            'footer',
+          ].contains(ancestor.localName)) {
+            return false;
+          }
+          if (['main', 'article'].contains(ancestor.localName)) {
+            inContent = true;
+          }
+          ancestor = ancestor.parent;
+        }
+        return inContent;
+      }
+
+      final ingredientHeading = document
+          .querySelectorAll('h2,h3,h4')
+          .where(inArticle)
+          .where(
+            (h) => RegExp(
+              r'^ingredients\s*:?$',
+              caseSensitive: false,
+            ).hasMatch(h.text.trim()),
+          )
+          .firstOrNull;
+      if (ingredientHeading == null) {
+        throw const FormatException('Recipe data not found');
+      }
+      final lines = <String>[];
+      var sibling = ingredientHeading.nextElementSibling;
+      while (sibling != null &&
+          !RegExp(r'^h[1-6]$').hasMatch(sibling.localName ?? '')) {
+        if (sibling.localName == 'ul' || sibling.localName == 'ol') {
+          lines.addAll(
+            sibling.children
+                .where((e) => e.localName == 'li')
+                .map((e) => e.text.trim()),
+          );
+        }
+        sibling = sibling.nextElementSibling;
+      }
+      if (lines.isEmpty || lines.length > 80) {
+        throw const FormatException('Recipe ingredients not found');
+      }
+      final steps = <String>[];
+      if (sibling != null &&
+          RegExp(
+            r'^(instructions|directions|method|preparation)\s*:?$',
+            caseSensitive: false,
+          ).hasMatch(sibling.text.trim())) {
+        sibling = sibling.nextElementSibling;
+        while (sibling != null &&
+            !RegExp(r'^h[1-6]$').hasMatch(sibling.localName ?? '')) {
+          if (sibling.localName == 'ol' || sibling.localName == 'ul') {
+            steps.addAll(
+              sibling.children
+                  .where((e) => e.localName == 'li')
+                  .map((e) => e.text.trim()),
+            );
+          } else if (sibling.localName == 'p') {
+            steps.add(sibling.text.trim());
+          }
+          sibling = sibling.nextElementSibling;
+        }
+      }
+      return [
+        RecipeImportDraft(
+          name: document.querySelector('h1')?.text.trim() ?? '',
+          ingredients: lines.expand(splitIngredientLine).toList(),
+          instructions: steps.join('\n'),
+          source: source,
+        ),
+      ];
+    }
     for (final element in container.querySelectorAll('script, style, nav')) {
       element.remove();
     }
@@ -194,6 +276,45 @@ class ImportedIngredientLine {
   );
 
   factory ImportedIngredientLine.parse(String original) {
+    // Published mass equivalents are better than converting a household
+    // measure. Preserve the original line, but remove the equivalence from
+    // the food search. Do not interpret package counts or amount ranges here.
+    final equivalent = RegExp(
+      r'\(\s*(\d+(?:[.,]\d+)?)\s*(g|grams?|kg|kilograms?)\s*\)',
+      caseSensitive: false,
+    ).firstMatch(original);
+    if (equivalent != null &&
+        !RegExp(
+          r'\b(?:cans?|packages?|packs?|jars?|bottles?)\b',
+          caseSensitive: false,
+        ).hasMatch(original)) {
+      final cleaned = original
+          .replaceRange(equivalent.start, equivalent.end, '')
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim();
+      final base = ImportedIngredientLine.parse(cleaned);
+      if (base.amount != null &&
+          base.unit != null &&
+          !RegExp(
+            r'\b(?:or|to)\s+\d',
+            caseSensitive: false,
+          ).hasMatch(cleaned)) {
+        final weight = double.tryParse(
+          equivalent.group(1)!.replaceAll(',', '.'),
+        );
+        final multiplier = equivalent.group(2)!.toLowerCase().startsWith('k')
+            ? 1000
+            : 1;
+        if (weight != null && weight.isFinite && weight > 0) {
+          return ImportedIngredientLine(
+            original,
+            base.query,
+            weight * multiplier,
+            'g',
+          );
+        }
+      }
+    }
     const fractions = {
       '¼': '1/4',
       '½': '1/2',
@@ -213,7 +334,12 @@ class ImportedIngredientLine {
       r'^\s*(\d+\s+\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?)\s*(.*)$',
     ).firstMatch(text);
     if (match == null) {
-      return ImportedIngredientLine(original, text, null, null);
+      return ImportedIngredientLine(
+        original,
+        cleanRecipeFoodQuery(text),
+        null,
+        null,
+      );
     }
     double? number(String raw) {
       if (raw.contains('/')) {
@@ -248,13 +374,21 @@ class ImportedIngredientLine {
           .replaceFirst(RegExp(r'^of\s+', caseSensitive: false), '');
     } else if (amount != null) {
       unit = 'piece';
+      final suffix = RegExp(
+        r'^(.*?)\s+(cloves?|slices?|pieces?)(?=\s|$)(.*)$',
+        caseSensitive: false,
+      ).firstMatch(rest);
+      if (suffix != null) {
+        unit = normalizedRecipeUnit(suffix.group(2)!);
+        rest = '${suffix.group(1)} ${suffix.group(3)}'.trim();
+      }
     }
     final ambiguous =
-        rest.contains(RegExp(r'^[-–/\d(]')) ||
+        rest.contains(RegExp(r'^(?:x\s*)?[-–/\d(]', caseSensitive: false)) ||
         rest.contains(RegExp(r'\b(?:to|or)\s+\d', caseSensitive: false));
     return ImportedIngredientLine(
       original,
-      rest.isEmpty ? original : rest,
+      cleanRecipeFoodQuery(rest.isEmpty ? original : rest),
       ambiguous || amount == null || !amount.isFinite || amount <= 0
           ? null
           : amount,
@@ -289,4 +423,48 @@ String? normalizedRecipeUnit(String text) {
     if (word == kind || word == '${kind}s') return kind;
   }
   return null;
+}
+
+/// Search food names, not shopping prices or cooking directions. Original
+/// ingredient text is retained separately for review and unfinished drafts.
+String cleanRecipeFoodQuery(String text) {
+  var query = text.replaceAllMapped(RegExp(r'\([^)]*\)'), (match) {
+    final note = match
+        .group(0)!
+        .substring(1, match.group(0)!.length - 1)
+        .trim();
+    if (RegExp(
+      r'^(for|from|as|about|approx|optional|see|to|plus)\b',
+      caseSensitive: false,
+    ).hasMatch(note)) {
+      return ' ';
+    }
+    final state = RegExp(
+      r'\b(raw|cooked|uncooked|dry|dried|drained|boneless|skinless)\b',
+      caseSensitive: false,
+    ).allMatches(note).map((m) => m.group(0)!).join(' ');
+    return ' $state ';
+  });
+  query = query.replaceFirst(
+    RegExp(
+      r',\s*(?:at\b|finely\b|chopped\b|minced\b|diced\b|mashed\b|packed\b|optional\b|peeled\b|divided\b|softened\b|melted\b|room\b|to taste\b|for serving\b|plus\b).*$',
+      caseSensitive: false,
+    ),
+    '',
+  );
+  query = query.replaceFirst(
+    RegExp(
+      r'^(?:x\s*)?\d+(?:[.,]\d+)?\s*(?:oz|ounces?|g|grams?|kg|ml)\.?\s*(?:cans?|packages?|packs?|jars?|bottles?)\s+(?:of\s+)?',
+      caseSensitive: false,
+    ),
+    '',
+  );
+  query = query.replaceFirst(
+    RegExp(
+      r'^(?:cans?|packages?|packs?|jars?|bottles?)\s+(?:of\s+)?',
+      caseSensitive: false,
+    ),
+    '',
+  );
+  return query.replaceAll(RegExp(r'\s+'), ' ').trim();
 }

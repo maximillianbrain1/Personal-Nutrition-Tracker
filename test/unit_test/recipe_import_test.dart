@@ -128,4 +128,71 @@ Instructions
       'cooked rice',
     );
   });
+  test(
+    'published gram equivalents override household measures without polluting food searches',
+    () {
+      for (final entry in <String, double>{
+        '8 tablespoons (113g) unsalted butter, at cool room temperature': 113,
+        '1 1/2 cups (340g) bananas, mashed': 340,
+        '2/3 cup (142g) brown sugar, packed': 142,
+      }.entries) {
+        final parsed = ImportedIngredientLine.parse(entry.key);
+        expect(parsed.grams, entry.value);
+        expect(parsed.query, isNot(contains('g)')));
+      }
+      expect(ImportedIngredientLine.parse('1 (400 g) can beans').grams, isNull);
+      expect(
+        ImportedIngredientLine.parse('1-2 cups (150g) rice').grams,
+        isNull,
+      );
+    },
+  );
+  test(
+    'editorial ingredient and instruction lists exclude nutrition and sidebar content',
+    () {
+      final draft = RecipeImportDraft.fromHtml(
+        '<main><h1>Example soup</h1><div><h2>Ingredients</h2><ul><li>1 cup beans</li><li>2 tbsp oil</li></ul><h2>Instructions</h2><ol><li>Cook the beans.</li></ol><h2>Nutrition</h2><ul><li>Calories 200</li></ul></div></main>',
+        'https://example.org',
+      ).single;
+      expect(draft.name, 'Example soup');
+      expect(draft.ingredients, ['1 cup beans', '2 tbsp oil']);
+      expect(draft.instructions, 'Cook the beans.');
+      expect(draft.servings, isNull);
+    },
+  );
+  test(
+    'food lookup removes costs and preparation notes but keeps ingredient identity',
+    () {
+      for (final entry in {
+        '2 Tbsp olive oil (\$0.22)': 'olive oil',
+        '1 yellow onion (about ½ cup when diced, \$0.70)': 'yellow onion',
+        '3 15 oz. cans black beans (with liquid, \$2.64*)': 'black beans',
+        '1 1/2 cups (340g) bananas, mashed': 'bananas',
+        '3 Tablespoons adobo sauce (from a can of chipotle peppers in adobo sauce)':
+            'adobo sauce',
+        '1 lime (for squeezing on top of cooked chicken)': 'lime',
+        'salt (to taste, \$0.02)': 'salt',
+        '150 g chicken thighs (boneless, skinless)':
+            'chicken thighs boneless skinless',
+      }.entries) {
+        final parsed = ImportedIngredientLine.parse(entry.key);
+        expect(parsed.query, entry.value, reason: entry.key);
+        expect(parsed.original, entry.key);
+      }
+      final garlic = ImportedIngredientLine.parse(
+        '9 garlic cloves (approx 1 small bulb of garlic)',
+      );
+      expect(garlic.unit, 'clove');
+      expect(garlic.query, 'garlic');
+      expect(garlic.amount, 9);
+      expect(
+        ImportedIngredientLine.parse('2 x 400g cans chickpeas drained').amount,
+        isNull,
+      );
+      expect(
+        ImportedIngredientLine.parse('2 x 400g cans chickpeas drained').grams,
+        isNull,
+      );
+    },
+  );
 }

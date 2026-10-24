@@ -5,7 +5,8 @@ Open **+ → Recipes → + → Import or scan recipe** (also accessible from
 
 - Paste an HTTPS recipe URL or recipe text. A website with multiple recipes
   offers a selection. Structured Recipe JSON-LD is preferred; recognized
-  recipe-card markup is a limited fallback. Paywalls, login pages, JavaScript-only
+  recipe-card markup and explicit editorial ingredient/instruction lists are
+  limited fallbacks. Paywalls, login pages, JavaScript-only
   pages, and blocked websites may require pasted text or screenshots instead.
 - Scan a cookbook page with the camera, or choose up to ten screenshots/photos.
   Additional scans append pages. Recognized text can be edited before review.
@@ -60,3 +61,9 @@ out of meal-logging searches, and diary logging, household serving and QR sharin
 are unavailable until all ingredients are complete. Completing the last ingredient
 restores nutrition calculation and normal serving actions. No weights are guessed
 and unfinished ingredients are never silently discarded.
+
+Published gram equivalents in an ingredient line are used directly, without
+assuming a density for cups or tablespoons. Prices and preparation notes are
+kept in the original line but removed from food-search text. See
+[the live recipe QA report](recipe-import-live-qa.md) for tested websites,
+verification scope and remaining food-matching limitations.
