@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/features/recipes/presentation/screens/recipe_import_screen.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/data_source/remote_search_cache_data_source.dart';
@@ -339,6 +340,8 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
             const RecipeDetailScreen(),
         NavigationOptions.importRecipeScannerRoute: (context) =>
             const ImportRecipeScannerScreen(),
+        NavigationOptions.recipeImportRoute: (context) =>
+            const RecipeImportScreen(),
         NavigationOptions.weightHistoryRoute: (context) =>
             const WeightHistoryScreen(),
         NavigationOptions.fastingRoute: (context) => const FastingScreen(),

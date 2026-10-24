@@ -1472,5 +1472,41 @@
   "householdLoggedSuccess": "Household servings logged",
   "householdPartialFailure": "Some servings were not logged: {names}. Retry is safe.",
   "@householdPartialFailure": {"placeholders": {"names": {"type": "String"}}},
-  "householdNotWeighed": "Not weighed yet"
+  "householdNotWeighed": "Not weighed yet",
+  "recipeImportTitle": "Import or scan recipe",
+  "recipeImportIntro": "Paste a recipe link or text, or scan cookbook pages and screenshots. Review the ingredients before saving.",
+  "recipeImportInput": "Recipe link or text",
+  "recipeImportExample": "Chicken bowls\nServes 2\nIngredients\n300 g chicken breast\n150 g dry rice\nInstructions\nCook and serve.",
+  "recipeImportPages": "{count} pages read",
+  "recipeImportCamera": "Scan a page",
+  "recipeImportPhotos": "Choose photos",
+  "recipeImportPrivacy": "Photos are read on your device. Food matching uses your configured food databases. Website links contact the recipe website.",
+  "recipeImportReview": "Review recipe",
+  "recipeImportScanError": "Could not read that photo. Try a clearer image or paste the text.",
+  "recipeImportReadError": "Could not extract a recipe. Use an HTTPS link, paste the ingredients and instructions, or scan a screenshot.",
+  "recipeImportChoose": "Choose a recipe",
+  "recipeImportMatching": "Finding ingredient matches…",
+  "recipeImportRetry": "Try again",
+  "recipeImportReviewHint": "Check each food match and weight, including raw versus cooked. Exclude only ingredients you will not use. Nutrition is calculated from the confirmed ingredients.",
+  "recipeImportInstructions": "Instructions",
+  "recipeImportContinue": "Continue to recipe editor",
+  "recipeImportExcluded": "Excluded from this recipe",
+  "recipeImportNoMatch": "No food match found",
+  "recipeImportNeedsCheck": "Needs your confirmation",
+  "recipeImportCheck": "Check or edit",
+  "recipeImportRestore": "Restore",
+  "recipeImportExclude": "Exclude",
+  "recipeImportMatchHint": "Choose the matching food. Check whether it is raw, cooked, drained, or a different product.",
+  "recipeImportSearch": "Find another food",
+  "recipeImportGrams": "Ingredient weight (g)",
+  "recipeImportWeightHint": "Enter the total grams for this ingredient. Cups, counts and liquid measures need a verified weight.",
+  "recipeImportNoNutrition": "This food has no calorie data. Choose another match.",
+  "recipeImportConfirm": "Confirm ingredient",
+  "@recipeImportPages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

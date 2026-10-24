@@ -209,9 +209,10 @@ void main() {
         return;
       }
       final url = Uri.parse('http://[fe80::1%$zone]:11434/v1/chat/completions');
-      // What the guard actually sees, and what `tryParse` answers to it.
+      // What the guard actually sees. Dart/macOS versions differ on whether
+      // tryParse accepts the escaped zone; the contract is that the guard
+      // preserves the destination without invoking DNS in either case.
       expect(url.host, 'fe80::1%25$zone');
-      expect(InternetAddress.tryParse(url.host), isNull);
 
       // Returned untouched: the socket layer does its own unescaping, and
       // rewriting the host here would only cost the zone.

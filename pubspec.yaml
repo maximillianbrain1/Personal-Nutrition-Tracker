@@ -97,6 +97,7 @@ dependencies:
   # Pinned below 13.3.2: that release pulls device_info_plus ^13.2.0, whose
   # win32 ^6 constraint collides with package_info_plus ^9.0.1's win32 ^5.
   health: ^13.1.4
+  html: ^0.15.7
 
 dev_dependencies:
   flutter_test:

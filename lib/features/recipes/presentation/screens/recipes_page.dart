@@ -88,6 +88,14 @@ class _RecipesPageState extends State<RecipesPage>
             onSelected: (action) => _onAddSelected(context, action),
             itemBuilder: (context) => [
               PopupMenuItem(
+                value: _RecipesAction.importWebsite,
+                child: Row(children: [
+                  const Icon(Icons.file_download_outlined),
+                  const SizedBox(width: Dimens.spacing12),
+                  Expanded(child: Text(S.of(context).recipeImportTitle)),
+                ]),
+              ),
+              PopupMenuItem(
                 value: _RecipesAction.newRecipe,
                 child: Row(
                   children: [
@@ -162,6 +170,9 @@ class _RecipesPageState extends State<RecipesPage>
     _RecipesAction action,
   ) async {
     switch (action) {
+      case _RecipesAction.importWebsite:
+        await Navigator.of(context).pushNamed(NavigationOptions.recipeImportRoute);
+        _bloc.add(const LoadRecipesEvent());
       case _RecipesAction.newRecipe:
         await Navigator.of(
           context,
@@ -509,6 +520,7 @@ class _RecipesPageState extends State<RecipesPage>
 }
 
 enum _RecipesAction {
+  importWebsite,
   newRecipe,
   newCustomMeal,
   scanNutritionLabel,

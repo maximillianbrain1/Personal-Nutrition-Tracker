@@ -130,7 +130,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
       bloc: _bloc,
       listener: (context, state) {
         if (state.didSave) {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
           return;
         }
         // Sync the auto-computed total weight into the controller so the
