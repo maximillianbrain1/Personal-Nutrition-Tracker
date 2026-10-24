@@ -1520,5 +1520,15 @@
         "type": "String"
       }
     }
+  },
+  "recipeDraftLabel": "Draft · ingredients need review",
+  "recipeDraftHint": "You can save this draft now and edit it later to finish missing food matches or weights. Nutrition and logging become available when every ingredient is complete.",
+  "recipePendingIngredient": "Needs details · {line}",
+  "@recipePendingIngredient": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
   }
 }

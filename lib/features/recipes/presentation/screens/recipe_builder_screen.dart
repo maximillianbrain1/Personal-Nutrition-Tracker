@@ -25,6 +25,8 @@ import 'package:opennutritracker/features/smart_scale/domain/scale_quantity_poli
 import 'package:opennutritracker/features/smart_scale/presentation/bloc/smart_scale_bloc.dart';
 import 'package:opennutritracker/features/smart_scale/presentation/widgets/meal_scale_control.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:opennutritracker/features/recipes/domain/recipe_import_draft.dart';
+import 'package:opennutritracker/features/recipes/presentation/widgets/imported_ingredient_review.dart';
 
 class RecipeBuilderArguments {
   final RecipeEntity? existing;
@@ -366,10 +368,13 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                     ),
                   ),
                 const SizedBox(height: Dimens.spacing16),
-                RecipeNutritionSummary(
-                  nutrimentsPer100: state.aggregatedNutrimentsPer100,
-                  totalWeightG: state.totalWeightG,
-                ),
+                if (state.ingredients.any((i) => i.isPending))
+                  Text(S.of(context).recipeDraftHint)
+                else
+                  RecipeNutritionSummary(
+                    nutrimentsPer100: state.aggregatedNutrimentsPer100,
+                    totalWeightG: state.totalWeightG,
+                  ),
                 const SizedBox(height: Dimens.spacing32),
               ],
             ),
@@ -469,6 +474,19 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
 
   Future<void> _onEditIngredient(BuildContext context, int index) async {
     final ingredient = _bloc.state.ingredients[index];
+    if (ingredient.isPending) {
+      final resolved = await showImportedIngredientReview(
+        context,
+        line: ImportedIngredientLine.parse(ingredient.pendingImportLine!),
+        candidates: ingredient.snapshotMeal.nutriments.energyKcal100 == null
+            ? []
+            : [ingredient.snapshotMeal],
+      );
+      if (resolved != null && mounted) {
+        _bloc.add(ReplaceIngredientEvent(index, resolved));
+      }
+      return;
+    }
     final selection = await showIngredientQuantityDialog(
       context,
       meal: ingredient.snapshotMeal,

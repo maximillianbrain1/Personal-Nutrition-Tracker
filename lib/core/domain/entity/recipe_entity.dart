@@ -45,6 +45,8 @@ class RecipeEntity extends Equatable {
     this.cookedYieldSource,
   });
 
+  bool get hasPendingIngredients => ingredients.any((i) => i.isPending);
+
   String get currentIngredientFingerprint => ingredientFingerprint(ingredients);
 
   double get ingredientWeightG => ingredients.fold(
@@ -79,6 +81,7 @@ class RecipeEntity extends Equatable {
             meal.code ?? '',
             meal.name ?? '',
             ingredient.unit,
+            if (ingredient.pendingImportLine != null) ingredient.pendingImportLine!,
             ingredient.amount.toStringAsPrecision(15),
             ingredient.convertedAmountG.toStringAsPrecision(15),
           ].join('|');
@@ -142,6 +145,7 @@ class RecipeEntity extends Equatable {
   // returned MealEntity exposes serving values so the unit dropdown offers
   // "serving" alongside grams.
   MealEntity toMealEntity() {
+    if (hasPendingIngredients) throw StateError('Complete draft ingredients before logging');
     final hasServings = servingsCount != null && servingsCount! > 0;
     return MealEntity(
       code: id,

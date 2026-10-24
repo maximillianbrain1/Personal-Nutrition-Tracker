@@ -11,7 +11,8 @@ Open **+ → Recipes → + → Import or scan recipe** (also accessible from
   Additional scans append pages. Recognized text can be edited before review.
   Tap a thumbnail to compare the extracted text with the original image.
 - Choose **Review recipe**. Check the name and servings, then confirm the food
-  match and quantity for every ingredient. Missing food matches can be
+  match and quantity for every ingredient. You can also continue before every
+  ingredient is complete and save the recipe as a draft. Missing food matches can be
   searched manually. Explicitly exclude ingredients that will not be used.
 - Mass units (g/kg/mg/oz/lb), decimals and fractions are converted to grams.
   Tablespoons, teaspoons, cups and counts use the selected food's measured
@@ -45,3 +46,17 @@ five redirects and 4 MiB, with HTTPS required at every redirect.
 
 This feature adds recipe import and scanning. Weekly planning, recipe discovery,
 llmn optimization, and synchronization between phones are separate work.
+
+## Saving unfinished imports
+
+Missing weights or food matches do not prevent saving. An unfinished ingredient
+retains its original recipe line and quantity in the encrypted recipe store and
+JSON backups. The recipe list marks it as a draft. Open the recipe editor and tap
+an unfinished ingredient to confirm its food and weight, or deliberately remove
+an ingredient you will not use.
+
+Drafts show a completion notice instead of calorie or macro totals. They remain
+out of meal-logging searches, and diary logging, household serving and QR sharing
+are unavailable until all ingredients are complete. Completing the last ingredient
+restores nutrition calculation and normal serving actions. No weights are guessed
+and unfinished ingredients are never silently discarded.

@@ -113,3 +113,11 @@ class UpdateImagePathEvent extends RecipeBuilderEvent {
   @override
   List<Object?> get props => [imagePath];
 }
+
+class ReplaceIngredientEvent extends RecipeBuilderEvent {
+  final int index;
+  final RecipeIngredientEntity ingredient;
+  const ReplaceIngredientEvent(this.index, this.ingredient);
+  @override
+  List<Object?> get props => [index, ingredient];
+}

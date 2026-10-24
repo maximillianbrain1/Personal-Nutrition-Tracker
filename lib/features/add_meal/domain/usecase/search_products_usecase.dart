@@ -165,7 +165,9 @@ class SearchProductsUseCase {
 
     final fromRecipes = _recipeDataSource
         .getAllRecipes()
-        .map((dbo) => RecipeEntity.fromDBO(dbo).toMealEntity())
+        .map(RecipeEntity.fromDBO)
+        .where((recipe) => !recipe.hasPendingIngredients)
+        .map((recipe) => recipe.toMealEntity())
         .where((meal) => _mealMatchesSearch(meal, normalizedSearchString))
         .toList();
 

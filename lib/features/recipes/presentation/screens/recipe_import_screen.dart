@@ -10,14 +10,14 @@ import 'package:opennutritracker/core/domain/usecase/compute_recipe_nutrition_us
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/add_meal/domain/entity/meal_nutriments_entity.dart';
 import 'package:opennutritracker/features/add_meal/domain/usecase/resolve_parsed_meals_usecase.dart';
 import 'package:opennutritracker/features/nutrition_label/data/nutrition_label_ocr_service.dart';
 import 'package:opennutritracker/features/recipes/data/recipe_website_reader.dart';
 import 'package:opennutritracker/features/recipes/domain/recipe_import_draft.dart';
-import 'package:opennutritracker/features/recipes/domain/ingredient_portion_conversion.dart';
 import 'package:opennutritracker/features/recipes/presentation/bloc/recipe_import_cubit.dart';
 import 'package:opennutritracker/features/recipes/presentation/screens/recipe_builder_screen.dart';
-import 'package:opennutritracker/features/recipes/presentation/widgets/food_search_tab_view.dart';
+import 'package:opennutritracker/features/recipes/presentation/widgets/imported_ingredient_review.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 /// Website, pasted text, and local OCR all converge on the same review flow.
@@ -298,9 +298,7 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
             );
           }
           final ready =
-              _confirmed.length + _excluded.length ==
-                  widget.draft.ingredients.length &&
-              _confirmed.isNotEmpty &&
+              _excluded.length < widget.draft.ingredients.length &&
               _name.text.trim().isNotEmpty &&
               (_servings.text.trim().isEmpty ||
                   (int.tryParse(_servings.text) ?? 0) > 0);
@@ -308,6 +306,12 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
             padding: const EdgeInsets.all(20),
             children: [
               Text(s.recipeImportReviewHint),
+              if (_confirmed.length + _excluded.length <
+                  widget.draft.ingredients.length)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(s.recipeDraftHint),
+                ),
               if (widget.photos.isNotEmpty) _SourcePhotos(paths: widget.photos),
               const SizedBox(height: 16),
               Semantics(
@@ -432,24 +436,50 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
   Future<void> _confirm(int index, ResolvedMealItem item) async {
     final line = ImportedIngredientLine.parse(widget.draft.ingredients[index]);
     final previous = _confirmed[index];
-    final result = await showModalBottomSheet<RecipeIngredientEntity>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => _IngredientReviewSheet(
-        line: line,
-        candidates: item.candidates,
-        previous: previous,
-      ),
+    final result = await showImportedIngredientReview(
+      context,
+      line: line,
+      candidates: item.candidates,
+      previous: previous,
     );
     if (result != null && mounted) setState(() => _confirmed[index] = result);
   }
 
   Future<void> _edit() async {
-    final ingredients = [
-      for (var i = 0; i < widget.draft.ingredients.length; i++)
-        if (_confirmed[i] != null) _confirmed[i]!,
-    ];
+    final ingredients = <RecipeIngredientEntity>[];
+    for (var i = 0; i < widget.draft.ingredients.length; i++) {
+      if (_excluded.contains(i)) continue;
+      final confirmed = _confirmed[i];
+      if (confirmed != null) {
+        ingredients.add(confirmed);
+        continue;
+      }
+      final raw = widget.draft.ingredients[i];
+      final parsed = ImportedIngredientLine.parse(raw);
+      final matched = _cubit.state.items[i].selected;
+      ingredients.add(
+        RecipeIngredientEntity(
+          snapshotMeal:
+              matched ??
+              MealEntity(
+                code: null,
+                name: parsed.query,
+                url: null,
+                mealQuantity: null,
+                mealUnit: null,
+                servingQuantity: null,
+                servingUnit: null,
+                servingSize: null,
+                nutriments: MealNutrimentsEntity.empty(),
+                source: MealSourceEntity.custom,
+              ),
+          amount: parsed.amount ?? 0,
+          unit: parsed.unit ?? 'g',
+          convertedAmountG: 0,
+          pendingImportLine: raw,
+        ),
+      );
+    }
     final computed = ComputeRecipeNutritionUseCase().compute(ingredients);
     final now = DateTime.now();
     final draft = RecipeEntity(
@@ -472,19 +502,6 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
     );
     if (saved == true && mounted) Navigator.pop(context, true);
   }
-}
-
-class _IngredientReviewSheet extends StatefulWidget {
-  final ImportedIngredientLine line;
-  final List<MealEntity> candidates;
-  final RecipeIngredientEntity? previous;
-  const _IngredientReviewSheet({
-    required this.line,
-    required this.candidates,
-    this.previous,
-  });
-  @override
-  State<_IngredientReviewSheet> createState() => _IngredientReviewSheetState();
 }
 
 class _SourcePhotos extends StatelessWidget {
@@ -529,248 +546,4 @@ class _SourcePhotos extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
-  MealEntity? _meal;
-  late final TextEditingController _grams;
-  late final TextEditingController _quantity;
-  int _measureIndex = -1;
-  List<IngredientPortionConversion> get _measures =>
-      _meal == null ? const [] : IngredientPortionConversion.forFood(_meal!);
-
-  void _configureMeasure() {
-    final options = _measures;
-    final suggestion = IngredientPortionConversion.suggest(
-      widget.line,
-      options,
-    );
-    _measureIndex = suggestion == null ? -1 : options.indexOf(suggestion);
-    _quantity.text = widget.line.amount?.toString() ?? '';
-    _grams.text = widget.line.grams?.toStringAsFixed(2) ?? '';
-    _syncGrams();
-  }
-
-  void _syncGrams() {
-    if (_measureIndex < 0) return;
-    final amount = double.tryParse(_quantity.text.replaceAll(',', '.'));
-    final options = _measures;
-    if (amount == null ||
-        !amount.isFinite ||
-        amount <= 0 ||
-        _measureIndex >= options.length) {
-      _grams.clear();
-      return;
-    }
-    _grams.text = (amount * options[_measureIndex].gramsPerUnit)
-        .toStringAsFixed(4);
-  }
-
-  void _selectMeal(MealEntity meal) => setState(() {
-    _meal = meal;
-    _configureMeasure();
-  });
-  @override
-  void initState() {
-    super.initState();
-    _meal = widget.previous?.snapshotMeal ?? widget.candidates.firstOrNull;
-    final grams = widget.previous?.convertedAmountG ?? widget.line.grams;
-    _grams = TextEditingController(
-      text: grams == null ? '' : grams.toStringAsFixed(2),
-    );
-    _quantity = TextEditingController(
-      text: widget.line.amount?.toString() ?? '',
-    );
-    if (widget.previous == null) _configureMeasure();
-  }
-
-  @override
-  void dispose() {
-    _grams.dispose();
-    _quantity.dispose();
-    super.dispose();
-  }
-
-  Future<void> _search() async {
-    final found = await showModalBottomSheet<MealEntity>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (ctx) => SizedBox(
-        height: MediaQuery.sizeOf(ctx).height * .85,
-        child: FoodSearchTabView(
-          onMealSelected: (meal) => Navigator.pop(ctx, meal),
-        ),
-      ),
-    );
-    if (found != null && mounted) _selectMeal(found);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final grams = double.tryParse(_grams.text.replaceAll(',', '.'));
-    final meal = _meal;
-    final valid =
-        meal != null &&
-        meal.nutriments.energyKcal100 != null &&
-        grams != null &&
-        grams.isFinite &&
-        grams > 0 &&
-        grams <= 100000;
-    final candidates = {...widget.candidates, ?meal}.toList();
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        20,
-        20,
-        MediaQuery.viewInsetsOf(context).bottom + 20,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              widget.line.original,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            Text(s.recipeImportMatchHint),
-            const SizedBox(height: 12),
-            if (candidates.isNotEmpty)
-              Semantics(
-                identifier: 'recipe-import-food-match',
-                child: DropdownButtonFormField<int>(
-                  key: ValueKey(meal),
-                  initialValue: candidates.indexOf(meal!),
-                  isExpanded: true,
-                  items: [
-                    for (var i = 0; i < candidates.length; i++)
-                      DropdownMenuItem(
-                        value: i,
-                        child: Text(
-                          candidates[i].name ?? '?',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (index) {
-                    if (index != null) {
-                      _selectMeal(candidates[index]);
-                    }
-                  },
-                ),
-              ),
-            Semantics(
-              identifier: 'recipe-import-search-food',
-              child: TextButton.icon(
-                onPressed: _search,
-                icon: const Icon(Icons.search),
-                label: Text(s.recipeImportSearch),
-              ),
-            ),
-            const SizedBox(height: 8),
-            if (_measures.isNotEmpty) ...[
-              Text(s.recipeImportMeasureHint),
-              const SizedBox(height: 8),
-              Semantics(
-                identifier: 'recipe-import-measure',
-                child: DropdownButtonFormField<int>(
-                  key: ValueKey('${meal?.code}-${meal?.name}-$_measureIndex'),
-                  initialValue: _measureIndex,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: s.recipeIngredientUnitLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                  items: [
-                    const DropdownMenuItem(value: -1, child: Text('g')),
-                    for (var i = 0; i < _measures.length; i++)
-                      DropdownMenuItem(
-                        value: i,
-                        child: Text(
-                          _measures[i].label,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                  ],
-                  onChanged: (index) {
-                    if (index != null) {
-                      setState(() {
-                        _measureIndex = index;
-                        _syncGrams();
-                      });
-                    }
-                  },
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (_measureIndex >= 0) ...[
-              Semantics(
-                identifier: 'recipe-import-quantity',
-                child: TextField(
-                  controller: _quantity,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: (_) => setState(_syncGrams),
-                  decoration: InputDecoration(
-                    labelText: s.recipeIngredientAmountLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                s.recipeImportConverted(
-                  _grams.text,
-                  _measures[_measureIndex].sourceLabel,
-                ),
-              ),
-            ] else
-              Semantics(
-                identifier: 'recipe-import-grams',
-                child: TextField(
-                  controller: _grams,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                  decoration: InputDecoration(
-                    labelText: s.recipeImportGrams,
-                    helperText: s.recipeImportWeightHint,
-                    helperMaxLines: 4,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-              ),
-            if (meal != null && meal.nutriments.energyKcal100 == null)
-              Text(s.recipeImportNoNutrition),
-            const SizedBox(height: 16),
-            Semantics(
-              identifier: 'recipe-import-confirm-ingredient',
-              child: FilledButton(
-                onPressed: valid
-                    ? () => Navigator.pop(
-                        context,
-                        RecipeIngredientEntity(
-                          snapshotMeal: meal,
-                          amount: grams,
-                          unit: 'g',
-                          convertedAmountG: grams,
-                        ),
-                      )
-                    : null,
-                child: Text(s.recipeImportConfirm),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

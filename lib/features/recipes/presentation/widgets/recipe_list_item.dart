@@ -77,7 +77,7 @@ class RecipeListItem extends StatelessWidget {
                     ),
                     const SizedBox(height: Dimens.spacing4),
                     Text(
-                      '${S.of(context).recipeIngredientCountLabel(ingredientCount)} · '
+                      recipe.hasPendingIngredients ? S.of(context).recipeDraftLabel : '${S.of(context).recipeIngredientCountLabel(ingredientCount)} · '
                       '${EnergyDisplay.formatWithUnit(context, totalKcal)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

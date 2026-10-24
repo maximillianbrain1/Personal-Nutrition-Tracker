@@ -1359,5 +1359,8 @@
   "recipeImportNoNutrition": "Potravina nemá údaje o kalóriách. Vyberte inú.",
   "recipeImportConfirm": "Potvrdiť surovinu",
   "recipeImportMeasureHint": "Vyberte porciu z údajov tejto potraviny alebo zadajte gramy, ak žiadna nevyhovuje.",
-  "recipeImportConverted": "Spolu {grams} g · Podľa: {basis}"
+  "recipeImportConverted": "Spolu {grams} g · Podľa: {basis}",
+  "recipeDraftLabel": "Koncept · skontrolujte suroviny",
+  "recipeDraftHint": "Koncept môžete uložiť a neskôr doplniť potraviny či hmotnosti. Výživové hodnoty a zápis budú dostupné po dokončení všetkých surovín.",
+  "recipePendingIngredient": "Chýbajú údaje · {line}"
 }

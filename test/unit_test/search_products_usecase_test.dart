@@ -5,6 +5,7 @@ import 'package:opennutritracker/core/data/data_source/recipe_data_source.dart';
 import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/meal_nutriments_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/recipe_ingredient_dbo.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/intake_type_entity.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
@@ -719,6 +720,20 @@ void main() {
         recipeDataSource,
         getConfigUsecase,
       );
+    });
+
+    test('unfinished drafts are excluded from logging searches in both sources', () async {
+      final draft = _recipeDbo(id: 'draft-rice', name: 'Rice draft');
+      draft.ingredients.add(RecipeIngredientDBO(
+        snapshotMeal: MealDBO.fromMealEntity(_meal(code: 'rice', name: 'Rice', source: MealSourceEntity.custom)),
+        amount: 1, unit: 'cup', convertedAmountG: 0,
+        pendingImportLine: '1 cup rice',
+      ));
+      recipeDataSource.recipes.addAll([draft, _recipeDbo(id: 'finished-rice', name: 'Rice bowl')]);
+      for (final search in [useCase.searchOFFProductsByString, useCase.searchFDCFoodByString]) {
+        final result = await search('rice');
+        expect(result.meals.map((m) => m.code), ['finished-rice']);
+      }
     });
 
     test('saved recipe matching the search appears with recipe source',

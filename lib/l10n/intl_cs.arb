@@ -1328,5 +1328,8 @@
   "recipeImportNoNutrition": "Potravina nemá údaje o kaloriích. Vyberte jinou.",
   "recipeImportConfirm": "Potvrdit surovinu",
   "recipeImportMeasureHint": "Vyberte porci z údajů této potraviny nebo zadejte gramy, pokud žádná nevyhovuje.",
-  "recipeImportConverted": "Celkem {grams} g · Podle: {basis}"
+  "recipeImportConverted": "Celkem {grams} g · Podle: {basis}",
+  "recipeDraftLabel": "Koncept · zkontrolujte suroviny",
+  "recipeDraftHint": "Koncept můžete uložit a později doplnit potraviny či hmotnosti. Výživové hodnoty a zápis budou dostupné po dokončení všech surovin.",
+  "recipePendingIngredient": "Chybí údaje · {line}"
 }

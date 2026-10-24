@@ -56,6 +56,13 @@ class ComputeRecipeNutritionUseCase {
     List<RecipeIngredientEntity> ingredients, {
     double? totalWeightOverride,
   }) {
+    if (ingredients.any((i) => i.isPending)) {
+      return ComputeRecipeNutritionResult(
+        perHundredG: MealNutrimentsEntity.empty(),
+        totalWeightG: ingredients.where((i) => !i.isPending)
+            .fold<double>(0, (sum, i) => sum + i.convertedAmountG),
+      );
+    }
     if (ingredients.isEmpty) {
       return ComputeRecipeNutritionResult(
         perHundredG: MealNutrimentsEntity.empty(),

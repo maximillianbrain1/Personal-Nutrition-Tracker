@@ -1328,5 +1328,8 @@
   "recipeImportNoNutrition": "Ten produkt nie ma danych o kaloriach. Wybierz inny.",
   "recipeImportConfirm": "Potwierdź składnik",
   "recipeImportMeasureHint": "Wybierz porcję z danych tego produktu lub wpisz gramy, jeśli żadna nie pasuje.",
-  "recipeImportConverted": "Łącznie {grams} g · Na podstawie: {basis}"
+  "recipeImportConverted": "Łącznie {grams} g · Na podstawie: {basis}",
+  "recipeDraftLabel": "Szkic · składniki do sprawdzenia",
+  "recipeDraftHint": "Możesz zapisać szkic i później uzupełnić produkty lub wagi. Wartości odżywcze i zapisywanie posiłków będą dostępne po uzupełnieniu wszystkich składników.",
+  "recipePendingIngredient": "Brak danych · {line}"
 }

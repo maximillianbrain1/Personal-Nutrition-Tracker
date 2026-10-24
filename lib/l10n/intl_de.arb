@@ -1359,5 +1359,8 @@
   "recipeImportNoNutrition": "Für dieses Lebensmittel fehlen Kaloriendaten. Wähle ein anderes.",
   "recipeImportConfirm": "Zutat bestätigen",
   "recipeImportMeasureHint": "Wähle eine Portion aus den Daten dieses Lebensmittels oder gib Gramm ein, wenn keine passt.",
-  "recipeImportConverted": "{grams} g insgesamt · Grundlage: {basis}"
+  "recipeImportConverted": "{grams} g insgesamt · Grundlage: {basis}",
+  "recipeDraftLabel": "Entwurf · Zutaten prüfen",
+  "recipeDraftHint": "Du kannst diesen Entwurf jetzt speichern und fehlende Lebensmittel oder Gewichte später bearbeiten. Nährwerte und Protokollierung sind verfügbar, sobald alle Zutaten vollständig sind.",
+  "recipePendingIngredient": "Angaben fehlen · {line}"
 }

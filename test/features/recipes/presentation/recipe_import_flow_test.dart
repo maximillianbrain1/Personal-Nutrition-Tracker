@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:opennutritracker/core/utils/energy_unit_provider.dart';
@@ -96,6 +98,13 @@ Finder identified(String id) => find.byWidgetPredicate(
 Finder field(String id) =>
     find.descendant(of: identified(id), matching: find.byType(TextField));
 
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 Future<_MemoryRecipes> _openImport(WidgetTester tester, String input) async {
   final repository = _MemoryRecipes();
   locator.registerFactory<ResolveParsedMealsUseCase>(() => _Resolver());
@@ -138,11 +147,12 @@ Future<_MemoryRecipes> _openImport(WidgetTester tester, String input) async {
     ),
   );
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Open import'));
+  await _tapVisible(tester, find.text('Open import'));
   await tester.pumpAndSettle();
   await tester.enterText(field('recipe-import-input'), input);
   await tester.ensureVisible(identified('recipe-import-review'));
-  await tester.tap(identified('recipe-import-review'));
+  await tester.pumpAndSettle();
+  await _tapVisible(tester, identified('recipe-import-review'));
   await tester.pumpAndSettle();
   return repository;
 }
@@ -161,15 +171,15 @@ void main() {
       );
       expect(repository.saved, isNull);
       expect(find.text('Chicken bowl'), findsOneWidget);
-      await tester.tap(find.text('Check or edit').first);
+      await _tapVisible(tester, find.text('Check or edit').first);
       await tester.pumpAndSettle();
       expect(
         tester.widget<TextField>(field('recipe-import-grams')).controller!.text,
         '300.00',
       );
-      await tester.tap(identified('recipe-import-confirm-ingredient'));
+      await _tapVisible(tester, identified('recipe-import-confirm-ingredient'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Check or edit').last);
+      await _tapVisible(tester, find.text('Check or edit').last);
       await tester.pumpAndSettle();
       // A cup cannot silently become 1 g or a guessed gram weight.
       expect(
@@ -179,18 +189,19 @@ void main() {
       await tester.enterText(field('recipe-import-grams'), '180');
       FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
-      await tester.tap(identified('recipe-import-confirm-ingredient'));
+      await _tapVisible(tester, identified('recipe-import-confirm-ingredient'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         identified('recipe-import-edit'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(identified('recipe-import-edit'));
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, identified('recipe-import-edit'));
       await tester.pumpAndSettle();
       expect(find.byType(RecipeBuilderScreen), findsOneWidget);
       expect(repository.saved, isNull);
-      await tester.tap(identified('recipe-builder-save'));
+      await _tapVisible(tester, identified('recipe-builder-save'));
       await tester.pumpAndSettle();
       expect(repository.saved!.name, 'Chicken bowl');
       expect(repository.saved!.ingredients, hasLength(2));
@@ -211,7 +222,7 @@ void main() {
         'Chipotle sauce\nServes 2\nIngredients\n2 table spoons olive oil\n3 chipotle chilis in adobo sauce plus 1.5 tablespoon adobo sauce\nInstructions\nMix.',
       );
       expect(find.text('Check or edit'), findsNWidgets(3));
-      await tester.tap(find.text('Check or edit').first);
+      await _tapVisible(tester, find.text('Check or edit').first);
       await tester.pumpAndSettle();
       expect(field('recipe-import-grams'), findsNothing);
       expect(
@@ -223,19 +234,20 @@ void main() {
       );
       expect(find.textContaining('27.0000 g total'), findsOneWidget);
       // Changing the food match recalculates using its own portion weight.
-      await tester.tap(identified('recipe-import-food-match'));
+      await _tapVisible(tester, identified('recipe-import-food-match'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('olive oil alternative').last);
+      await _tapVisible(tester, find.text('olive oil alternative').last);
       await tester.pumpAndSettle();
       expect(find.textContaining('30.0000 g total'), findsOneWidget);
       await tester.ensureVisible(
         identified('recipe-import-confirm-ingredient'),
       );
-      await tester.tap(identified('recipe-import-confirm-ingredient'));
+      await _tapVisible(tester, identified('recipe-import-confirm-ingredient'));
       await tester.pumpAndSettle();
       for (final index in [1, 2]) {
         await tester.ensureVisible(find.text('Check or edit').at(index));
-        await tester.tap(find.text('Check or edit').at(index));
+        await tester.pumpAndSettle();
+        await _tapVisible(tester, find.text('Check or edit').at(index));
         await tester.pumpAndSettle();
         expect(field('recipe-import-grams'), findsNothing);
         expect(
@@ -247,7 +259,10 @@ void main() {
         await tester.ensureVisible(
           identified('recipe-import-confirm-ingredient'),
         );
-        await tester.tap(identified('recipe-import-confirm-ingredient'));
+        await _tapVisible(
+          tester,
+          identified('recipe-import-confirm-ingredient'),
+        );
         await tester.pumpAndSettle();
       }
       await tester.scrollUntilVisible(
@@ -255,9 +270,10 @@ void main() {
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      await tester.tap(identified('recipe-import-edit'));
       await tester.pumpAndSettle();
-      await tester.tap(identified('recipe-builder-save'));
+      await _tapVisible(tester, identified('recipe-import-edit'));
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, identified('recipe-builder-save'));
       await tester.pumpAndSettle();
       expect(repository.saved!.ingredients.map((i) => i.convertedAmountG), [
         30,
@@ -265,6 +281,114 @@ void main() {
         24,
       ]);
       expect(repository.saved!.totalWeightG, 90);
+      expect(tester.takeException(), isNull);
+    },
+  );
+  testWidgets('unfinished ingredients can be saved, reopened and completed', (
+    tester,
+  ) async {
+    final repository = await _openImport(
+      tester,
+      'Draft bowl\nServes 2\nIngredients\n150 g chicken\n1 cup cooked rice\nInstructions\nCook and serve.',
+    );
+    await tester.scrollUntilVisible(
+      identified('recipe-import-edit'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tapVisible(tester, identified('recipe-import-edit'));
+    await tester.pumpAndSettle();
+    await _tapVisible(tester, identified('recipe-builder-save'));
+    await tester.pumpAndSettle();
+    final draft = repository.saved!;
+    expect(draft.hasPendingIngredients, isTrue);
+    expect(draft.ingredients, hasLength(2));
+    expect(draft.ingredients.map((i) => i.pendingImportLine), [
+      '150 g chicken',
+      '1 cup cooked rice',
+    ]);
+    expect(draft.totalWeightG, 0);
+    expect(draft.aggregatedNutrimentsPer100.energyKcal100, isNull);
+    expect(() => draft.toMealEntity(), throwsStateError);
+    // Round trip through the same JSON data shape used for recipe backups.
+    final reopened = RecipeEntity.fromDBO(
+      RecipeDBO.fromJson(jsonDecode(jsonEncode(draft.toDBO().toJson()))),
+    );
+    final navigator = tester.state<NavigatorState>(
+      find.byType(Navigator).first,
+    );
+    final editing = navigator.pushNamed(
+      NavigationOptions.recipeBuilderRoute,
+      arguments: RecipeBuilderArguments(existing: reopened),
+    );
+    await tester.pumpAndSettle();
+    for (final entry in {
+      '150 g chicken': '150.00',
+      '1 cup cooked rice': '',
+    }.entries) {
+      final pending = find.text('Needs details · ${entry.key}');
+      await tester.scrollUntilVisible(
+        pending,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, pending);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(field('recipe-import-grams')).controller!.text,
+        entry.value,
+      );
+      if (entry.value.isEmpty) {
+        await tester.enterText(field('recipe-import-grams'), '180');
+      }
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        identified('recipe-import-confirm-ingredient'),
+      );
+      await _tapVisible(tester, identified('recipe-import-confirm-ingredient'));
+      await tester.pumpAndSettle();
+    }
+    await _tapVisible(tester, identified('recipe-builder-save'));
+    await tester.pumpAndSettle();
+    await editing;
+    expect(repository.saved!.id, draft.id);
+    expect(repository.saved!.hasPendingIngredients, isFalse);
+    expect(repository.saved!.totalWeightG, 330);
+    expect(repository.saved!.aggregatedNutrimentsPer100.energyKcal100, 100);
+    expect(repository.saved!.toMealEntity().name, 'Draft bowl');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'saving partially confirmed import preserves every remaining ingredient',
+    (tester) async {
+      final repository = await _openImport(
+        tester,
+        'Partial bowl\nIngredients\n100 g chicken\n1 cup cooked rice',
+      );
+      await _tapVisible(tester, find.text('Check or edit').first);
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, identified('recipe-import-confirm-ingredient'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        identified('recipe-import-edit'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, identified('recipe-import-edit'));
+      await tester.pumpAndSettle();
+      await _tapVisible(tester, identified('recipe-builder-save'));
+      await tester.pumpAndSettle();
+      expect(repository.saved!.ingredients.first.isPending, isFalse);
+      expect(
+        repository.saved!.ingredients.last.pendingImportLine,
+        '1 cup cooked rice',
+      );
+      expect(repository.saved!.totalWeightG, 100);
+      expect(repository.saved!.aggregatedNutrimentsPer100.proteins100, isNull);
       expect(tester.takeException(), isNull);
     },
   );

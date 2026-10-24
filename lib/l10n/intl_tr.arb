@@ -1359,5 +1359,8 @@
   "recipeImportNoNutrition": "Bu gıdanın kalori verisi yok. Başka bir eşleşme seçin.",
   "recipeImportConfirm": "Malzemeyi onayla",
   "recipeImportMeasureHint": "Bu gıdanın verilerinden bir porsiyon seçin veya hiçbiri uymuyorsa gram girin.",
-  "recipeImportConverted": "Toplam {grams} g · Dayanak: {basis}"
+  "recipeImportConverted": "Toplam {grams} g · Dayanak: {basis}",
+  "recipeDraftLabel": "Taslak · malzemeleri inceleyin",
+  "recipeDraftHint": "Bu taslağı şimdi kaydedip eksik gıda eşleşmelerini veya ağırlıkları daha sonra tamamlayabilirsiniz. Tüm malzemeler tamamlandığında besin değerleri ve kayıt kullanılabilir.",
+  "recipePendingIngredient": "Bilgi eksik · {line}"
 }

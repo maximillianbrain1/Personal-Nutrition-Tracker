@@ -9,11 +9,16 @@ class RecipeIngredientEntity extends Equatable {
   final String unit;
   final double convertedAmountG;
 
+  /// Original import text, retained until a food and weight are confirmed.
+  final String? pendingImportLine;
+  bool get isPending => pendingImportLine != null;
+
   const RecipeIngredientEntity({
     required this.snapshotMeal,
     required this.amount,
     required this.unit,
     required this.convertedAmountG,
+    this.pendingImportLine,
   });
 
   factory RecipeIngredientEntity.fromDBO(RecipeIngredientDBO dbo) {
@@ -22,6 +27,7 @@ class RecipeIngredientEntity extends Equatable {
       amount: dbo.amount,
       unit: dbo.unit,
       convertedAmountG: dbo.convertedAmountG,
+      pendingImportLine: dbo.pendingImportLine,
     );
   }
 
@@ -31,6 +37,7 @@ class RecipeIngredientEntity extends Equatable {
       amount: amount,
       unit: unit,
       convertedAmountG: convertedAmountG,
+      pendingImportLine: pendingImportLine,
     );
   }
 
@@ -39,15 +46,26 @@ class RecipeIngredientEntity extends Equatable {
     double? amount,
     String? unit,
     double? convertedAmountG,
+    String? pendingImportLine,
+    bool clearPendingImport = false,
   }) {
     return RecipeIngredientEntity(
       snapshotMeal: snapshotMeal ?? this.snapshotMeal,
       amount: amount ?? this.amount,
       unit: unit ?? this.unit,
       convertedAmountG: convertedAmountG ?? this.convertedAmountG,
+      pendingImportLine: clearPendingImport
+          ? null
+          : pendingImportLine ?? this.pendingImportLine,
     );
   }
 
   @override
-  List<Object?> get props => [snapshotMeal, amount, unit, convertedAmountG];
+  List<Object?> get props => [
+    snapshotMeal,
+    amount,
+    unit,
+    convertedAmountG,
+    pendingImportLine,
+  ];
 }

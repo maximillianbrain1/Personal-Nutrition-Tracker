@@ -35,6 +35,13 @@ class RecipeBuilderBloc extends Bloc<RecipeBuilderEvent, RecipeBuilderState> {
     on<AddIngredientEvent>(_onAddIngredient);
     on<UpdateIngredientEvent>(_onUpdateIngredient);
     on<RemoveIngredientEvent>(_onRemoveIngredient);
+    on<ReplaceIngredientEvent>((event, emit) {
+      if (event.index < 0 || event.index >= state.ingredients.length) return;
+      final updated = List<RecipeIngredientEntity>.from(state.ingredients);
+      updated[event.index] = event.ingredient;
+      _setChangedIngredients(updated, emit);
+      _recompute(emit);
+    });
     on<UpdateTotalWeightEvent>(_onUpdateTotalWeight);
     on<ClearCookedYieldEvent>(_onClearCookedYield);
     on<SaveRecipeEvent>(_onSave);
@@ -238,7 +245,7 @@ class RecipeBuilderBloc extends Bloc<RecipeBuilderEvent, RecipeBuilderState> {
       emit(state.copyWith(saveError: SaveError.needsIngredients));
       return;
     }
-    if (state.totalWeightG <= 0) {
+    if (state.totalWeightG <= 0 && !state.ingredients.any((i) => i.isPending)) {
       emit(state.copyWith(saveError: SaveError.invalidTotalWeight));
       return;
     }

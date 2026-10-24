@@ -81,7 +81,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           IconButton(
             tooltip: S.of(context).shareRecipeLabel,
             icon: const Icon(Icons.share_outlined),
-            onPressed: () {
+            onPressed: recipe.hasPendingIngredients ? null : () {
               final code = SharedRecipePayload.fromRecipe(
                 recipe,
               ).toJsonString();
@@ -144,7 +144,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             ),
             const SizedBox(height: Dimens.spacing16),
           ],
-          RecipeNutritionSummary(
+          if (recipe.hasPendingIngredients)
+            Text(S.of(context).recipeDraftHint)
+          else RecipeNutritionSummary(
             nutrimentsPer100: recipe.aggregatedNutrimentsPer100,
             totalWeightG: recipe.totalWeightG,
           ),
@@ -198,7 +200,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 padding: const EdgeInsets.symmetric(vertical: Dimens.spacing16),
                 shape: Dimens.shapeM,
               ),
-              onPressed: () => _onLogPressed(context, recipe),
+              onPressed: recipe.hasPendingIngredients ? null : () => _onLogPressed(context, recipe),
               icon: const Icon(Icons.add_rounded),
               label: Text(S.of(context).recipeLogCtaLabel),
             ),
@@ -215,7 +217,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                   ),
                   shape: Dimens.shapeM,
                 ),
-                onPressed: () => _onServeHouseholdPressed(context, recipe),
+                onPressed: recipe.hasPendingIngredients ? null : () => _onServeHouseholdPressed(context, recipe),
                 icon: const Icon(Icons.groups_rounded),
                 label: Text(S.of(context).householdServeAction),
               ),

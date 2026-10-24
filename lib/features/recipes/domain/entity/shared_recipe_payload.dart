@@ -196,6 +196,7 @@ class SharedRecipePayload {
   });
 
   factory SharedRecipePayload.fromRecipe(RecipeEntity recipe) {
+    if (recipe.hasPendingIngredients) throw StateError('Complete draft ingredients before sharing');
     final n = recipe.aggregatedNutrimentsPer100;
     return SharedRecipePayload(
       version: _currentVersion,

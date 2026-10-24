@@ -1328,5 +1328,8 @@
   "recipeImportNoNutrition": "Questo alimento non ha dati calorici. Scegline un altro.",
   "recipeImportConfirm": "Conferma ingrediente",
   "recipeImportMeasureHint": "Scegli una porzione dai dati di questo alimento oppure inserisci i grammi se nessuna corrisponde.",
-  "recipeImportConverted": "{grams} g totali · In base a {basis}"
+  "recipeImportConverted": "{grams} g totali · In base a {basis}",
+  "recipeDraftLabel": "Bozza · ingredienti da controllare",
+  "recipeDraftHint": "Puoi salvare questa bozza e completare in seguito gli alimenti o i pesi mancanti. Nutrizione e registrazione saranno disponibili quando tutti gli ingredienti saranno completi.",
+  "recipePendingIngredient": "Dati mancanti · {line}"
 }
