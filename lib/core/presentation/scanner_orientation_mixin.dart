@@ -7,8 +7,9 @@ import 'package:opennutritracker/generated/l10n.dart';
 /// Shared orientation behaviour for the barcode-scanner screens (issue #165).
 ///
 /// The live camera preview tips sideways when the phone rotates, so by default
-/// the scanner locks to portrait on phone-sized screens. Tablets are left free
-/// to rotate, because a tablet held in landscape shouldn't be forced upright.
+/// the scanner locks to portrait on Android phone-sized screens. iOS and
+/// tablets rotate freely by default so folding or resizing can change the
+/// window's shape without the app forcing it upright.
 /// The user can override either way with the in-scanner toggle; that choice is
 /// sticky, persisted via [ConfigRepository.setConfigScannerPortraitLock] so it
 /// survives leaving and reopening the scanner.
@@ -48,7 +49,8 @@ mixin ScannerOrientationMixin<T extends StatefulWidget> on State<T> {
   }
 
   bool get _deviceDefaultsToPortrait =>
-      MediaQuery.of(context).size.shortestSide < _tabletShortestSideDp;
+      Theme.of(context).platform != TargetPlatform.iOS &&
+      MediaQuery.sizeOf(context).shortestSide < _tabletShortestSideDp;
 
   /// Whether the scanner is currently holding the screen in portrait.
   bool get isPortraitLocked => _userOverride ?? _deviceDefaultsToPortrait;

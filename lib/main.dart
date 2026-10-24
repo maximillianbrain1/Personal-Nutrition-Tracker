@@ -11,6 +11,7 @@ import 'package:opennutritracker/core/data/data_source/user_data_source.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/app_theme_entity.dart';
 import 'package:opennutritracker/core/presentation/main_screen.dart';
+import 'package:opennutritracker/core/presentation/widgets/adaptive_app_scaffold.dart';
 import 'package:opennutritracker/core/presentation/splash_screen.dart';
 import 'package:opennutritracker/core/presentation/storage_recovery_app.dart';
 import 'package:opennutritracker/core/presentation/widgets/image_full_screen.dart';
@@ -290,6 +291,12 @@ class _OpenNutriTrackerAppState extends State<OpenNutriTrackerApp>
     return MaterialApp(
       onGenerateTitle: (context) => S.of(context).appTitle,
       debugShowCheckedModeBanner: false,
+      // Duo and landscape iPhones have asymmetric horizontal safe areas.
+      // Apply them around the navigator so pushed screens and modal routes
+      // receive the same protection. Each screen still handles top/bottom.
+      builder: (context, child) => AppWindowInsets(
+        child: child ?? const SizedBox.shrink(),
+      ),
       theme: buildAppTheme(lightPalette),
       darkTheme: buildAppTheme(darkPalette),
       themeMode: Provider.of<ThemeModeProvider>(context).themeMode,

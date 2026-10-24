@@ -845,12 +845,11 @@ class _OnboardingBodyMeasurementsPageBodyState
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 8.0),
-            Builder(
-              builder: (context) {
-                // Two equal-width buttons filling the row so each can show the
-                // full metric / imperial unit list rather than one example.
-                final buttonWidth =
-                    (MediaQuery.of(context).size.width - 48) / 2;
+            LayoutBuilder(
+              builder: (context, constraints) {
+                // Use the actual form width, including safe areas and Split
+                // View, rather than the width of the phone's display.
+                final buttonWidth = (constraints.maxWidth - 3) / 2;
                 return Semantics(
                   identifier: 'onboarding-food-units',
                   child: ToggleButtons(

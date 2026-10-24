@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/presentation/widgets/adaptive_app_scaffold.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:logging/logging.dart';
@@ -65,6 +66,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   String _initialQuantity = "";
 
   bool _hydrationRequested = false;
+  bool _argumentsLoaded = false;
   bool _userChangedSelection = false;
   bool _useScale = true;
 
@@ -117,8 +119,14 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
   @override
   void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Window metrics, locale, and theme can change while weighing a meal.
+    // Do not restore the original search result over the hydrated product or
+    // resend its food profile to the scale when that happens.
+    if (_argumentsLoaded) return;
     final args =
         ModalRoute.of(context)?.settings.arguments as MealDetailScreenArguments;
+    _argumentsLoaded = true;
     meal = args.mealEntity;
     _syncScaleFoodProfile();
     _day = args.day;
@@ -151,8 +159,6 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     }
 
     _applyInitialSelection();
-
-    super.didChangeDependencies();
   }
 
   /// Pick the default unit and quantity from the meal's shape. Serving-based
@@ -283,46 +289,50 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                       ? AppPalette.dark
                       : AppPalette.light)
                   .canvas,
-          body: BlocBuilder<MealDetailBloc, MealDetailState>(
-            bloc: _mealDetailBloc,
-            builder: (context, state) {
-              if (state is MealDetailInitial) {
-                return _getLoadedContent(
-                  context,
-                  state.totalQuantityConverted,
-                  state.totalKcal,
-                  state.totalCarbs,
-                  state.totalFat,
-                  state.totalProtein,
-                  state.selectedUnit,
-                  state.dayKcalConsumed,
-                  state.dayKcalGoal,
-                  state.isHydrating,
-                );
-              }
-              return const Center(child: CircularProgressIndicator());
-            },
+          body: ReadableContent(
+            child: BlocBuilder<MealDetailBloc, MealDetailState>(
+              bloc: _mealDetailBloc,
+              builder: (context, state) {
+                if (state is MealDetailInitial) {
+                  return _getLoadedContent(
+                    context,
+                    state.totalQuantityConverted,
+                    state.totalKcal,
+                    state.totalCarbs,
+                    state.totalFat,
+                    state.totalProtein,
+                    state.selectedUnit,
+                    state.dayKcalConsumed,
+                    state.dayKcalGoal,
+                    state.isHydrating,
+                  );
+                }
+                return const Center(child: CircularProgressIndicator());
+              },
+            ),
           ),
           bottomSheet: BlocSelector<MealDetailBloc, MealDetailState, String>(
             bloc: _mealDetailBloc,
             selector: (state) => state.selectedUnit,
             builder: (context, selectedUnit) {
-              return MealDetailBottomSheet(
-                product: meal,
-                day: _day,
-                intakeTypeEntity: intakeTypeEntity,
-                selectedUnit: selectedUnit,
-                mealDetailBloc: _mealDetailBloc,
-                quantityTextController: quantityTextController,
-                onQuantityOrUnitChanged: onQuantityOrUnitChanged,
-                useScale: _useScale,
-                showScale: _smartScaleBloc != null,
-                onScaleActiveChanged: (active) {
-                  setState(() => _useScale = active);
-                  if (active) {
-                    _smartScaleBloc?.add(const ConnectSelectedScaleEvent());
-                  }
-                },
+              return ReadableContent(
+                child: MealDetailBottomSheet(
+                  product: meal,
+                  day: _day,
+                  intakeTypeEntity: intakeTypeEntity,
+                  selectedUnit: selectedUnit,
+                  mealDetailBloc: _mealDetailBloc,
+                  quantityTextController: quantityTextController,
+                  onQuantityOrUnitChanged: onQuantityOrUnitChanged,
+                  useScale: _useScale,
+                  showScale: _smartScaleBloc != null,
+                  onScaleActiveChanged: (active) {
+                    setState(() => _useScale = active);
+                    if (active) {
+                      _smartScaleBloc?.add(const ConnectSelectedScaleEvent());
+                    }
+                  },
+                ),
               );
             },
           ),

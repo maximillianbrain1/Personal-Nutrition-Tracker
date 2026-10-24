@@ -122,164 +122,189 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
       onClosing: () {},
       enableDrag: false,
       builder: (context) {
-        return Container(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: palette.border, width: Dimens.hairline),
-            ),
-            color: palette.surface,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(Dimens.radiusL),
-              topRight: Radius.circular(Dimens.radiusL),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: Wrap(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 32.0, 16.0, 8.0),
-                  child: Column(
-                    children: [
-                      Row(
+        // Folding, Split View, or the keyboard can leave very little height.
+        // Keep the quantity controls reachable by scrolling the sheet instead
+        // of allowing it to cover the entire meal or overflow the viewport.
+        final media = MediaQuery.of(context);
+        final availableHeight =
+            (media.size.height -
+                    media.viewInsets.bottom -
+                    media.padding.vertical)
+                .clamp(0.0, double.infinity);
+        return ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: availableHeight * 0.6),
+          child: SingleChildScrollView(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: palette.border,
+                    width: Dimens.hairline,
+                  ),
+                ),
+                color: palette.surface,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(Dimens.radiusL),
+                  topRight: Radius.circular(Dimens.radiusL),
+                ),
+              ),
+              child: SafeArea(
+                top: false,
+                child: Wrap(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16.0, 32.0, 16.0, 8.0),
+                      child: Column(
                         children: [
-                          Expanded(
-                            child: TextFormField(
-                              enabled: !productMissingRequiredInfo,
-                              controller: widget.quantityTextController,
-                              focusNode: _quantityFocusNode,
-                              onTap: _selectAllQuantityText,
-                              onChanged: (value) =>
-                                  widget.onQuantityOrUnitChanged(
-                                    value,
-                                    widget.selectedUnit,
-                                  ),
-                              keyboardType: TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
-                              inputFormatters: [
-                                FilteringTextInputFormatter.allow(
-                                  RegExp(r'^\d+([.,]\d{0,2})?$'),
-                                ),
-                              ],
-                              decoration: InputDecoration(
-                                border: const OutlineInputBorder(
-                                  borderRadius: Dimens.borderRadiusM,
-                                ),
-                                labelText: S.of(context).quantityLabel,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16.0),
-                          Expanded(
-                            child: DropdownButtonFormField(
-                              isExpanded: true,
-                              itemHeight: null,
-                              initialValue: effectiveSelectedUnit,
-                              key: ValueKey(effectiveSelectedUnit),
-                              decoration: InputDecoration(
-                                border: const OutlineInputBorder(
-                                  borderRadius: Dimens.borderRadiusM,
-                                ),
-                                labelText: S.of(context).unitLabel,
-                              ),
-                              items: unitItems,
-                              onChanged: (value) {
-                                widget.onQuantityOrUnitChanged(
-                                  widget.quantityTextController.text,
-                                  value,
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (widget.showScale)
-                        MealScaleControl(
-                          active: widget.useScale,
-                          onActiveChanged: widget.onScaleActiveChanged,
-                        ),
-                      if (exceedsRecipeBatch)
-                        Padding(
-                          padding: const EdgeInsets.only(top: Dimens.spacing8),
-                          child: Text(
-                            S.of(context).recipePortionExceedsBatch(
-                                  batchWeight.toStringAsFixed(1),
-                                ),
-                            style: Theme.of(context).textTheme.bodySmall
-                                ?.copyWith(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                          ),
-                        ),
-                      if (!productMissingRequiredInfo) ...[
-                        const SizedBox(height: Dimens.spacing12),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Wrap(
-                            spacing: Dimens.spacing8,
+                          Row(
                             children: [
-                              // Quick-quantity presets — one tap to a common
-                              // serving size instead of typing.
-                              for (final preset in const [
-                                50,
-                                100,
-                                150,
-                                200,
-                                250,
-                              ])
-                                ActionChip(
-                                  label: Text('$preset'),
-                                  onPressed: () {
-                                    widget.quantityTextController.text =
-                                        '$preset';
+                              Expanded(
+                                child: TextFormField(
+                                  enabled: !productMissingRequiredInfo,
+                                  controller: widget.quantityTextController,
+                                  focusNode: _quantityFocusNode,
+                                  onTap: _selectAllQuantityText,
+                                  onChanged: (value) =>
+                                      widget.onQuantityOrUnitChanged(
+                                        value,
+                                        widget.selectedUnit,
+                                      ),
+                                  keyboardType: TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d+([.,]\d{0,2})?$'),
+                                    ),
+                                  ],
+                                  decoration: InputDecoration(
+                                    border: const OutlineInputBorder(
+                                      borderRadius: Dimens.borderRadiusM,
+                                    ),
+                                    labelText: S.of(context).quantityLabel,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16.0),
+                              Expanded(
+                                child: DropdownButtonFormField(
+                                  isExpanded: true,
+                                  itemHeight: null,
+                                  initialValue: effectiveSelectedUnit,
+                                  key: ValueKey(effectiveSelectedUnit),
+                                  decoration: InputDecoration(
+                                    border: const OutlineInputBorder(
+                                      borderRadius: Dimens.borderRadiusM,
+                                    ),
+                                    labelText: S.of(context).unitLabel,
+                                  ),
+                                  items: unitItems,
+                                  onChanged: (value) {
                                     widget.onQuantityOrUnitChanged(
-                                      '$preset',
-                                      widget.selectedUnit,
+                                      widget.quantityTextController.text,
+                                      value,
                                     );
                                   },
                                 ),
+                              ),
                             ],
                           ),
-                        ),
-                      ],
-                      const SizedBox(height: Dimens.spacing16),
-                      Semantics(
-                        identifier: 'meal-detail-add',
-                        child: SizedBox(
-                          width: double.infinity, // Make button full width
-                          child: FilledButton.icon(
-                            onPressed: !productMissingRequiredInfo
-                                ? () {
-                                    onAddButtonPressed(context);
-                                  }
-                                : null,
-                            style: FilledButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: Dimens.spacing16,
+                          if (widget.showScale)
+                            MealScaleControl(
+                              active: widget.useScale,
+                              onActiveChanged: widget.onScaleActiveChanged,
+                            ),
+                          if (exceedsRecipeBatch)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: Dimens.spacing8,
                               ),
-                              shape: const RoundedRectangleBorder(
-                                borderRadius: Dimens.borderRadiusM,
+                              child: Text(
+                                S
+                                    .of(context)
+                                    .recipePortionExceedsBatch(
+                                      batchWeight.toStringAsFixed(1),
+                                    ),
+                                style: Theme.of(context).textTheme.bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.error,
+                                    ),
                               ),
                             ),
-                            icon: const Icon(Icons.add_rounded),
-                            label: Text(S.of(context).addLabel),
-                          ),
-                        ),
-                      ),
-                      productMissingRequiredInfo
-                          ? Text(
-                              S.of(context).missingProductInfo,
-                              style: Theme.of(context).textTheme.bodyMedium
-                                  ?.copyWith(
-                                    color: Theme.of(context).colorScheme.error,
+                          if (!productMissingRequiredInfo) ...[
+                            const SizedBox(height: Dimens.spacing12),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Wrap(
+                                spacing: Dimens.spacing8,
+                                children: [
+                                  // Quick-quantity presets — one tap to a common
+                                  // serving size instead of typing.
+                                  for (final preset in const [
+                                    50,
+                                    100,
+                                    150,
+                                    200,
+                                    250,
+                                  ])
+                                    ActionChip(
+                                      label: Text('$preset'),
+                                      onPressed: () {
+                                        widget.quantityTextController.text =
+                                            '$preset';
+                                        widget.onQuantityOrUnitChanged(
+                                          '$preset',
+                                          widget.selectedUnit,
+                                        );
+                                      },
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: Dimens.spacing16),
+                          Semantics(
+                            identifier: 'meal-detail-add',
+                            child: SizedBox(
+                              width: double.infinity, // Make button full width
+                              child: FilledButton.icon(
+                                onPressed: !productMissingRequiredInfo
+                                    ? () {
+                                        onAddButtonPressed(context);
+                                      }
+                                    : null,
+                                style: FilledButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: Dimens.spacing16,
                                   ),
-                            )
-                          : const SizedBox(),
-                    ],
-                  ),
+                                  shape: const RoundedRectangleBorder(
+                                    borderRadius: Dimens.borderRadiusM,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.add_rounded),
+                                label: Text(S.of(context).addLabel),
+                              ),
+                            ),
+                          ),
+                          productMissingRequiredInfo
+                              ? Text(
+                                  S.of(context).missingProductInfo,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.error,
+                                      ),
+                                )
+                              : const SizedBox(),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         );
