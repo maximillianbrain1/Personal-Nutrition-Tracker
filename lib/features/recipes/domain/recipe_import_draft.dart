@@ -61,7 +61,11 @@ class RecipeImportDraft {
         instructions.add(line);
       } else if (inIngredients ||
           RegExp(r'^[•*\-]?\s*[\d¼½¾⅓⅔⅛⅜⅝⅞]').hasMatch(line)) {
-        ingredients.add(line.replaceFirst(RegExp(r'^(?:[•*]\s*|-\s+)'), ''));
+        ingredients.addAll(
+          splitIngredientLine(
+            line.replaceFirst(RegExp(r'^(?:[•*]\s*|-\s+)'), ''),
+          ),
+        );
       } else {
         name ??= line;
       }
@@ -117,6 +121,7 @@ class RecipeImportDraft {
                 ingredients: raw
                     .whereType<String>()
                     .map(plain)
+                    .expand(splitIngredientLine)
                     .where((s) => s.trim().isNotEmpty)
                     .toList(),
                 servings: count,
@@ -162,6 +167,19 @@ class RecipeImportDraft {
   }
 }
 
+/// Split only when a connector introduces another explicit quantity.
+/// "Salt and pepper" remains one line; peppers plus measured sauce do not.
+List<String> splitIngredientLine(String line) => line
+    .split(
+      RegExp(
+        r'(?:\s+(?:plus|plu|and)\s+|\s*\+\s*)(?=[\d¼½¾⅓⅔⅛⅜⅝⅞])',
+        caseSensitive: false,
+      ),
+    )
+    .map((part) => part.trim().replaceFirst(RegExp(r',\s*$'), ''))
+    .where((part) => part.isNotEmpty)
+    .toList();
+
 class ImportedIngredientLine {
   final String original;
   final String query;
@@ -175,7 +193,6 @@ class ImportedIngredientLine {
     this.unit,
   );
 
-  /// Ranges, package sizes, cups, and counts deliberately need review.
   factory ImportedIngredientLine.parse(String original) {
     const fractions = {
       '¼': '1/4',
@@ -198,8 +215,7 @@ class ImportedIngredientLine {
     if (match == null) {
       return ImportedIngredientLine(original, text, null, null);
     }
-    final number = match.group(1)!;
-    double? parseNumber(String raw) {
+    double? number(String raw) {
       if (raw.contains('/')) {
         final bits = raw.split('/');
         final denominator = double.tryParse(bits.last);
@@ -209,50 +225,36 @@ class ImportedIngredientLine {
       return double.tryParse(raw.replaceAll(',', '.'));
     }
 
-    final parts = number.trim().split(RegExp(r'\s+'));
-    final values = parts.map(parseNumber).toList();
+    final values = match
+        .group(1)!
+        .trim()
+        .split(RegExp(r'\s+'))
+        .map(number)
+        .toList();
     final amount = values.contains(null)
         ? null
         : values.fold<double>(0, (a, b) => a + b!);
     var rest = match.group(2)!.trim();
     final unitMatch = RegExp(
-      r'^(kilograms?|kg|grams?|g|milligrams?|mg|millilit(?:er|re)s?|ml|lit(?:er|re)s?|l|ounces?|oz|pounds?|lbs?)\b\.?\s*(.*)$',
+      r'^(kilograms?|kg|grams?|g|milligrams?|mg|millilit(?:er|re)s?|ml|lit(?:er|re)s?|l|ounces?|oz|pounds?|lbs?|table\s*spoons?|tbsp|tbs|tea\s*spoons?|tsp|cups?|cloves?|slices?|cans?|pieces?)\b\.?\s*(.*)$',
       caseSensitive: false,
     ).firstMatch(rest);
     String? unit;
     if (unitMatch != null) {
-      final word = unitMatch.group(1)!.toLowerCase();
-      unit = word.startsWith('kg') || word.startsWith('kilogram')
-          ? 'kg'
-          : word.startsWith('mg') || word.startsWith('milligram')
-          ? 'mg'
-          : word.startsWith('ml') || word.startsWith('millilit')
-          ? 'ml'
-          : word == 'l' || word.startsWith('lit')
-          ? 'l'
-          : word.startsWith('oz') || word.startsWith('ounce')
-          ? 'oz'
-          : word.startsWith('lb') || word.startsWith('pound')
-          ? 'lb'
-          : 'g';
-      rest = unitMatch.group(2)!.trim();
+      unit = normalizedRecipeUnit(unitMatch.group(1)!);
+      rest = unitMatch
+          .group(2)!
+          .trim()
+          .replaceFirst(RegExp(r'^of\s+', caseSensitive: false), '');
+    } else if (amount != null) {
+      unit = 'piece';
     }
     final ambiguous =
         rest.contains(RegExp(r'^[-–/\d(]')) ||
         rest.contains(RegExp(r'\b(?:to|or)\s+\d', caseSensitive: false));
-    // Remove household units only from the search phrase, never infer weights.
-    final query = rest
-        .replaceFirst(
-          RegExp(
-            r'^(?:cups?|tablespoons?|tbsp|teaspoons?|tsp|cans?|cloves?|slices?)\s+(?:of\s+)?',
-            caseSensitive: false,
-          ),
-          '',
-        )
-        .trim();
     return ImportedIngredientLine(
       original,
-      query.isEmpty ? original : query,
+      rest.isEmpty ? original : rest,
       ambiguous || amount == null || !amount.isFinite || amount <= 0
           ? null
           : amount,
@@ -266,7 +268,25 @@ class ImportedIngredientLine {
     'mg' => amount == null ? null : amount! / 1000,
     'oz' => amount == null ? null : amount! * 28.349523125,
     'lb' => amount == null ? null : amount! * 453.59237,
-    // Volume needs food-specific density; never assume oil weighs like water.
+    // Volume and counts are resolved using this food's measured portions.
     _ => null,
   };
+}
+
+String? normalizedRecipeUnit(String text) {
+  final word = text.toLowerCase().replaceAll(RegExp(r'[.\s]'), '');
+  if (RegExp(r'^(tbsp|tbs|tablespoons?)$').hasMatch(word)) return 'tbsp';
+  if (RegExp(r'^(tsp|teaspoons?)$').hasMatch(word)) return 'tsp';
+  if (RegExp(r'^cups?$').hasMatch(word)) return 'cup';
+  if (RegExp(r'^(kg|kilograms?)$').hasMatch(word)) return 'kg';
+  if (RegExp(r'^(g|grams?)$').hasMatch(word)) return 'g';
+  if (RegExp(r'^(mg|milligrams?)$').hasMatch(word)) return 'mg';
+  if (RegExp(r'^(ml|milliliters?|millilitres?)$').hasMatch(word)) return 'ml';
+  if (RegExp(r'^(l|liters?|litres?)$').hasMatch(word)) return 'l';
+  if (RegExp(r'^(oz|ounces?)$').hasMatch(word)) return 'oz';
+  if (RegExp(r'^(lb|lbs|pounds?)$').hasMatch(word)) return 'lb';
+  for (final kind in ['clove', 'slice', 'can', 'piece']) {
+    if (word == kind || word == '${kind}s') return kind;
+  }
+  return null;
 }

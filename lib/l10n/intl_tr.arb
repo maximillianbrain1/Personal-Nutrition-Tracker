@@ -1357,5 +1357,7 @@
   "recipeImportGrams": "Malzeme ağırlığı (g)",
   "recipeImportWeightHint": "Bu malzemenin toplam gramını girin. Bardak, adet ve sıvı ölçüleri doğrulanmış ağırlık gerektirir.",
   "recipeImportNoNutrition": "Bu gıdanın kalori verisi yok. Başka bir eşleşme seçin.",
-  "recipeImportConfirm": "Malzemeyi onayla"
+  "recipeImportConfirm": "Malzemeyi onayla",
+  "recipeImportMeasureHint": "Bu gıdanın verilerinden bir porsiyon seçin veya hiçbiri uymuyorsa gram girin.",
+  "recipeImportConverted": "Toplam {grams} g · Dayanak: {basis}"
 }

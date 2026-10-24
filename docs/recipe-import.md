@@ -11,11 +11,23 @@ Open **+ → Recipes → + → Import or scan recipe** (also accessible from
   Additional scans append pages. Recognized text can be edited before review.
   Tap a thumbnail to compare the extracted text with the original image.
 - Choose **Review recipe**. Check the name and servings, then confirm the food
-  match and total gram weight for every ingredient. Missing food matches can be
+  match and quantity for every ingredient. Missing food matches can be
   searched manually. Explicitly exclude ingredients that will not be used.
 - Mass units (g/kg/mg/oz/lb), decimals and fractions are converted to grams.
-  Cups, liquid measures, counts, package sizes and ranges require a checked
-  gram weight. Raw/cooked qualifications are preserved in search queries.
+  Tablespoons, teaspoons, cups and counts use the selected food's measured
+  portions or a product label carrying an explicit gram equivalent. The
+  quantity stays editable in that measure, with the resulting grams and its
+  conversion basis shown. Different size variants require a choice; absent
+  data, package sizes and ranges still require a checked gram weight.
+  Raw/cooked qualifications are preserved in search queries.
+- A line such as “3 chipotle chiles in adobo sauce plus 1.5 tbsp adobo sauce”
+  becomes two ingredients. A connector splits a line only when followed by
+  another quantity, so “salt and pepper” stays intact. This applies to text,
+  scanned text, and structured website recipes.
+- Changing the food match recalculates its portion conversion. A weight for
+  one product is never carried into another product as an automatic density.
+  Recipes continue storing normalized gram quantities for the existing
+  nutrition calculator; no database migration is needed.
 - Continue to the existing recipe editor to adjust the ingredients,
   instructions, tags or cooked batch weight. Save creates a reusable recipe.
   No food intake is logged during import.

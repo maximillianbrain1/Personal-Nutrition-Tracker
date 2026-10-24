@@ -1326,5 +1326,7 @@
   "recipeImportGrams": "Waga składnika (g)",
   "recipeImportWeightHint": "Wpisz całkowitą wagę składnika w gramach. Szklanki, sztuki i miary płynów wymagają sprawdzonej wagi.",
   "recipeImportNoNutrition": "Ten produkt nie ma danych o kaloriach. Wybierz inny.",
-  "recipeImportConfirm": "Potwierdź składnik"
+  "recipeImportConfirm": "Potwierdź składnik",
+  "recipeImportMeasureHint": "Wybierz porcję z danych tego produktu lub wpisz gramy, jeśli żadna nie pasuje.",
+  "recipeImportConverted": "Łącznie {grams} g · Na podstawie: {basis}"
 }

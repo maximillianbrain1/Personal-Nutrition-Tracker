@@ -1326,5 +1326,7 @@
   "recipeImportGrams": "Вага інгредієнта (г)",
   "recipeImportWeightHint": "Введіть загальну вагу інгредієнта в грамах. Склянки, штуки й об’ємні міри потребують перевіреної ваги.",
   "recipeImportNoNutrition": "Цей продукт не має даних про калорії. Виберіть інший.",
-  "recipeImportConfirm": "Підтвердити інгредієнт"
+  "recipeImportConfirm": "Підтвердити інгредієнт",
+  "recipeImportMeasureHint": "Виберіть порцію з даних цього продукту або введіть грами, якщо жодна не підходить.",
+  "recipeImportConverted": "Разом {grams} г · На основі: {basis}"
 }

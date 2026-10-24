@@ -1327,5 +1327,7 @@
   "recipeImportGrams": "食材重量（克）",
   "recipeImportWeightHint": "输入此食材的总克数。杯、个数和液体量需要核实重量。",
   "recipeImportNoNutrition": "此食物没有热量数据。请选择其他匹配项。",
-  "recipeImportConfirm": "确认食材"
+  "recipeImportConfirm": "确认食材",
+  "recipeImportMeasureHint": "从此食物的数据中选择份量；如果没有合适的选项，请输入克数。",
+  "recipeImportConverted": "总计 {grams} 克 · 依据：{basis}"
 }

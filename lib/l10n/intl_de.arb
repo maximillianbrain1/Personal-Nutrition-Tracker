@@ -1357,5 +1357,7 @@
   "recipeImportGrams": "Zutatengewicht (g)",
   "recipeImportWeightHint": "Gesamtgewicht dieser Zutat in Gramm eingeben. Tassen, Stückzahlen und Flüssigkeitsmaße benötigen ein geprüftes Gewicht.",
   "recipeImportNoNutrition": "Für dieses Lebensmittel fehlen Kaloriendaten. Wähle ein anderes.",
-  "recipeImportConfirm": "Zutat bestätigen"
+  "recipeImportConfirm": "Zutat bestätigen",
+  "recipeImportMeasureHint": "Wähle eine Portion aus den Daten dieses Lebensmittels oder gib Gramm ein, wenn keine passt.",
+  "recipeImportConverted": "{grams} g insgesamt · Grundlage: {basis}"
 }

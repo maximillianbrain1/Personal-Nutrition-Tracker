@@ -1357,5 +1357,7 @@
   "recipeImportGrams": "Hmotnosť suroviny (g)",
   "recipeImportWeightHint": "Zadajte celkovú hmotnosť suroviny v gramoch. Hrnčeky, kusy a objemy vyžadujú overenú hmotnosť.",
   "recipeImportNoNutrition": "Potravina nemá údaje o kalóriách. Vyberte inú.",
-  "recipeImportConfirm": "Potvrdiť surovinu"
+  "recipeImportConfirm": "Potvrdiť surovinu",
+  "recipeImportMeasureHint": "Vyberte porciu z údajov tejto potraviny alebo zadajte gramy, ak žiadna nevyhovuje.",
+  "recipeImportConverted": "Spolu {grams} g · Podľa: {basis}"
 }

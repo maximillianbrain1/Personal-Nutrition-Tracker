@@ -1508,5 +1508,17 @@
         "type": "int"
       }
     }
+  },
+  "recipeImportMeasureHint": "Choose a portion from this food’s data, or enter grams if none fits.",
+  "recipeImportConverted": "{grams} g total · Based on {basis}",
+  "@recipeImportConverted": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      },
+      "basis": {
+        "type": "String"
+      }
+    }
   }
 }

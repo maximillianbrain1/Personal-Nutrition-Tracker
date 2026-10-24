@@ -1326,5 +1326,7 @@
   "recipeImportGrams": "Peso ingrediente (g)",
   "recipeImportWeightHint": "Inserisci i grammi totali dell’ingrediente. Tazze, pezzi e misure liquide richiedono un peso verificato.",
   "recipeImportNoNutrition": "Questo alimento non ha dati calorici. Scegline un altro.",
-  "recipeImportConfirm": "Conferma ingrediente"
+  "recipeImportConfirm": "Conferma ingrediente",
+  "recipeImportMeasureHint": "Scegli una porzione dai dati di questo alimento oppure inserisci i grammi se nessuna corrisponde.",
+  "recipeImportConverted": "{grams} g totali · In base a {basis}"
 }

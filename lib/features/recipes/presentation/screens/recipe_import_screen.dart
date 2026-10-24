@@ -14,6 +14,7 @@ import 'package:opennutritracker/features/add_meal/domain/usecase/resolve_parsed
 import 'package:opennutritracker/features/nutrition_label/data/nutrition_label_ocr_service.dart';
 import 'package:opennutritracker/features/recipes/data/recipe_website_reader.dart';
 import 'package:opennutritracker/features/recipes/domain/recipe_import_draft.dart';
+import 'package:opennutritracker/features/recipes/domain/ingredient_portion_conversion.dart';
 import 'package:opennutritracker/features/recipes/presentation/bloc/recipe_import_cubit.dart';
 import 'package:opennutritracker/features/recipes/presentation/screens/recipe_builder_screen.dart';
 import 'package:opennutritracker/features/recipes/presentation/widgets/food_search_tab_view.dart';
@@ -533,6 +534,42 @@ class _SourcePhotos extends StatelessWidget {
 class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
   MealEntity? _meal;
   late final TextEditingController _grams;
+  late final TextEditingController _quantity;
+  int _measureIndex = -1;
+  List<IngredientPortionConversion> get _measures =>
+      _meal == null ? const [] : IngredientPortionConversion.forFood(_meal!);
+
+  void _configureMeasure() {
+    final options = _measures;
+    final suggestion = IngredientPortionConversion.suggest(
+      widget.line,
+      options,
+    );
+    _measureIndex = suggestion == null ? -1 : options.indexOf(suggestion);
+    _quantity.text = widget.line.amount?.toString() ?? '';
+    _grams.text = widget.line.grams?.toStringAsFixed(2) ?? '';
+    _syncGrams();
+  }
+
+  void _syncGrams() {
+    if (_measureIndex < 0) return;
+    final amount = double.tryParse(_quantity.text.replaceAll(',', '.'));
+    final options = _measures;
+    if (amount == null ||
+        !amount.isFinite ||
+        amount <= 0 ||
+        _measureIndex >= options.length) {
+      _grams.clear();
+      return;
+    }
+    _grams.text = (amount * options[_measureIndex].gramsPerUnit)
+        .toStringAsFixed(4);
+  }
+
+  void _selectMeal(MealEntity meal) => setState(() {
+    _meal = meal;
+    _configureMeasure();
+  });
   @override
   void initState() {
     super.initState();
@@ -541,11 +578,16 @@ class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
     _grams = TextEditingController(
       text: grams == null ? '' : grams.toStringAsFixed(2),
     );
+    _quantity = TextEditingController(
+      text: widget.line.amount?.toString() ?? '',
+    );
+    if (widget.previous == null) _configureMeasure();
   }
 
   @override
   void dispose() {
     _grams.dispose();
+    _quantity.dispose();
     super.dispose();
   }
 
@@ -561,7 +603,7 @@ class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
         ),
       ),
     );
-    if (found != null && mounted) setState(() => _meal = found);
+    if (found != null && mounted) _selectMeal(found);
   }
 
   @override
@@ -600,6 +642,7 @@ class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
               Semantics(
                 identifier: 'recipe-import-food-match',
                 child: DropdownButtonFormField<int>(
+                  key: ValueKey(meal),
                   initialValue: candidates.indexOf(meal!),
                   isExpanded: true,
                   items: [
@@ -615,7 +658,7 @@ class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
                   ],
                   onChanged: (index) {
                     if (index != null) {
-                      setState(() => _meal = candidates[index]);
+                      _selectMeal(candidates[index]);
                     }
                   },
                 ),
@@ -629,22 +672,82 @@ class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            Semantics(
-              identifier: 'recipe-import-grams',
-              child: TextField(
-                controller: _grams,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                onChanged: (_) => setState(() {}),
-                decoration: InputDecoration(
-                  labelText: s.recipeImportGrams,
-                  helperText: s.recipeImportWeightHint,
-                  helperMaxLines: 4,
-                  border: const OutlineInputBorder(),
+            if (_measures.isNotEmpty) ...[
+              Text(s.recipeImportMeasureHint),
+              const SizedBox(height: 8),
+              Semantics(
+                identifier: 'recipe-import-measure',
+                child: DropdownButtonFormField<int>(
+                  key: ValueKey('${meal?.code}-${meal?.name}-$_measureIndex'),
+                  initialValue: _measureIndex,
+                  isExpanded: true,
+                  decoration: InputDecoration(
+                    labelText: s.recipeIngredientUnitLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: [
+                    const DropdownMenuItem(value: -1, child: Text('g')),
+                    for (var i = 0; i < _measures.length; i++)
+                      DropdownMenuItem(
+                        value: i,
+                        child: Text(
+                          _measures[i].label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (index) {
+                    if (index != null) {
+                      setState(() {
+                        _measureIndex = index;
+                        _syncGrams();
+                      });
+                    }
+                  },
                 ),
               ),
-            ),
+              const SizedBox(height: 12),
+            ],
+            if (_measureIndex >= 0) ...[
+              Semantics(
+                identifier: 'recipe-import-quantity',
+                child: TextField(
+                  controller: _quantity,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  onChanged: (_) => setState(_syncGrams),
+                  decoration: InputDecoration(
+                    labelText: s.recipeIngredientAmountLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                s.recipeImportConverted(
+                  _grams.text,
+                  _measures[_measureIndex].sourceLabel,
+                ),
+              ),
+            ] else
+              Semantics(
+                identifier: 'recipe-import-grams',
+                child: TextField(
+                  controller: _grams,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: s.recipeImportGrams,
+                    helperText: s.recipeImportWeightHint,
+                    helperMaxLines: 4,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              ),
             if (meal != null && meal.nutriments.energyKcal100 == null)
               Text(s.recipeImportNoNutrition),
             const SizedBox(height: 16),
