@@ -1,3 +1,6 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
+import 'package:opennutritracker/core/ai/apple_assist_input_screen.dart';
+import 'package:opennutritracker/features/training/domain/workout_text_draft.dart';
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:opennutritracker/features/training/presentation/widgets/exercise_catalog.dart';
@@ -341,6 +344,65 @@ class _TrainingPageState extends State<TrainingPage> {
     );
   }
 
+  Future<void> _describeWorkout() async {
+    final apple = locator<AppleIntelligenceService>();
+    final response = await Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(
+        builder: (_) => AppleAssistInputScreen(
+          service: apple,
+          task: 'workout',
+          title: S.of(context).appleAssistWorkout,
+          validate: (result) {
+            WorkoutTextItem.decode(result);
+          },
+        ),
+      ),
+    );
+    if (response == null || !mounted) return;
+    final items = WorkoutTextItem.decode(response);
+    final exercises = <RoutineExercise>[];
+    for (final item in items) {
+      if (!mounted) return;
+      // Explicit selection prevents a similarly named exercise or load
+      // convention being accepted as a fact. Nothing is saved in this loop.
+      final exercise = (await showTrainingExercisePicker(
+        context,
+        repository.exercises,
+        title: item.exercise,
+      ))?.firstOrNull;
+      if (exercise == null || !mounted) return;
+      final compatible =
+          item.convention != null && item.convention == exercise.loadConvention;
+      exercises.add(
+        RoutineExercise(
+          id: _id(),
+          exercise: exercise,
+          notes: item.exercise,
+          sets: List.generate(
+            item.sets,
+            (_) => TrainingSet(
+              id: _id(),
+              targetRepsMin: item.reps,
+              targetRepsMax: item.reps,
+              targetLoadKg: compatible ? item.loadKg : null,
+              notes: compatible || item.loadKg == null
+                  ? ''
+                  : '${item.exercise}: ${item.loadKg} kg; ${item.convention?.name ?? '?'}',
+            ),
+          ),
+        ),
+      );
+    }
+    if (!mounted) return;
+    final draft = TrainingRoutine(
+      id: _id(),
+      name: S.of(context).appleAssistWorkout,
+      exercises: exercises,
+      notes: response['_sourceText'] as String,
+    );
+    await _editRoutine(draft);
+  }
+
   Widget _routines() {
     final s = S.of(context);
     return ListView(
@@ -354,6 +416,20 @@ class _TrainingPageState extends State<TrainingPage> {
             label: Text(s.trainingNewRoutine),
           ),
         ),
+        if (locator.isRegistered<AppleIntelligenceService>())
+          FutureBuilder<bool>(
+            future: locator<AppleIntelligenceService>().isEnabled(),
+            builder: (context, snapshot) => snapshot.data != true
+                ? const SizedBox.shrink()
+                : _sem(
+                    'training-describe-workout',
+                    OutlinedButton.icon(
+                      onPressed: _describeWorkout,
+                      icon: const Icon(Icons.auto_awesome),
+                      label: Text(s.appleAssistWorkout),
+                    ),
+                  ),
+          ),
         for (final routine in repository.routines.where((r) => !r.archived))
           Card(
             child: Column(

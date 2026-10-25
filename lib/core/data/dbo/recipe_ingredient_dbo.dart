@@ -24,12 +24,20 @@ class RecipeIngredientDBO extends HiveObject {
   @HiveField(4)
   final String? pendingImportLine;
 
+  @HiveField(5)
+  final String? estimatedWeightBasis;
+
+  @HiveField(6)
+  final String? sourceQuantityLine;
+
   RecipeIngredientDBO({
     required this.snapshotMeal,
     required this.amount,
     required this.unit,
     required this.convertedAmountG,
     this.pendingImportLine,
+    this.estimatedWeightBasis,
+    this.sourceQuantityLine,
   });
 
   factory RecipeIngredientDBO.fromJson(Map<String, dynamic> json) =>

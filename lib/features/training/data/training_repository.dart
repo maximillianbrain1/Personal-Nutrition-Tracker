@@ -25,6 +25,7 @@ import 'package:synchronized/synchronized.dart';
 /// makes diary projections replayable without incrementing calorie goals twice.
 class TrainingRepository extends ChangeNotifier {
   final HiveDBProvider _db;
+  final VoidCallback? onDiaryChanged;
   final _lock = Lock();
   Map<String, dynamic> _state = _empty();
   String? _loadedProfile;
@@ -32,7 +33,7 @@ class TrainingRepository extends ChangeNotifier {
   String? error;
   StreamSubscription<BoxEvent>? _changes;
 
-  TrainingRepository(this._db) {
+  TrainingRepository(this._db, {this.onDiaryChanged}) {
     _db.addListener(_profileChanged);
   }
 
@@ -808,6 +809,11 @@ class TrainingRepository extends ChangeNotifier {
     }
     state.remove('projection');
     await box.put('state', jsonEncode(state));
+    // Publish only after activities, day totals and the recovery journal agree.
+    // Ordinary set edits before completion have no diary records to refresh.
+    if (ids.isNotEmpty || (journal['days'] as List).isNotEmpty) {
+      onDiaryChanged?.call();
+    }
   }
 
   @override

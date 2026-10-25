@@ -1,3 +1,6 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
+import 'package:opennutritracker/core/utils/locator.dart';
+import 'package:opennutritracker/features/nutrition_label/data/apple_label_interpreter.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -82,7 +85,11 @@ class _NutritionLabelScannerScreenState
         _error = null;
       });
       final rawText = await _ocr.recognize(image.path);
-      final result = _parser.parse(rawText);
+      final result = locator.isRegistered<AppleIntelligenceService>()
+          ? await AppleLabelInterpreter(
+              locator<AppleIntelligenceService>(),
+            ).read(rawText)
+          : _parser.parse(rawText);
       if (!result.hasNutrition) {
         throw const FormatException('No nutrition fields recognized');
       }
@@ -136,6 +143,7 @@ class _NutritionLabelScannerScreenState
     final s = S.of(context);
     return switch (label) {
       'per serving' => s.perServingLabel,
+      'per 100 g' => s.recipeNutritionPer100Label,
       'per container' => s.nutritionLabelPerContainer,
       'as packaged' => s.nutritionLabelAsPackaged,
       'as prepared' => s.nutritionLabelAsPrepared,

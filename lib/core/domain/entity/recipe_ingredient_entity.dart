@@ -11,6 +11,9 @@ class RecipeIngredientEntity extends Equatable {
 
   /// Original import text, retained until a food and weight are confirmed.
   final String? pendingImportLine;
+  final String? estimatedWeightBasis;
+  final String? sourceQuantityLine;
+  bool get isEstimated => estimatedWeightBasis != null;
   bool get isPending => pendingImportLine != null;
 
   const RecipeIngredientEntity({
@@ -19,6 +22,8 @@ class RecipeIngredientEntity extends Equatable {
     required this.unit,
     required this.convertedAmountG,
     this.pendingImportLine,
+    this.estimatedWeightBasis,
+    this.sourceQuantityLine,
   });
 
   factory RecipeIngredientEntity.fromDBO(RecipeIngredientDBO dbo) {
@@ -28,6 +33,8 @@ class RecipeIngredientEntity extends Equatable {
       unit: dbo.unit,
       convertedAmountG: dbo.convertedAmountG,
       pendingImportLine: dbo.pendingImportLine,
+      estimatedWeightBasis: dbo.estimatedWeightBasis,
+      sourceQuantityLine: dbo.sourceQuantityLine,
     );
   }
 
@@ -38,6 +45,8 @@ class RecipeIngredientEntity extends Equatable {
       unit: unit,
       convertedAmountG: convertedAmountG,
       pendingImportLine: pendingImportLine,
+      estimatedWeightBasis: estimatedWeightBasis,
+      sourceQuantityLine: sourceQuantityLine,
     );
   }
 
@@ -48,11 +57,18 @@ class RecipeIngredientEntity extends Equatable {
     double? convertedAmountG,
     String? pendingImportLine,
     bool clearPendingImport = false,
+    bool clearWeightEstimate = false,
+    String? estimatedWeightBasis,
+    String? sourceQuantityLine,
   }) {
     return RecipeIngredientEntity(
       snapshotMeal: snapshotMeal ?? this.snapshotMeal,
       amount: amount ?? this.amount,
       unit: unit ?? this.unit,
+      sourceQuantityLine: sourceQuantityLine ?? this.sourceQuantityLine,
+      estimatedWeightBasis: clearWeightEstimate
+          ? null
+          : estimatedWeightBasis ?? this.estimatedWeightBasis,
       convertedAmountG: convertedAmountG ?? this.convertedAmountG,
       pendingImportLine: clearPendingImport
           ? null
@@ -67,5 +83,7 @@ class RecipeIngredientEntity extends Equatable {
     unit,
     convertedAmountG,
     pendingImportLine,
+    estimatedWeightBasis,
+    sourceQuantityLine,
   ];
 }

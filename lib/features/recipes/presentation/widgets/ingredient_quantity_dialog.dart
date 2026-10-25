@@ -1,3 +1,8 @@
+import 'package:opennutritracker/features/smart_scale/domain/ingredient_scale_capture.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
+import 'package:opennutritracker/features/smart_scale/domain/scale_quantity_policy.dart';
+import 'package:opennutritracker/features/smart_scale/presentation/bloc/smart_scale_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
@@ -18,6 +23,7 @@ Future<IngredientQuantitySelection?> showIngredientQuantityDialog(
   required MealEntity meal,
   double? initialAmount,
   String? initialUnit,
+  SmartScaleBloc? scaleBloc,
 }) {
   return showModalBottomSheet<IngredientQuantitySelection>(
     context: context,
@@ -26,6 +32,7 @@ Future<IngredientQuantitySelection?> showIngredientQuantityDialog(
       meal: meal,
       initialAmount: initialAmount,
       initialUnit: initialUnit,
+      scaleBloc: scaleBloc,
     ),
   );
 }
@@ -34,11 +41,13 @@ class _IngredientQuantitySheet extends StatefulWidget {
   final MealEntity meal;
   final double? initialAmount;
   final String? initialUnit;
+  final SmartScaleBloc? scaleBloc;
 
   const _IngredientQuantitySheet({
     required this.meal,
     this.initialAmount,
     this.initialUnit,
+    this.scaleBloc,
   });
 
   @override
@@ -49,10 +58,12 @@ class _IngredientQuantitySheet extends StatefulWidget {
 class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
   late TextEditingController _amountController;
   late String _unit;
+  late final IngredientScaleCapture _capture;
 
   @override
   void initState() {
     super.initState();
+    _capture = IngredientScaleCapture(DateTime.now());
     _amountController = TextEditingController(
       text: widget.initialAmount != null
           ? widget.initialAmount!.toString()
@@ -78,8 +89,7 @@ class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
     if (widget.meal.hasServingValues) {
       items.add(_unitItem('serving'));
     }
-    if (widget.meal.isSolid ||
-        (!widget.meal.isLiquid && !widget.meal.isSolid)) {
+    if (!widget.meal.isLiquid) {
       items.add(_unitItem('g'));
       items.add(_unitItem('kg'));
       items.add(_unitItem('oz'));
@@ -109,10 +119,15 @@ class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
       borderRadius: Dimens.borderRadiusS,
       borderSide: BorderSide(color: palette.border, width: Dimens.hairline),
     );
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(bottom: viewInsets.bottom),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(Dimens.spacing24, Dimens.spacing24, Dimens.spacing24, Dimens.spacing16),
+        padding: const EdgeInsets.fromLTRB(
+          Dimens.spacing24,
+          Dimens.spacing24,
+          Dimens.spacing24,
+          Dimens.spacing16,
+        ),
         decoration: BoxDecoration(
           color: palette.surface,
           borderRadius: const BorderRadius.only(
@@ -137,7 +152,9 @@ class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
             const SizedBox(height: Dimens.spacing20),
             Text(
               widget.meal.name ?? '?',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -168,6 +185,7 @@ class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
                 Expanded(
                   flex: 2,
                   child: DropdownButtonFormField<String>(
+                    key: ValueKey(_unit),
                     isExpanded: true,
                     itemHeight: null,
                     initialValue: _unit,
@@ -187,12 +205,72 @@ class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
                 ),
               ],
             ),
+            if (widget.scaleBloc != null && !widget.meal.isLiquid)
+              BlocConsumer<SmartScaleBloc, SmartScaleState>(
+                bloc: widget.scaleBloc,
+                listener: (context, state) {
+                  _capture.observe(
+                    state.reading,
+                    connected: state.status == ScaleConnectionStatus.connected,
+                  );
+                },
+                builder: (context, state) {
+                  final reading = state.reading;
+                  final grams = reading == null
+                      ? null
+                      : mealQuantityFromScale(reading);
+                  final connected =
+                      state.status == ScaleConnectionStatus.connected;
+                  return Column(
+                    children: [
+                      Text(S.of(context).householdTareHint),
+                      Semantics(
+                        identifier: 'recipe-ingredient-capture-weight',
+                        child: OutlinedButton.icon(
+                          onPressed:
+                              _capture.capture(
+                                    reading,
+                                    connected: connected,
+                                    now: DateTime.now(),
+                                  ) !=
+                                  null
+                              ? () {
+                                  final value = _capture.capture(
+                                    reading,
+                                    connected: connected,
+                                    now: DateTime.now(),
+                                  );
+                                  if (value == null) return;
+                                  setState(() {
+                                    _unit = 'g';
+                                    _amountController.text = value.toString();
+                                  });
+                                }
+                              : !connected
+                              ? () => widget.scaleBloc!.add(
+                                  const ConnectSelectedScaleEvent(),
+                                )
+                              : null,
+                          icon: const Icon(Icons.scale),
+                          label: Text(
+                            grams == null
+                                ? S.of(context).appleAssistUseWeight
+                                : '${S.of(context).appleAssistUseWeight} · $grams g',
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             const SizedBox(height: Dimens.spacing24),
             SizedBox(
               width: double.infinity,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: Dimens.spacing16),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: Dimens.spacing16,
+                  ),
                   shape: Dimens.shapeM,
                 ),
                 onPressed: _onConfirm,
@@ -213,8 +291,8 @@ class _IngredientQuantitySheetState extends State<_IngredientQuantitySheet> {
       Navigator.of(context).pop();
       return;
     }
-    Navigator.of(context).pop(
-      IngredientQuantitySelection(amount: amount, unit: _unit),
-    );
+    Navigator.of(
+      context,
+    ).pop(IngredientQuantitySelection(amount: amount, unit: _unit));
   }
 }

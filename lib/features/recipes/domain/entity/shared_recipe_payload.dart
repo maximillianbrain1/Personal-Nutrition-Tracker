@@ -47,6 +47,8 @@ class SharedRecipeIngredient {
   final double? saturatedFat100;
   final double? fiber100;
   final String? thumbnailImageUrl;
+  final String? estimatedWeightBasis;
+  final String? sourceQuantityLine;
 
   const SharedRecipeIngredient({
     required this.name,
@@ -62,6 +64,8 @@ class SharedRecipeIngredient {
     required this.saturatedFat100,
     required this.fiber100,
     required this.thumbnailImageUrl,
+    this.estimatedWeightBasis,
+    this.sourceQuantityLine,
   });
 
   factory SharedRecipeIngredient.fromIngredient(RecipeIngredientEntity i) {
@@ -80,6 +84,8 @@ class SharedRecipeIngredient {
       saturatedFat100: n.saturatedFat100,
       fiber100: n.fiber100,
       thumbnailImageUrl: i.snapshotMeal.thumbnailImageUrl,
+      estimatedWeightBasis: i.estimatedWeightBasis,
+      sourceQuantityLine: i.sourceQuantityLine,
     );
   }
 
@@ -100,24 +106,29 @@ class SharedRecipeIngredient {
       saturatedFat100: atNum(10)?.toDouble(),
       fiber100: atNum(11)?.toDouble(),
       thumbnailImageUrl: atStr(12),
+      estimatedWeightBasis: atStr(13),
+      sourceQuantityLine: atStr(14),
     );
   }
 
   List<dynamic> toArray() => [
-        name,
-        brands,
-        _compact(amount),
-        unit,
-        _compact(convertedAmountG),
-        _compact(energyKcal100),
-        _compact(carbohydrates100),
-        _compact(fat100),
-        _compact(proteins100),
-        _compact(sugars100),
-        _compact(saturatedFat100),
-        _compact(fiber100),
-        thumbnailImageUrl,
-      ];
+    name,
+    brands,
+    _compact(amount),
+    unit,
+    _compact(convertedAmountG),
+    _compact(energyKcal100),
+    _compact(carbohydrates100),
+    _compact(fat100),
+    _compact(proteins100),
+    _compact(sugars100),
+    _compact(saturatedFat100),
+    _compact(fiber100),
+    thumbnailImageUrl,
+    if (estimatedWeightBasis != null || sourceQuantityLine != null)
+      estimatedWeightBasis,
+    if (sourceQuantityLine != null) sourceQuantityLine,
+  ];
 
   RecipeIngredientEntity toIngredient() {
     return RecipeIngredientEntity(
@@ -147,6 +158,8 @@ class SharedRecipeIngredient {
       amount: amount,
       unit: unit,
       convertedAmountG: convertedAmountG,
+      estimatedWeightBasis: estimatedWeightBasis,
+      sourceQuantityLine: sourceQuantityLine,
     );
   }
 }
@@ -196,7 +209,9 @@ class SharedRecipePayload {
   });
 
   factory SharedRecipePayload.fromRecipe(RecipeEntity recipe) {
-    if (recipe.hasPendingIngredients) throw StateError('Complete draft ingredients before sharing');
+    if (recipe.hasPendingIngredients) {
+      throw StateError('Complete draft ingredients before sharing');
+    }
     final n = recipe.aggregatedNutrimentsPer100;
     return SharedRecipePayload(
       version: _currentVersion,
@@ -211,8 +226,9 @@ class SharedRecipePayload {
       sugars100: n.sugars100,
       saturatedFat100: n.saturatedFat100,
       fiber100: n.fiber100,
-      ingredients:
-          recipe.ingredients.map(SharedRecipeIngredient.fromIngredient).toList(),
+      ingredients: recipe.ingredients
+          .map(SharedRecipeIngredient.fromIngredient)
+          .toList(),
     );
   }
 
@@ -220,11 +236,13 @@ class SharedRecipePayload {
     try {
       String jsonString;
       try {
-        final decompressed =
-            gzip.decode(base64Url.decode(base64Url.normalize(input)));
+        final decompressed = gzip.decode(
+          base64Url.decode(base64Url.normalize(input)),
+        );
         if (decompressed.length > _kMaxDecompressedBytes) {
           throw SharedRecipeParseException(
-              'Payload too large to decode (>$_kMaxDecompressedBytes bytes)');
+            'Payload too large to decode (>$_kMaxDecompressedBytes bytes)',
+          );
         }
         jsonString = utf8.decode(decompressed);
       } on SharedRecipeParseException {

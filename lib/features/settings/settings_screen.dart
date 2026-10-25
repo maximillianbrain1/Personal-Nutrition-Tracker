@@ -1,3 +1,5 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
+import 'package:opennutritracker/core/ai/apple_intelligence_settings_screen.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -483,6 +485,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: S.of(context).settingsFoodSourcesLabel,
                     subtitle: S.of(context).settingsFoodSourcesSubtitle,
                     onTap: () => _openFoodSourcesScreen(context),
+                  ),
+                  _SettingsTile(
+                    identifier: 'settings-apple-intelligence',
+                    palette: palette,
+                    icon: Icons.auto_awesome,
+                    title: 'Apple Intelligence',
+                    subtitle: S.of(context).appleAssistUse,
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => AppleIntelligenceSettingsScreen(
+                        service: locator<AppleIntelligenceService>(),
+                      ),
+                    )),
                   ),
                   _SettingsTile(
                     identifier: 'settings-smart-scale',

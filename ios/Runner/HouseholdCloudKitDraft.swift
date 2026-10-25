@@ -95,7 +95,12 @@ struct HouseholdCloudKitDraft {
             }
             for raw in try list(content["ingredients"], 1, 100) {
                 let ingredient = try map(raw)
-                try keys(ingredient, ["name", "brands", "amount", "unit", "grams", "nutrients"])
+                var required = ingredient
+                required.removeValue(forKey: "estimatedWeightBasis")
+                required.removeValue(forKey: "sourceQuantityLine")
+                try keys(required, ["name", "brands", "amount", "unit", "grams", "nutrients"])
+                if let basis = ingredient["estimatedWeightBasis"], !(basis is NSNull) { try text(basis, 1500) }
+                if let source = ingredient["sourceQuantityLine"], !(source is NSNull) { try text(source, 1000) }
                 try text(ingredient["name"], 200)
                 if !(ingredient["brands"] is NSNull) { try text(ingredient["brands"], 200) }
                 try text(ingredient["unit"], 30)

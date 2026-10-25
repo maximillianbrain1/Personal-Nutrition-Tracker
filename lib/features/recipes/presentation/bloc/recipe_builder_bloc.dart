@@ -151,6 +151,7 @@ class RecipeBuilderBloc extends Bloc<RecipeBuilderEvent, RecipeBuilderState> {
         ) ??
         0;
     final updated = old.copyWith(
+      clearWeightEstimate: event.amount != old.amount || event.unit != old.unit,
       amount: event.amount,
       unit: event.unit,
       convertedAmountG: convertedG,

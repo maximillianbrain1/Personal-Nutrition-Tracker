@@ -146,7 +146,13 @@ class BulkAddRow extends Equatable {
       resolved.parsed.quantity != null &&
       (resolved.parsed.unit == null
           // Nothing stated, and nothing for the number to count.
-          ? meal?.servingQuantity == null
+          ? (meal?.servingQuantity == null ||
+                (resolved.parsed.portion != null &&
+                    matchPortionToQuery(
+                          resolved.parsed.portion!,
+                          meal!.portions,
+                        ) ==
+                        null))
           // A unit *was* stated but this food cannot honour it, so
           // `effectiveUnit` quietly substituted another. Live probing found
           // a model answering "three slices of bread" as `3 serving`; on a

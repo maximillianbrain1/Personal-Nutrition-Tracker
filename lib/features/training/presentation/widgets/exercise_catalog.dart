@@ -9,10 +9,11 @@ Future<List<TrainingExercise>?> showTrainingExercisePicker(
   BuildContext context,
   List<TrainingExercise> exercises, {
   bool multiple = false,
+  String? title,
 }) => Navigator.of(context).push<List<TrainingExercise>>(
   MaterialPageRoute(
     builder: (_) => Scaffold(
-      appBar: AppBar(title: Text(S.of(context).trainingAddExercise)),
+      appBar: AppBar(title: Text(title ?? S.of(context).trainingAddExercise)),
       body: TrainingExerciseCatalog(
         exercises: exercises,
         choosing: true,

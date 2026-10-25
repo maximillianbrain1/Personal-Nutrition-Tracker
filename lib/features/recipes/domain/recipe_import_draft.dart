@@ -9,6 +9,9 @@ class RecipeImportDraft {
   final List<String> ingredients;
   final String instructions;
   final String? source;
+  final String? originalText;
+  final bool generated;
+  final List<String> tags;
 
   const RecipeImportDraft({
     required this.name,
@@ -16,6 +19,9 @@ class RecipeImportDraft {
     this.servings,
     this.instructions = '',
     this.source,
+    this.originalText,
+    this.generated = false,
+    this.tags = const [],
   });
 
   static String plain(String value) => html.parseFragment(value).text ?? '';
@@ -327,6 +333,26 @@ class ImportedIngredientLine {
       '⅞': '7/8',
     };
     var text = original.trim().replaceFirst(RegExp(r'^(?:[•*]\s*|-\s+)'), '');
+    text = text.replaceFirst(
+      RegExp(
+        r'^a\s+(?=hand\s*full?|handful|pinch|dash|drizzle|bunch|sprig)',
+        caseSensitive: false,
+      ),
+      '1 ',
+    );
+    if (RegExp(
+      r'^(hand\s*full?|handful|pinch|dash|drizzle|bunch|sprig)\b',
+      caseSensitive: false,
+    ).hasMatch(text)) {
+      text = '1 $text';
+    }
+    final citrus = RegExp(
+      r'^(juice|zest)\s+of\s+(.+)$',
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (citrus != null) {
+      text = '${citrus.group(2)} ${citrus.group(1)!.toLowerCase()}';
+    }
     fractions.forEach((key, value) {
       text = text.replaceAll(key, ' $value');
     });
@@ -362,7 +388,7 @@ class ImportedIngredientLine {
         : values.fold<double>(0, (a, b) => a + b!);
     var rest = match.group(2)!.trim();
     final unitMatch = RegExp(
-      r'^(kilograms?|kg|grams?|g|milligrams?|mg|millilit(?:er|re)s?|ml|lit(?:er|re)s?|l|ounces?|oz|pounds?|lbs?|table\s*spoons?|tbsp|tbs|tea\s*spoons?|tsp|cups?|cloves?|slices?|cans?|pieces?)\b\.?\s*(.*)$',
+      r'^(kilograms?|kg|grams?|g|milligrams?|mg|millilit(?:er|re)s?|ml|lit(?:er|re)s?|l|ounces?|oz|pounds?|lbs?|table\s*spoons?|tbsp|tbs|tea\s*spoons?|tsp|cups?|hand\s*full?s?|handfuls?|pinches|pinch|dashes|dash|drizzles?|bunches|bunch|sprigs?|cloves?|slices?|cans?|pieces?)\b\.?\s*(.*)$',
       caseSensitive: false,
     ).firstMatch(rest);
     String? unit;
@@ -412,6 +438,12 @@ String? normalizedRecipeUnit(String text) {
   if (RegExp(r'^(tbsp|tbs|tablespoons?)$').hasMatch(word)) return 'tbsp';
   if (RegExp(r'^(tsp|teaspoons?)$').hasMatch(word)) return 'tsp';
   if (RegExp(r'^cups?$').hasMatch(word)) return 'cup';
+  if (RegExp(r'^handfull?s?$').hasMatch(word)) return 'handful';
+  if (word == 'pinch' || word == 'pinches') return 'pinch';
+  if (word == 'dash' || word == 'dashes') return 'dash';
+  if (word == 'bunch' || word == 'bunches') return 'bunch';
+  if (RegExp(r'^drizzles?$').hasMatch(word)) return 'drizzle';
+  if (RegExp(r'^sprigs?$').hasMatch(word)) return 'sprig';
   if (RegExp(r'^(kg|kilograms?)$').hasMatch(word)) return 'kg';
   if (RegExp(r'^(g|grams?)$').hasMatch(word)) return 'g';
   if (RegExp(r'^(mg|milligrams?)$').hasMatch(word)) return 'mg';

@@ -461,6 +461,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     final selection = await showIngredientQuantityDialog(
       context,
       meal: selectedMeal,
+      scaleBloc: _smartScaleBloc,
     );
     if (selection == null) return;
     _bloc.add(
@@ -489,6 +490,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     }
     final selection = await showIngredientQuantityDialog(
       context,
+      scaleBloc: _smartScaleBloc,
       meal: ingredient.snapshotMeal,
       initialAmount: ingredient.amount,
       initialUnit: ingredient.unit,

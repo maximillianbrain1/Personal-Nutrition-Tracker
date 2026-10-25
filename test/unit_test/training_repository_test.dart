@@ -119,6 +119,43 @@ void main() {
   );
 
   test(
+    'diary refresh observes saved calorie totals on completion, edit and delete',
+    () async {
+      repository.dispose();
+      final observedCalories = <double>[];
+      final observedGoals = <double>[];
+      repository = TrainingRepository(
+        provider,
+        onDiaryChanged: () {
+          expect(jsonDecode(training.get('state')!)['projection'], isNull);
+          observedCalories.add(
+            activities.values.fold<double>(
+              0,
+              (sum, activity) => sum + activity.burnedKcal,
+            ),
+          );
+          observedGoals.add(days.values.single.calorieGoal);
+        },
+      );
+      await repository.load();
+      await repository.saveSession(
+        workout().copyWith(status: TrainingSessionStatus.inProgress),
+      );
+      expect(observedCalories, isEmpty);
+
+      await repository.saveSession(workout(credit: 150));
+      await repository.saveSession(workout(credit: 250));
+      await repository.deleteSession('session');
+
+      expect(observedCalories, [150, 250, 0]);
+      expect(observedGoals[1], closeTo(observedGoals[0] + 100, .001));
+      expect(observedGoals[2], closeTo(observedGoals[0] - 150, .001));
+      await repository.load();
+      expect(observedCalories, hasLength(3));
+    },
+  );
+
+  test(
     'durable projection replays repeatedly without duplicate activities',
     () async {
       await repository.saveSession(workout());

@@ -1,3 +1,4 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
 import 'package:opennutritracker/features/training/domain/training_catalog.dart';
 import 'package:opennutritracker/features/household_sharing/data/household_draft_store.dart';
 import 'package:opennutritracker/features/household_sharing/data/household_cloudkit_bridge.dart';
@@ -166,8 +167,18 @@ Future<void> initLocator() async {
     HouseholdCloudKitBridge.new,
   );
   locator.registerLazySingleton<TrainingRepository>(
-    () => TrainingRepository(hiveDBProvider),
+    () => TrainingRepository(
+      hiveDBProvider,
+      onDiaryChanged: () {
+        locator<HomeBloc>().add(const LoadItemsEvent());
+        locator<DiaryBloc>().add(const LoadDiaryYearEvent());
+        locator<CalendarDayBloc>().add(const RefreshCalendarDayEvent());
+      },
+    ),
     dispose: (repository) => repository.dispose(),
+  );
+  locator.registerLazySingleton<AppleIntelligenceService>(
+    () => AppleIntelligenceService(),
   );
   locator.registerLazySingleton<AiCredentialStorage>(
     () => AiCredentialStorage(),
@@ -182,6 +193,7 @@ Future<void> initLocator() async {
       locator<AiCredentialStorage>(),
       (selection) =>
           ModelMealTextInterpreter(mealItemsApiFor(locator(), selection)),
+      appleIntelligence: locator<AppleIntelligenceService>(),
     ),
   );
   locator.registerLazySingleton<ReadMealPhotoUseCase>(

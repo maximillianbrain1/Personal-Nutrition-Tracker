@@ -1,3 +1,4 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -117,6 +118,10 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
   late Future<bool> _modelUnknown = _resolveModelUnknown();
 
   Future<bool> _resolveModelUnknown() async {
+    if (locator.isRegistered<AppleIntelligenceService>() &&
+        await locator<AppleIntelligenceService>().isEnabled()) {
+      return false;
+    }
     return !await locator<AiCredentialStorage>().hasAnyUsableProvider();
   }
 

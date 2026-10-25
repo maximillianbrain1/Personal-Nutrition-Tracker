@@ -22,13 +22,15 @@ class RecipeIngredientDBOAdapter extends TypeAdapter<RecipeIngredientDBO> {
       unit: fields[2] as String,
       convertedAmountG: (fields[3] as num).toDouble(),
       pendingImportLine: fields[4] as String?,
+      estimatedWeightBasis: fields[5] as String?,
+      sourceQuantityLine: fields[6] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, RecipeIngredientDBO obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(7)
       ..writeByte(0)
       ..write(obj.snapshotMeal)
       ..writeByte(1)
@@ -38,7 +40,11 @@ class RecipeIngredientDBOAdapter extends TypeAdapter<RecipeIngredientDBO> {
       ..writeByte(3)
       ..write(obj.convertedAmountG)
       ..writeByte(4)
-      ..write(obj.pendingImportLine);
+      ..write(obj.pendingImportLine)
+      ..writeByte(5)
+      ..write(obj.estimatedWeightBasis)
+      ..writeByte(6)
+      ..write(obj.sourceQuantityLine);
   }
 
   @override
@@ -65,6 +71,8 @@ RecipeIngredientDBO _$RecipeIngredientDBOFromJson(Map<String, dynamic> json) =>
       unit: json['unit'] as String,
       convertedAmountG: (json['convertedAmountG'] as num).toDouble(),
       pendingImportLine: json['pendingImportLine'] as String?,
+      estimatedWeightBasis: json['estimatedWeightBasis'] as String?,
+      sourceQuantityLine: json['sourceQuantityLine'] as String?,
     );
 
 Map<String, dynamic> _$RecipeIngredientDBOToJson(
@@ -75,4 +83,6 @@ Map<String, dynamic> _$RecipeIngredientDBOToJson(
   'unit': instance.unit,
   'convertedAmountG': instance.convertedAmountG,
   'pendingImportLine': instance.pendingImportLine,
+  'estimatedWeightBasis': instance.estimatedWeightBasis,
+  'sourceQuantityLine': instance.sourceQuantityLine,
 };

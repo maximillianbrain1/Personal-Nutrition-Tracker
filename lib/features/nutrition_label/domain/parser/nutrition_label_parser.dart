@@ -33,7 +33,13 @@ class NutritionLabelParser {
         // A second column can describe a whole container or a prepared food,
         // whose mass is not necessarily the printed serving mass. Leave it
         // blank for explicit review instead of silently applying column one.
-        servingGrams: column == 0 ? serving.$2 : null,
+        servingGrams: headers?[column] == 'per 100 g'
+            ? 100
+            : headers?[column] == 'per serving'
+            ? serving.$2
+            : column == 0
+            ? serving.$2
+            : null,
         perServing: values,
       );
     });
@@ -57,6 +63,14 @@ class NutritionLabelParser {
   }
 
   List<String>? _detectColumnHeaders(String text) {
+    final per100 = RegExp(r'per\s*100\s*g\b').firstMatch(text);
+    if (per100 != null) {
+      final serving = text.indexOf('per serving');
+      if (serving < 0) return ['per 100 g'];
+      return serving < per100.start
+          ? ['per serving', 'per 100 g']
+          : ['per 100 g', 'per serving'];
+    }
     for (final pair in _columnHeaders) {
       if (pair.every(text.contains)) return pair;
     }

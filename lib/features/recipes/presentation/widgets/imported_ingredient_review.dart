@@ -266,6 +266,13 @@ class _IngredientReviewSheetState extends State<_IngredientReviewSheet> {
                           amount: grams,
                           unit: 'g',
                           convertedAmountG: grams,
+                          sourceQuantityLine: widget.line.original,
+                          estimatedWeightBasis:
+                              widget.previous?.isEstimated == true &&
+                                  grams == widget.previous?.convertedAmountG &&
+                                  meal == widget.previous?.snapshotMeal
+                              ? widget.previous!.estimatedWeightBasis
+                              : null,
                         ),
                       )
                     : null,

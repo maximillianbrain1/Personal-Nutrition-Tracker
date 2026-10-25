@@ -26,6 +26,7 @@ import UserNotifications
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     HouseholdCloudKitBridge.register(with: engineBridge.pluginRegistry)
+    AppleIntelligenceBridge.register(with: engineBridge.pluginRegistry)
   }
 }
 

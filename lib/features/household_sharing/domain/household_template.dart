@@ -75,7 +75,14 @@ class HouseholdTemplate {
       _integer(content['servings'], 1, 10000, nullable: true);
       for (final raw in _list(content['ingredients'], 1, 100)) {
         final i = _map(raw);
-        _keys(i, {'name', 'brands', 'amount', 'unit', 'grams', 'nutrients'});
+        _keys(
+          {...i}
+            ..remove('estimatedWeightBasis')
+            ..remove('sourceQuantityLine'),
+          {'name', 'brands', 'amount', 'unit', 'grams', 'nutrients'},
+        );
+        _text(i['estimatedWeightBasis'], 1500, nullable: true);
+        _text(i['sourceQuantityLine'], 1000, nullable: true);
         _text(i['name'], 200);
         _text(i['brands'], 200, nullable: true);
         _text(i['unit'], 30);
@@ -174,6 +181,10 @@ class HouseholdTemplate {
               'amount': i.amount,
               'unit': i.unit,
               'grams': i.convertedAmountG,
+              if (i.estimatedWeightBasis != null)
+                'estimatedWeightBasis': i.estimatedWeightBasis,
+              if (i.sourceQuantityLine != null)
+                'sourceQuantityLine': i.sourceQuantityLine,
               'nutrients': _nutrients(i.snapshotMeal.nutriments),
             },
         ],
@@ -241,6 +252,8 @@ class HouseholdTemplate {
           amount: (raw['amount'] as num).toDouble(),
           unit: raw['unit'] as String,
           convertedAmountG: (raw['grams'] as num).toDouble(),
+          estimatedWeightBasis: raw['estimatedWeightBasis'] as String?,
+          sourceQuantityLine: raw['sourceQuantityLine'] as String?,
         ),
     ];
     final result = ComputeRecipeNutritionUseCase().compute(

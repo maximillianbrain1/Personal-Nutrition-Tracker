@@ -1,3 +1,7 @@
+import 'package:opennutritracker/core/domain/usecase/get_all_recipes_usecase.dart';
+import 'package:opennutritracker/features/recipes/domain/ingredient_portion_conversion.dart';
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
+import 'package:opennutritracker/features/recipes/data/apple_recipe_interpreter.dart';
 import 'dart:io';
 import 'dart:async';
 
@@ -29,7 +33,23 @@ class RecipeImportScreen extends StatefulWidget {
 
 class _RecipeImportScreenState extends State<RecipeImportScreen> {
   final _input = TextEditingController();
+  final _apple = locator.isRegistered<AppleIntelligenceService>()
+      ? locator<AppleIntelligenceService>()
+      : AppleIntelligenceService();
+  AppleIntelligenceRequest? _request;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadApple();
+  }
+
+  Future<void> _loadApple() async {
+    final enabled = await _apple.isEnabled();
+    if (enabled) unawaited(_apple.prewarm());
+  }
+
   String? _error;
   int _pages = 0;
   final List<String> _photos = [];
@@ -49,6 +69,7 @@ class _RecipeImportScreenState extends State<RecipeImportScreen> {
 
   @override
   void dispose() {
+    unawaited(_request?.cancel());
     _input.dispose();
     unawaited(_deleteCaptures());
     super.dispose();
@@ -191,9 +212,27 @@ class _RecipeImportScreenState extends State<RecipeImportScreen> {
       final text = _input.text.trim();
       final uri = Uri.tryParse(text);
       final isLink = uri != null && uri.hasScheme && !text.contains('\n');
-      final drafts = isLink
-          ? await RecipeWebsiteReader().read(text)
-          : [RecipeImportDraft.fromText(text)];
+      List<RecipeImportDraft> drafts;
+      if (isLink) {
+        drafts = await RecipeWebsiteReader().read(text);
+      } else {
+        RecipeImportDraft? assisted;
+        if (await _apple.isEnabled()) {
+          try {
+            _request = _apple.request('recipeImport', text);
+            final response = await _request!.result;
+            assisted = AppleRecipeInterpreter.decode(
+              response,
+              sourceText: text,
+            );
+          } catch (_) {
+            // Keep the source editable and use the existing parser when possible.
+          } finally {
+            _request = null;
+          }
+        }
+        drafts = [assisted ?? RecipeImportDraft.fromText(text)];
+      }
       if (!mounted) return;
       RecipeImportDraft? selected = drafts.first;
       if (drafts.length > 1) {
@@ -254,8 +293,15 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
     _servings = TextEditingController(
       text: widget.draft.servings?.toString() ?? '',
     );
-    _cubit = RecipeImportCubit(locator<ResolveParsedMealsUseCase>())
-      ..resolve(widget.draft);
+    _cubit = RecipeImportCubit(
+      locator<ResolveParsedMealsUseCase>(),
+      savedRecipes: locator.isRegistered<GetAllRecipesUseCase>()
+          ? () => locator<GetAllRecipesUseCase>().getAll()
+          : null,
+      apple: locator.isRegistered<AppleIntelligenceService>()
+          ? locator<AppleIntelligenceService>()
+          : null,
+    )..resolve(widget.draft);
   }
 
   @override
@@ -282,6 +328,8 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
                   const CircularProgressIndicator(),
                   const SizedBox(height: 16),
                   Text(s.recipeImportMatching),
+                  if (state.total > 0)
+                    Text('${state.completed} / ${state.total}'),
                 ],
               ),
             );
@@ -305,9 +353,32 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              Text(s.recipeImportReviewHint),
-              if (_confirmed.length + _excluded.length <
-                  widget.draft.ingredients.length)
+              Text(
+                state.assistedMatches.isNotEmpty
+                    ? s.recipeAssistReviewHint
+                    : s.recipeImportReviewHint,
+              ),
+              if (widget.draft.generated) Text(s.appleAssistSuggestedRecipe),
+              if (widget.draft.originalText != null)
+                Semantics(
+                  identifier: 'recipe-import-original-text',
+                  child: ExpansionTile(
+                    title: Text(s.appleAssistSource),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: SelectableText(widget.draft.originalText!),
+                      ),
+                    ],
+                  ),
+                ),
+              if (state.items.asMap().entries.any(
+                (entry) =>
+                    !_confirmed.containsKey(entry.key) &&
+                    !_excluded.contains(entry.key) &&
+                    (entry.key >= state.assistedMatches.length ||
+                        _suggestion(entry.key, entry.value) == null),
+              ))
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(s.recipeDraftHint),
@@ -339,6 +410,29 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              if (state.items.asMap().entries.any(
+                (entry) =>
+                    !_confirmed.containsKey(entry.key) &&
+                    !_excluded.contains(entry.key) &&
+                    _suggestion(entry.key, entry.value) != null,
+              ))
+                Semantics(
+                  identifier: 'recipe-import-accept-suggestions',
+                  child: OutlinedButton.icon(
+                    onPressed: () => setState(() {
+                      for (var i = 0; i < state.items.length; i++) {
+                        if (_confirmed.containsKey(i) ||
+                            _excluded.contains(i)) {
+                          continue;
+                        }
+                        final suggestion = _suggestion(i, state.items[i]);
+                        if (suggestion != null) _confirmed[i] = suggestion;
+                      }
+                    }),
+                    icon: const Icon(Icons.done_all),
+                    label: Text(s.appleAssistAcceptMatches),
+                  ),
+                ),
               Semantics(
                 identifier: 'recipe-import-ingredients',
                 child: Column(
@@ -378,8 +472,45 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
     );
   }
 
+  RecipeIngredientEntity? _suggestion(int index, ResolvedMealItem item) {
+    final assisted = _cubit.state.assistedMatches;
+    if (index < assisted.length) {
+      return assisted[index].suggestion(widget.draft.ingredients[index]);
+    }
+    if (item.confidence < 0.8 ||
+        item.selected == null ||
+        item.selected!.isLiquid) {
+      return null;
+    }
+    final meal = item.selected!;
+    final line = ImportedIngredientLine.parse(widget.draft.ingredients[index]);
+    final measure = IngredientPortionConversion.suggest(
+      line,
+      IngredientPortionConversion.forFood(meal),
+    );
+    final grams =
+        line.grams ??
+        (measure != null && line.amount != null
+            ? measure.gramsPerUnit * line.amount!
+            : null);
+    if (grams == null ||
+        !grams.isFinite ||
+        grams <= 0 ||
+        meal.nutriments.energyKcal100 == null) {
+      return null;
+    }
+    return RecipeIngredientEntity(
+      snapshotMeal: meal,
+      amount: grams,
+      unit: 'g',
+      convertedAmountG: grams,
+    );
+  }
+
   Widget _ingredient(int index, ResolvedMealItem item) {
     final confirmed = _confirmed[index];
+    final suggestion = _suggestion(index, item);
+    final displayed = confirmed ?? suggestion;
     final excluded = _excluded.contains(index);
     final s = S.of(context);
     return Card(
@@ -397,10 +528,31 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
               excluded
                   ? s.recipeImportExcluded
                   : confirmed != null
-                  ? '${confirmed.snapshotMeal.name} · ${confirmed.convertedAmountG.toStringAsFixed(1)} g'
+                  ? '${confirmed.snapshotMeal.name} · ${confirmed.isEstimated ? '≈ ' : ''}${confirmed.convertedAmountG.toStringAsFixed(1)} g'
                   : item.selected?.name ?? s.recipeImportNoMatch,
             ),
-            if (!excluded && confirmed == null)
+            if (!excluded && confirmed == null && suggestion != null) ...[
+              Text(
+                '${suggestion.isEstimated ? '≈ ' : ''}${suggestion.convertedAmountG.toStringAsFixed(1)} g',
+              ),
+              if (index < _cubit.state.assistedMatches.length &&
+                  _cubit.state.assistedMatches[index].conversionBasis(
+                        widget.draft.ingredients[index],
+                      ) !=
+                      null)
+                Text(
+                  _cubit.state.assistedMatches[index].conversionBasis(
+                    widget.draft.ingredients[index],
+                  )!,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+            ],
+            if (!excluded && displayed != null && displayed.isEstimated)
+              Text(
+                '${s.recipeEstimatedWeight}: ${displayed.estimatedWeightBasis}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            if (!excluded && confirmed == null && suggestion == null)
               Text(
                 s.recipeImportNeedsCheck,
                 style: TextStyle(color: Theme.of(context).colorScheme.primary),
@@ -439,8 +591,16 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
     final result = await showImportedIngredientReview(
       context,
       line: line,
-      candidates: item.candidates,
-      previous: previous,
+      candidates: [
+        if (item.selected != null) item.selected!,
+        for (var i = 0; i < item.candidates.length; i++)
+          if (i != item.selectedIndex) item.candidates[i],
+      ],
+      previous:
+          previous ??
+          (index < _cubit.state.assistedMatches.length
+              ? _suggestion(index, item)
+              : null),
     );
     if (result != null && mounted) setState(() => _confirmed[index] = result);
   }
@@ -449,7 +609,11 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
     final ingredients = <RecipeIngredientEntity>[];
     for (var i = 0; i < widget.draft.ingredients.length; i++) {
       if (_excluded.contains(i)) continue;
-      final confirmed = _confirmed[i];
+      final confirmed =
+          _confirmed[i] ??
+          (i < _cubit.state.assistedMatches.length
+              ? _suggestion(i, _cubit.state.items[i])
+              : null);
       if (confirmed != null) {
         ingredients.add(confirmed);
         continue;
@@ -485,8 +649,12 @@ class _RecipeImportReviewScreenState extends State<RecipeImportReviewScreen> {
     final draft = RecipeEntity(
       id: '',
       name: _name.text.trim(),
+      tags: widget.draft.tags,
       description: [
         widget.draft.instructions,
+        if (widget.draft.generated) S.of(context).appleAssistSuggestedRecipe,
+        if (widget.draft.originalText != null)
+          '${S.of(context).appleAssistSource}:\n${widget.draft.originalText}',
         if (widget.draft.source != null) widget.draft.source!,
       ].where((s) => s.isNotEmpty).join('\n\n'),
       ingredients: ingredients,

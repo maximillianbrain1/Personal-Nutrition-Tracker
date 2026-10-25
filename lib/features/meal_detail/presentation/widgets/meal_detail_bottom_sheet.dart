@@ -1,3 +1,6 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
+import 'package:opennutritracker/core/ai/apple_assist_input_screen.dart';
+import 'package:opennutritracker/core/ai/amount_change.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
@@ -80,6 +83,55 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
     widget.quantityTextController.selection = TextSelection(
       baseOffset: 0,
       extentOffset: text.length,
+    );
+  }
+
+  Future<void> _describeChange(List<String> units) async {
+    final oldText = widget.quantityTextController.text;
+    final oldUnit = widget.selectedUnit;
+    final current = double.tryParse(oldText.replaceAll(',', '.'));
+    if (current == null || !current.isFinite) return;
+    final reply = await Navigator.of(context).push<Map<String, dynamic>>(
+      MaterialPageRoute(
+        builder: (_) => AppleAssistInputScreen(
+          service: locator<AppleIntelligenceService>(),
+          task: 'amountChange',
+          title: S.of(context).appleAssistChangeAmount,
+          validate: (result) {
+            final change = AmountChange.decode(result);
+            change.apply(current);
+            if (change.unit != null && !units.contains(change.unit)) {
+              throw const FormatException('Unsupported unit for selected food');
+            }
+          },
+        ),
+      ),
+    );
+    if (reply == null || !mounted) return;
+    // The user may have changed the food or quantity while generation ran.
+    if (widget.quantityTextController.text != oldText ||
+        widget.selectedUnit != oldUnit) {
+      return;
+    }
+    final change = AmountChange.decode(reply);
+    final nextValue = change.apply(current);
+    final next = nextValue == nextValue.roundToDouble()
+        ? nextValue.toInt().toString()
+        : nextValue.toString();
+    widget.quantityTextController.text = next;
+    widget.onQuantityOrUnitChanged(next, change.unit ?? oldUnit);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(S.of(context).appleAssistDraftHint),
+        action: SnackBarAction(
+          label: S.of(context).appleAssistUndo,
+          onPressed: () {
+            if (!mounted || widget.quantityTextController.text != next) return;
+            widget.quantityTextController.text = oldText;
+            widget.onQuantityOrUnitChanged(oldText, oldUnit);
+          },
+        ),
+      ),
     );
   }
 
@@ -264,6 +316,29 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                               ),
                             ),
                           ],
+                          if (!productMissingRequiredInfo &&
+                              locator.isRegistered<AppleIntelligenceService>())
+                            FutureBuilder<bool>(
+                              future: locator<AppleIntelligenceService>()
+                                  .isEnabled(),
+                              builder: (context, snapshot) =>
+                                  snapshot.data != true
+                                  ? const SizedBox.shrink()
+                                  : Semantics(
+                                      identifier: 'meal-describe-amount-change',
+                                      child: TextButton.icon(
+                                        onPressed: () => _describeChange(
+                                          unitItems
+                                              .map((item) => item.value!)
+                                              .toList(),
+                                        ),
+                                        icon: const Icon(Icons.auto_awesome),
+                                        label: Text(
+                                          S.of(context).appleAssistChangeAmount,
+                                        ),
+                                      ),
+                                    ),
+                            ),
                           const SizedBox(height: Dimens.spacing16),
                           Semantics(
                             identifier: 'meal-detail-add',

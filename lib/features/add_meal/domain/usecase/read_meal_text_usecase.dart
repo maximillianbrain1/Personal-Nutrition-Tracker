@@ -1,3 +1,6 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
+import 'package:opennutritracker/features/add_meal/data/apple_meal_items_api.dart';
+import 'package:opennutritracker/features/add_meal/data/model_meal_text_interpreter.dart';
 import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/utils/ai_credential_storage.dart';
 import 'package:opennutritracker/features/add_meal/domain/meal_text_interpreter.dart';
@@ -39,6 +42,7 @@ enum MealTextModelFailure {
   /// user waits, the model is never mentioned again, and rows appear that
   /// look no different from rows the model produced.
   timeout,
+
   /// The app refused to send: plaintext, to an address that is not private.
   ///
   /// The most important one in this list to say out loud, because it is the
@@ -93,11 +97,29 @@ class ReadMealTextUseCase {
   /// the lifetime of a singleton.
   final MealTextInterpreter Function(AiSelection selection) _interpreterFactory;
 
-  ReadMealTextUseCase(this._credentials, this._interpreterFactory);
+  final AppleIntelligenceService? appleIntelligence;
+
+  ReadMealTextUseCase(
+    this._credentials,
+    this._interpreterFactory, {
+    this.appleIntelligence,
+  });
 
   Future<MealTextReading> read(String input, {String? localeCode}) async {
     final parsed = parseMealText(input);
 
+    final apple = appleIntelligence;
+    if (apple != null && await apple.isEnabled()) {
+      try {
+        final result = await ModelMealTextInterpreter(
+          AppleMealItemsApi(apple),
+        ).interpret(input, localeCode: localeCode);
+        return MealTextReading(result, usedModel: true);
+      } catch (_) {
+        // Local preference never falls through to an external provider.
+        return MealTextReading(parsed, usedModel: false);
+      }
+    }
     final selection = await _credentials.readSelection();
     if (selection == null) {
       return MealTextReading(parsed, usedModel: false);

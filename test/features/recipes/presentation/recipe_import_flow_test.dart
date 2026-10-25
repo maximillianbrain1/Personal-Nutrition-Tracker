@@ -1,3 +1,5 @@
+import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
+import 'package:opennutritracker/features/recipes/domain/recipe_import_draft.dart';
 import 'dart:convert';
 import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +22,16 @@ import 'package:opennutritracker/features/recipes/presentation/bloc/recipe_build
 import 'package:opennutritracker/features/recipes/presentation/screens/recipe_builder_screen.dart';
 import 'package:opennutritracker/features/recipes/presentation/screens/recipe_import_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+
+class _EnabledApple extends AppleIntelligenceService {
+  @override
+  Future<bool> isEnabled() async => true;
+  @override
+  Future<AppleIntelligenceAvailability> availability() async =>
+      AppleIntelligenceAvailability.available;
+  @override
+  Future<void> prewarm() async {}
+}
 
 class _MemoryRecipes implements RecipeRepository {
   RecipeEntity? saved;
@@ -150,7 +162,12 @@ Future<_MemoryRecipes> _openImport(WidgetTester tester, String input) async {
   await _tapVisible(tester, find.text('Open import'));
   await tester.pumpAndSettle();
   await tester.enterText(field('recipe-import-input'), input);
-  await tester.ensureVisible(identified('recipe-import-review'));
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.scrollUntilVisible(
+    identified('recipe-import-review'),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
   await tester.pumpAndSettle();
   await _tapVisible(tester, identified('recipe-import-review'));
   await tester.pumpAndSettle();
@@ -159,9 +176,68 @@ Future<_MemoryRecipes> _openImport(WidgetTester tester, String input) async {
 
 void main() {
   tearDown(() async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(AppleIntelligenceService.channel, null);
     await locator.reset();
   });
 
+  testWidgets(
+    'assisted rows continue and save without opening each ingredient',
+    (tester) async {
+      locator.registerSingleton<AppleIntelligenceService>(_EnabledApple());
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(AppleIntelligenceService.channel, (
+            call,
+          ) async {
+            final args = call.arguments as Map;
+            if (args['task'] == 'recipeImport') {
+              final draft = RecipeImportDraft.fromText(args['input'] as String);
+              return {
+                'name': draft.name,
+                'ingredients': draft.ingredients,
+                'instructions': draft.instructions,
+                'servings': draft.servings,
+              };
+            }
+            final input = jsonDecode(args['input'] as String) as Map;
+            final rows = input['ingredients'] as List;
+            if (args['task'] == 'recipeQueries') return {'queries': []};
+            return {
+              'matches': [
+                for (final row in rows)
+                  {
+                    'ingredientIndex': row['ingredientIndex'],
+                    'candidateIndex': (row['source'] as String).contains('oil')
+                        ? 1
+                        : 0,
+                    'portionIndex': 0,
+                  },
+              ],
+            };
+          });
+      final repository = await _openImport(
+        tester,
+        'Pasta\nServes 2\nIngredients\n100 g pasta\n5 tablespoons olive oil',
+      );
+      await tester.scrollUntilVisible(
+        identified('recipe-import-edit'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await _tapVisible(tester, identified('recipe-import-edit'));
+      expect(find.byType(RecipeBuilderScreen), findsOneWidget);
+      expect(repository.saved, isNull);
+      await _tapVisible(tester, identified('recipe-builder-save'));
+      expect(repository.saved!.ingredients, hasLength(2));
+      expect(repository.saved!.ingredients.any((i) => i.isPending), isFalse);
+      expect(repository.saved!.totalWeightG, 175);
+      expect(
+        repository.saved!.ingredients.last.snapshotMeal.name,
+        'olive oil alternative',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets(
     'paste, review, confirm weights, edit and save without diary writes',
     (tester) async {
