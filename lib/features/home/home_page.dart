@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/health_sync/wellness_dashboard.dart';
 import 'package:opennutritracker/features/training/presentation/training_page.dart';
 import 'dart:async';
 
@@ -200,6 +201,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                 ],
               ),
             ),
+            WellnessDashboardCard(day: DateTime.now()),
             const FastingHomeChip(),
             const SizedBox(height: Dimens.spacing8),
             DashboardWidget(

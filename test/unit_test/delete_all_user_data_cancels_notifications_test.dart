@@ -91,6 +91,7 @@ void main() {
       configBox = await Hive.openBox<ConfigDBO>('delete_all_config');
       provider = FakeHiveDBProvider(
         trainingBox: await Hive.openBox<String>('delete_all_training'),
+        wellnessBox: await Hive.openBox<String>('delete_all_wellness'),
         appConfigBox: appConfigBox,
         configBox: configBox,
         intakeBox: await Hive.openBox<IntakeDBO>('delete_all_intake'),

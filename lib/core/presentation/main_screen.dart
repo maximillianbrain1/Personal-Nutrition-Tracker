@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:opennutritracker/features/health_sync/wellness_repository.dart';
 import 'package:opennutritracker/features/training/presentation/training_page.dart';
 import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +27,15 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
+  late final WellnessRepository? _wellness =
+      locator.isRegistered<WellnessRepository>()
+      ? locator<WellnessRepository>()
+      : null;
+  void _refreshHealth() {
+    final repository = _wellness;
+    if (repository != null) unawaited(repository.syncIfDue());
+  }
+
   int _selectedPageIndex = 0;
   bool _isDemoData = false;
 
@@ -40,6 +51,8 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _wellness?.db.addListener(_refreshHealth);
+    _refreshHealth();
     _loadConfigDrivenUi();
     if (locator.isRegistered<TrainingRepository>()) {
       locator<TrainingRepository>().load();
@@ -49,6 +62,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _wellness?.db.removeListener(_refreshHealth);
     super.dispose();
   }
 
@@ -59,6 +73,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     // already running never rebuilds this screen — a resume is the only signal
     // that an intent arrived.
     if (state == AppLifecycleState.resumed) {
+      _refreshHealth();
       _maybeOpenHealthRationale();
     }
   }

@@ -133,6 +133,9 @@ class HealthPackageService implements HealthService {
         : const <HealthDataPoint>[];
     final workouts = <ExternalWorkout>[];
     for (final point in points) {
+      // Exclude this app's exported manual workouts, across all profiles.
+      // Otherwise a later import would credit the same activity twice.
+      if (isOwnHealthSource(point.sourceId)) continue;
       final value = point.value;
       if (value is! WorkoutHealthValue) {
         // The platform answered a WORKOUT query with something that isn't a
@@ -260,3 +263,10 @@ class HealthPackageService implements HealthService {
   /// unambiguously the fractional spelling.
   double _bodyFatAsPercent(double raw) => raw <= 1 ? raw * 100 : raw;
 }
+
+bool isOwnHealthSource(String sourceId) => const {
+  'com.maximillianbrain.breakscale.develop',
+  'com.maximillianbrain.breakscale',
+  'com.opennutritracker.ont.opennutritracker',
+  'com.opennutritracker.ont.opennutritracker.develop',
+}.contains(sourceId);

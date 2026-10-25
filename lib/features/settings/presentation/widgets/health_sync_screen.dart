@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/health_sync/wellness_screen.dart';
 import 'dart:io' show Platform;
 
 import 'package:auto_size_text/auto_size_text.dart';
@@ -324,6 +325,18 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
                     onChanged: _isAvailable && !_busy
                         ? _onAutoImportChanged
                         : null,
+                  ),
+                ),
+                Semantics(
+                  identifier: 'health-sync-wellness',
+                  child: ListTile(
+                    leading: const Icon(Icons.watch_outlined),
+                    title: Text(s.wellnessTitle),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const WellnessScreen(),
+                      ),
+                    ),
                   ),
                 ),
                 _buildMultiplierSection(context, s, textTheme, canEdit),

@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/health_sync/wellness_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
@@ -61,6 +62,11 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
           ? locator<GetUserUsecase>()
           : null);
 
+  WellnessRepository? get _wellness =>
+      locator.isRegistered<WellnessRepository>()
+      ? locator<WellnessRepository>()
+      : null;
+  int _loadGeneration = 0;
   bool _loading = true;
   BodyWeightUnit _bodyWeightUnit = BodyWeightUnit.kg;
   List<WeightLogEntity> _entries = const [];
@@ -72,17 +78,43 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
   @override
   void initState() {
     super.initState();
+    _wellness?.addListener(_load);
+    _wellness?.db.addListener(_profileChanged);
     _load();
   }
 
+  void _profileChanged() {
+    if (mounted) {
+      setState(() {
+        _entries = [];
+        _loading = true;
+      });
+    }
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _loadGeneration++;
+    _wellness?.removeListener(_load);
+    _wellness?.db.removeListener(_profileChanged);
+    super.dispose();
+  }
+
   Future<void> _load() async {
+    final generation = ++_loadGeneration;
+    final profile = _wellness?.db.activeProfileId;
     final config = await _configRepository.getConfig();
     final unit = config.bodyWeightUnit;
     final entries = await _getUsecase.getAllEntries();
     // Newest first so the most recent reading sits at the top.
     entries.sort((a, b) => b.date.compareTo(a.date));
     final user = await _getUserUsecase?.getUserData();
-    if (!mounted) return;
+    if (!mounted ||
+        generation != _loadGeneration ||
+        profile != _wellness?.db.activeProfileId) {
+      return;
+    }
     setState(() {
       _bodyWeightUnit = unit;
       _entries = entries;
@@ -241,7 +273,9 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
     return ListTile(
       title: Text(displayStr),
       subtitle: Text(
-        entry.note?.isNotEmpty == true
+        entry.fromHealth
+            ? '$dateLabel  •  ${S.of(context).wellnessTitle}'
+            : entry.note?.isNotEmpty == true
             ? '$dateLabel  •  ${entry.note}'
             : dateLabel,
       ),
@@ -277,7 +311,11 @@ class _WeightHistoryScreenState extends State<WeightHistoryScreen> {
   }
 
   Future<void> _onDelete(WeightLogEntity entry) async {
-    await _deleteUsecase.deleteEntry(entry.date);
+    if (entry.fromHealth && locator.isRegistered<WellnessRepository>()) {
+      await locator<WellnessRepository>().hideWeight(entry.date);
+    } else {
+      await _deleteUsecase.deleteEntry(entry.date);
+    }
     await _load();
   }
 }

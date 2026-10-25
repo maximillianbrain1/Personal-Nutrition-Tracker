@@ -1674,5 +1674,70 @@
   "appleAssistChangeAmount": "Change amount with words",
   "appleAssistUndo": "Undo",
   "recipeAssistReviewHint": "Food matches and weights are prepared below. ≈ marks estimates. Continue accepts these suggestions. Check flagged ingredients; you can change any match or quantity before saving.",
-  "recipeEstimatedWeight": "Estimated weight"
+  "recipeEstimatedWeight": "Estimated weight",
+  "wellnessTitle": "Wearable health",
+  "wellnessEnable": "Sync health metrics",
+  "wellnessDisclosure": "Read steps, sleep stages, pulse, resting heart rate and weight from your phone’s health store. Recent 31-day snapshots and older accumulated history are stored encrypted in this profile. Imported weights appear in measurement history; manual entries take priority. These readings do not add calorie credits. Reading never writes to the health store or sends data to a server. Export has a separate opt-in below. Disabling sync keeps history; clear it below.",
+  "wellnessSetup": "Apple Watch data comes through Apple Health. For Garmin, enable sharing in Garmin Connect with Apple Health or Health Connect where supported, then allow this app to read it. Only data shared by the source app is available.",
+  "wellnessEmpty": "No summaries yet. Enable sync to read the last seven days. A dash means no accessible data.",
+  "wellnessSteps": "Steps",
+  "wellnessSleep": "Sleep",
+  "wellnessHeart": "Average heart rate",
+  "wellnessRestingHeart": "Average resting heart rate",
+  "wellnessWeight": "Latest weight",
+  "wellnessHours": "h",
+  "wellnessClear": "Clear summaries and disable sync",
+  "wellnessReadError": "Health data could not be refreshed. Cached readings are shown. Try again.",
+  "wellnessCalendarNote": "Health days follow local midnight. Sleep nights run from noon to noon, ending on the selected date.",
+  "wellnessDays": "{count, plural, one{1 day} other{{count} days}}",
+  "wellnessSource": "Data source",
+  "wellnessAutomatic": "Automatic",
+  "wellnessPartial": "Some categories are unavailable. Review permissions in the health app.",
+  "wellnessGoal": "Daily step goal",
+  "wellnessHourly": "Hourly steps",
+  "wellnessNoCalories": "Health cards do not add calorie credits. Workout import remains separate.",
+  "wellnessHistory": "History",
+  "wellnessAverage": "Average",
+  "wellnessSleepScore": "Sleep quality estimate",
+  "wellnessScoreNote": "An informational estimate using Train Libre’s duration, continuity, architecture, timing and regularity model. Not a diagnosis. Missing components reduce completeness.",
+  "wellnessCompleteness": "Completeness",
+  "wellnessDuration": "Duration",
+  "wellnessContinuity": "Continuity",
+  "wellnessEfficiency": "Sleep efficiency",
+  "wellnessInterruptions": "Awake periods",
+  "wellnessRegularity": "Bedtime variation (5+ nights)",
+  "wellnessAwake": "Awake",
+  "wellnessLight": "Light",
+  "wellnessDeep": "Deep",
+  "wellnessTimeline": "Sleep timeline",
+  "wellnessRange": "Range",
+  "wellnessSamples": "Samples",
+  "wellnessCoverage": "Observed coverage",
+  "wellnessPulseNote": "The average weights nearby observations by time, with a five-minute limit. Gaps are not continuous monitoring. Resting pulse comes from the health store.",
+  "wellnessDashboard": "Open health dashboard",
+  "wellnessExport": "Export to health",
+  "wellnessExportDisclosure": "Export is optional and separate from reading health data. Only manually logged weight, water, nutrition and workouts in the categories you enable are written. Imported readings are never exported. This setting belongs to this profile. Other apps may read exported data according to their permissions. Turning export off or clearing local data leaves existing exports in the health store; remove those in the health app.",
+  "wellnessExportNow": "Export now",
+  "wellnessExportDisabled": "Weight export is off",
+  "wellnessExportError": "Some weights could not be exported. Try again.",
+  "@wellnessDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wellnessTiming": "Sleep timing",
+  "wellnessSleepHeart": "Sleep heart rate",
+  "wellnessBaseline": "30-night baseline (10+ nights)",
+  "wellnessDelta": "Change from baseline",
+  "wellnessNaps": "Naps",
+  "wellnessLastExport": "Last export: {time}",
+  "@wellnessLastExport": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  }
 }

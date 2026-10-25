@@ -20,9 +20,9 @@ void main() {
   final infoPlist = File('ios/Runner/Info.plist').readAsStringSync();
 
   String? valueFor(String key) => RegExp(
-        '<key>$key</key>\\s*<string>(.*?)</string>',
-        dotAll: true,
-      ).firstMatch(infoPlist)?.group(1);
+    '<key>$key</key>\\s*<string>(.*?)</string>',
+    dotAll: true,
+  ).firstMatch(infoPlist)?.group(1);
 
   group('HealthKit purpose strings', () {
     test('the read string is present and says what is read', () {
@@ -37,7 +37,8 @@ void main() {
       expect(
         valueFor('NSHealthUpdateUsageDescription'),
         isNotNull,
-        reason: 'altool rejects the build with error 90683 without this key, '
+        reason:
+            'altool rejects the build with error 90683 without this key, '
             'even though no write call exists anywhere in lib/',
       );
     });
@@ -45,13 +46,12 @@ void main() {
     // A write string that claimed the app writes data would contradict both
     // the read string beside it and the in-app disclosure (#926), which tell
     // the user nothing is written back.
-    test('the write string does not claim the app writes to Health', () {
+    test('the write string explains separate export opt-in', () {
       final update = valueFor('NSHealthUpdateUsageDescription')!;
       expect(
         update.toLowerCase(),
-        contains('does not write'),
-        reason: 'the read string and the #926 disclosure both promise nothing '
-            'is written back; this must not contradict them',
+        contains('separate opt-in'),
+        reason: 'writes must require a separate export opt-in',
       );
     });
   });

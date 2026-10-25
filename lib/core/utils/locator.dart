@@ -1,3 +1,6 @@
+import 'package:health/health.dart';
+import 'package:opennutritracker/features/health_sync/wellness_repository.dart';
+import 'package:opennutritracker/features/health_sync/wellness_service.dart';
 import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
 import 'package:opennutritracker/features/training/domain/training_catalog.dart';
 import 'package:opennutritracker/features/household_sharing/data/household_draft_store.dart';
@@ -637,6 +640,9 @@ Future<void> initLocator() async {
   );
   locator.registerLazySingleton<ProfileRepository>(
     () => ProfileRepository(locator()),
+  );
+  locator.registerLazySingleton<WellnessRepository>(
+    () => WellnessRepository(locator(), WellnessService(Health())),
   );
   locator.registerLazySingleton<HealthImportRepository>(
     () => HealthImportRepository(locator()),

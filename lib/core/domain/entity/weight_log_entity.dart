@@ -5,11 +5,13 @@ class WeightLogEntity extends Equatable {
   final DateTime date;
   final double weightKg;
   final String? note;
+  final bool fromHealth;
 
   const WeightLogEntity({
     required this.date,
     required this.weightKg,
     this.note,
+    this.fromHealth = false,
   });
 
   factory WeightLogEntity.fromWeightLogDBO(WeightLogDBO dbo) {
@@ -21,5 +23,5 @@ class WeightLogEntity extends Equatable {
   }
 
   @override
-  List<Object?> get props => [date, weightKg, note];
+  List<Object?> get props => [date, weightKg, note, fromHealth];
 }

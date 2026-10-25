@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/health_sync/wellness_dashboard.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -197,6 +198,7 @@ class _DayInfoWidgetState extends State<DayInfoWidget> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        WellnessDashboardCard(day: widget.selectedDay),
         Padding(
           padding: const EdgeInsets.fromLTRB(
             Dimens.spacing20,

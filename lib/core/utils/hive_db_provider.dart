@@ -62,6 +62,7 @@ class HiveDBProvider extends ChangeNotifier {
   static const fastingBoxName = 'FastingBox';
   // Versioned JSON documents keep training snapshots together in encrypted storage.
   static const trainingBoxName = 'TrainingBox';
+  static const wellnessBoxName = 'WellnessBox';
   static const householdDraftBoxName = 'HouseholdDraftBox';
   // #471: registry of profiles. Global — shared across every profile so
   // the app can enumerate and switch profiles before any one of them is
@@ -87,6 +88,7 @@ class HiveDBProvider extends ChangeNotifier {
     waterIntakeBoxName,
     fastingBoxName,
     trainingBoxName,
+    wellnessBoxName,
   ];
 
   // Global boxes — opened once, never closed on a profile switch.
@@ -116,6 +118,7 @@ class HiveDBProvider extends ChangeNotifier {
   Box<WaterIntakeDBO>? _waterIntakeBox;
   Box<FastingSessionDBO>? _fastingBox;
   Box<String>? _trainingBox;
+  Box<String>? _wellnessBox;
 
   late final HiveAesCipher _cipher;
   String _activeProfileId = '';
@@ -135,6 +138,7 @@ class HiveDBProvider extends ChangeNotifier {
       _requireBox(_weightLogBox, weightLogBoxName);
   Box<WaterIntakeDBO> get waterIntakeBox =>
       _requireBox(_waterIntakeBox, waterIntakeBoxName);
+  Box<String> get wellnessBox => _requireBox(_wellnessBox, wellnessBoxName);
   Box<String> get trainingBox => _requireBox(_trainingBox, trainingBoxName);
 
   Box<FastingSessionDBO> get fastingBox =>
@@ -238,6 +242,7 @@ class HiveDBProvider extends ChangeNotifier {
     );
     _fastingBox = await _openEncryptedBox(boxNameFor(fastingBoxName, suffix));
     _trainingBox = await _openEncryptedBox(boxNameFor(trainingBoxName, suffix));
+    _wellnessBox = await _openEncryptedBox(boxNameFor(wellnessBoxName, suffix));
   }
 
   Future<void> _closeActiveProfileBoxes() async {
@@ -251,6 +256,7 @@ class HiveDBProvider extends ChangeNotifier {
       if (_waterIntakeBox != null) _waterIntakeBox!.close(),
       if (_fastingBox != null) _fastingBox!.close(),
       if (_trainingBox != null) _trainingBox!.close(),
+      if (_wellnessBox != null) _wellnessBox!.close(),
     ]);
     _configBox = null;
     _intakeBox = null;
@@ -261,6 +267,7 @@ class HiveDBProvider extends ChangeNotifier {
     _waterIntakeBox = null;
     _fastingBox = null;
     _trainingBox = null;
+    _wellnessBox = null;
   }
 
   /// Opens (or returns the already-open) box for an arbitrary profile
