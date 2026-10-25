@@ -1,0 +1,175 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hive_ce/hive.dart';
+import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/user_activity_data_source.dart';
+import 'package:opennutritracker/core/data/data_source/user_activity_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/config_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/tracked_day_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/user_dbo.dart';
+import 'package:opennutritracker/features/training/data/training_repository.dart';
+import 'package:opennutritracker/features/training/domain/training_catalog.dart';
+import 'package:opennutritracker/features/training/domain/training_models.dart';
+
+import '../fixture/user_entity_fixtures.dart';
+import '../helpers/fake_hive_db_provider.dart';
+import '../helpers/hive_test_setup.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late Directory directory;
+  late FakeHiveDBProvider provider;
+  late TrainingRepository repository;
+  late Box<String> training;
+  late Box<TrackedDayDBO> days;
+  late Box<UserActivityDBO> activities;
+  final start = DateTime(2026, 10, 24, 12);
+  TrainingSession workout({double credit = 100}) => TrainingSession(
+    id: 'session',
+    name: 'Bench',
+    startedAt: start,
+    endedAt: start.add(const Duration(minutes: 30)),
+    status: TrainingSessionStatus.completed,
+    creditedKcal: credit,
+    exercises: [
+      SessionExercise(
+        id: 'bench',
+        exercise: TrainingCatalog.exercises.first,
+        sets: [
+          TrainingSet(
+            id: 'set',
+            loadKg: 50,
+            reps: 8,
+            repsInReserve: 2,
+            restSeconds: 120,
+            completedAt: start.add(const Duration(minutes: 5)),
+            status: TrainingSetStatus.completed,
+          ),
+        ],
+      ),
+    ],
+  );
+
+  setUp(() async {
+    registerHiveAdaptersOnce();
+    directory = await Directory.systemTemp.createTemp('training-repository-');
+    Hive.init(directory.path);
+    training = await Hive.openBox<String>(
+      'training',
+      encryptionCipher: HiveAesCipher(List.generate(32, (i) => i)),
+    );
+    days = await Hive.openBox<TrackedDayDBO>('days');
+    activities = await Hive.openBox<UserActivityDBO>('activities');
+    final user = await Hive.openBox<UserDBO>('user');
+    await user.put(
+      'UserKey',
+      UserDBO.fromUserEntity(
+        UserEntityFixtures.youngSedentaryMaleWantingToMaintainWeight,
+      ),
+    );
+    provider = FakeHiveDBProvider(
+      trainingBox: training,
+      configBox: await Hive.openBox<ConfigDBO>('config'),
+      userActivityBox: activities,
+      trackedDayBox: days,
+      userBox: user,
+    );
+    await ConfigDataSource(provider).initializeConfig();
+    repository = TrainingRepository(provider);
+    await repository.load();
+  });
+  tearDown(() async {
+    repository.dispose();
+    await Hive.close();
+    await directory.delete(recursive: true);
+  });
+
+  test(
+    'completed workout persists reps/RIR/rest; edits do not double credit',
+    () async {
+      final config = provider.configBox.get('ConfigKey')!;
+      config.userCarbGoalPct = .4;
+      await config.save();
+      await repository.saveSession(workout());
+      final initialCarbs = days.values.single.carbsGoal!;
+      final initialGoal = days.values.single.calorieGoal;
+      expect(activities.length, 1);
+      final saved = repository.sessions.single.exercises.single.sets.single;
+      expect((saved.reps, saved.repsInReserve, saved.restSeconds), (8, 2, 120));
+      await repository.saveSession(workout(credit: 200));
+      expect(activities.length, 1);
+      expect(days.values.single.calorieGoal, closeTo(initialGoal + 100, .001));
+      expect(days.values.single.carbsGoal, closeTo(initialCarbs + 10, .001));
+      await repository.load();
+      expect(repository.sessions.single.creditedKcal, 200);
+      final exported = repository.exportJson();
+      await repository.importJson(exported);
+      expect(activities.length, 1);
+      expect(days.values.single.calorieGoal, closeTo(initialGoal + 100, .001));
+      expect(
+        repository.exportCsv()['training_sets.csv'],
+        contains('"8","2.0","","120.0"'),
+      );
+      await repository.deleteSession('session');
+      expect(activities.isEmpty, true);
+      expect(days.values.single.calorieGoal, closeTo(initialGoal - 100, .001));
+    },
+  );
+
+  test(
+    'durable projection replays repeatedly without duplicate activities',
+    () async {
+      await repository.saveSession(workout());
+      final goal = days.values.single.calorieGoal;
+      final state = jsonDecode(training.get('state')!) as Map<String, dynamic>;
+      state['projection'] = {
+        'removeIds': activities.values.map((a) => a.id).toList(),
+        'activities': activities.values.map((a) => a.toJson()).toList(),
+        'days': days.values.map((d) => d.toJson()).toList(),
+      };
+      await training.put('state', jsonEncode(state));
+      await repository.load();
+      await repository.load();
+      expect(activities.length, 1);
+      expect(days.values.single.calorieGoal, goal);
+      expect(jsonDecode(training.get('state')!)['projection'], isNull);
+    },
+  );
+
+  test(
+    'training health tombstones participate in importer deduplication',
+    () async {
+      await repository.saveSession(
+        workout().copyWith(
+          healthLinks: [
+            HealthWorkoutLink(
+              platform: 'apple',
+              externalId: 'private-health-id',
+              reportedKcal: 150,
+            ),
+          ],
+        ),
+      );
+      await repository.deleteSession('session');
+      final ids = await UserActivityDataSource(
+        provider,
+      ).getExternalIdsSince(DateTime(2026));
+      expect(ids, contains('private-health-id'));
+      expect(repository.sessions, isEmpty);
+    },
+  );
+
+  test(
+    'future schema is preserved and refused rather than overwritten',
+    () async {
+      const raw = '{"schemaVersion":2,"sessions":[]}';
+      await training.put('state', raw);
+      await repository.load();
+      expect(repository.error, isNotNull);
+      await expectLater(repository.saveSession(workout()), throwsStateError);
+      expect(training.get('state'), raw);
+    },
+  );
+}

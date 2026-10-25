@@ -43,6 +43,9 @@ class UserActivityDBO extends HiveObject {
   @HiveField(7)
   final double? sourceReportedKcal;
 
+  @HiveField(8)
+  final String? trainingSessionId;
+
   UserActivityDBO(
     this.id,
     this.duration,
@@ -51,6 +54,7 @@ class UserActivityDBO extends HiveObject {
     this.physicalActivityDBO, {
     this.userKcal,
     this.externalId,
+    this.trainingSessionId,
     this.sourceReportedKcal,
   });
 
@@ -67,6 +71,7 @@ class UserActivityDBO extends HiveObject {
       ),
       userKcal: userActivityEntity.userKcal,
       externalId: userActivityEntity.externalId,
+      trainingSessionId: userActivityEntity.trainingSessionId,
       sourceReportedKcal: userActivityEntity.sourceReportedKcal,
     );
   }

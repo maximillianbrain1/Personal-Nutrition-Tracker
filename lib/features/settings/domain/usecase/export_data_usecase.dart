@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -25,6 +26,7 @@ import 'package:opennutritracker/core/utils/user_image_storage.dart';
 enum ExportFormat { json, csv }
 
 class ExportDataUsecase {
+  final TrainingRepository? _trainingRepository;
   final UserActivityRepository _userActivityRepository;
   final IntakeRepository _intakeRepository;
   final TrackedDayRepository _trackedDayRepository;
@@ -40,8 +42,9 @@ class ExportDataUsecase {
     this._recipeRepository,
     this._customMealDataSource,
     this._weightLogRepository,
-    this._customActivityTemplateRepository,
-  );
+    this._customActivityTemplateRepository, {
+    TrainingRepository? trainingRepository,
+  }) : _trainingRepository = trainingRepository;
 
   /// Exports user activity, intake, tracked day, recipe, weight-log and
   /// Custom activity template data to a zip at a user-specified location,
@@ -129,6 +132,19 @@ class ExportDataUsecase {
     String trackedDayCsvFileName = 'user_tracked_day.csv',
   }) async {
     final archive = Archive();
+    final training = _trainingRepository;
+    if (training != null) {
+      await training.load();
+      if (format == ExportFormat.json) {
+        final bytes = utf8.encode(training.exportJson());
+        archive.addFile(ArchiveFile('training.json', bytes.length, bytes));
+      } else {
+        for (final entry in training.exportCsv().entries) {
+          final bytes = utf8.encode(entry.value);
+          archive.addFile(ArchiveFile(entry.key, bytes.length, bytes));
+        }
+      }
+    }
 
     // Activity dataset
     final fullUserActivity = await _userActivityRepository

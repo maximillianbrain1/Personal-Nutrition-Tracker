@@ -94,6 +94,7 @@ class _TestHiveDBProvider extends HiveDBProvider {
   final Box<WeightLogDBO> weight;
   final Box<WaterIntakeDBO> water;
   final Box<FastingSessionDBO> fasting;
+  final Box<String> training;
   final Box<ConfigDBO> sharedAppConfig;
 
   _TestHiveDBProvider({
@@ -105,6 +106,7 @@ class _TestHiveDBProvider extends HiveDBProvider {
     required this.weight,
     required this.water,
     required this.fasting,
+    required this.training,
     required this.sharedAppConfig,
   });
 
@@ -124,6 +126,8 @@ class _TestHiveDBProvider extends HiveDBProvider {
   Box<WaterIntakeDBO> get waterIntakeBox => water;
   @override
   Box<FastingSessionDBO> get fastingBox => fasting;
+  @override
+  Box<String> get trainingBox => training;
   @override
   Box<ConfigDBO> get appConfigBox => sharedAppConfig;
 }
@@ -147,6 +151,7 @@ void main() {
     appConfigBox = await Hive.openBox<ConfigDBO>('wipe_app_config_$tag');
 
     provider = _TestHiveDBProvider(
+      training: await Hive.openBox<String>('wipe_training_$tag'),
       config: configBox,
       intake: await Hive.openBox<IntakeDBO>('wipe_intake_$tag'),
       activity: await Hive.openBox<UserActivityDBO>('wipe_activity_$tag'),
@@ -224,10 +229,12 @@ void main() {
 
   test('still clears the active profile boxes', () async {
     await configBox.put('ConfigKey', ConfigDBO.empty());
+    await provider.trainingBox.put('state', 'private training');
 
     await sut.deleteAll();
 
     expect(configBox.isEmpty, isTrue);
+    expect(provider.trainingBox.isEmpty, isTrue);
   });
 
   test('leaves the shared app settings alone', () async {

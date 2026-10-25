@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/household_sharing/presentation/household_library_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_profiles_usecase.dart';
@@ -33,6 +34,25 @@ class _HouseholdSettingsScreenState extends State<HouseholdSettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.symmetric(vertical: 12),
           children: [
+            Semantics(
+              identifier: 'household-shared-library',
+              child: ListTile(
+                leading: const Icon(Icons.library_books_outlined),
+                title: Text(
+                  s.householdLibraryTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: Text(s.householdLibraryOffline),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HouseholdLibraryScreen(),
+                  ),
+                ),
+              ),
+            ),
+
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
               child: Text(s.householdSettingsDescription),

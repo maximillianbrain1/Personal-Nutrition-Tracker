@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/training/presentation/training_page.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -428,6 +429,17 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     BuildContext context,
     UserActivityEntity activityEntity,
   ) async {
+    if (activityEntity.trainingSessionId != null) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(S.of(context).trainingTitle)),
+          body: TrainingPage(initialSessionId: activityEntity.trainingSessionId),
+        ),
+      ));
+      if (!mounted) return;
+      _homeBloc.add(const LoadItemsEvent());
+      return;
+    }
     final newDuration = await showDialog<double>(
       context: context,
       builder: (context) => EditActivityDialog(activityEntity: activityEntity),

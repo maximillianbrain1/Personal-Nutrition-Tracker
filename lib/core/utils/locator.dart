@@ -1,3 +1,7 @@
+import 'package:opennutritracker/features/training/domain/training_catalog.dart';
+import 'package:opennutritracker/features/household_sharing/data/household_draft_store.dart';
+import 'package:opennutritracker/features/household_sharing/data/household_cloudkit_bridge.dart';
+import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:get_it/get_it.dart';
 import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
@@ -141,6 +145,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 final locator = GetIt.instance;
 
 Future<void> initLocator() async {
+  await TrainingCatalog.loadBundled();
   // Init secure storage and Hive database;
   final secureAppStorageProvider = SecureAppStorageProvider();
   final hiveDBProvider = HiveDBProvider();
@@ -154,6 +159,16 @@ Future<void> initLocator() async {
     () => secureAppStorageProvider,
   );
   locator.registerLazySingleton<HiveDBProvider>(() => hiveDBProvider);
+  locator.registerLazySingleton<HouseholdDraftStore>(
+    () => HouseholdDraftStore(hiveDBProvider.householdDraftBox),
+  );
+  locator.registerLazySingleton<HouseholdCloudKitBridge>(
+    HouseholdCloudKitBridge.new,
+  );
+  locator.registerLazySingleton<TrainingRepository>(
+    () => TrainingRepository(hiveDBProvider),
+    dispose: (repository) => repository.dispose(),
+  );
   locator.registerLazySingleton<AiCredentialStorage>(
     () => AiCredentialStorage(),
   );
@@ -465,7 +480,11 @@ Future<void> initLocator() async {
     ),
   );
   locator.registerLazySingleton<DeleteUserActivityUsecase>(
-    () => DeleteUserActivityUsecase(locator(), locator()),
+    () => DeleteUserActivityUsecase(
+      locator(),
+      locator(),
+      trainingRepository: locator<TrainingRepository>(),
+    ),
   );
   locator.registerLazySingleton<UpdateUserActivityUsecase>(
     () => UpdateUserActivityUsecase(locator(), locator()),
@@ -523,6 +542,7 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator(),
+      trainingRepository: locator<TrainingRepository>(),
     ),
   );
   locator.registerLazySingleton(
@@ -533,6 +553,7 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       locator(),
+      trainingRepository: locator<TrainingRepository>(),
     ),
   );
   locator.registerLazySingleton(() => ImportMealsCsvUsecase(locator()));
@@ -659,4 +680,5 @@ Future<void> initLocator() async {
   locator.registerLazySingleton<HealthService>(() => healthService);
 
   await ensureConfigInitialized(locator());
+  await locator<TrainingRepository>().load();
 }

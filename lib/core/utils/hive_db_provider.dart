@@ -60,6 +60,9 @@ class HiveDBProvider extends ChangeNotifier {
   // intentionally keeps cancelled and completed sessions side by side with no
   // success/failure label on the record — see `FastingSessionDBO`.
   static const fastingBoxName = 'FastingBox';
+  // Versioned JSON documents keep training snapshots together in encrypted storage.
+  static const trainingBoxName = 'TrainingBox';
+  static const householdDraftBoxName = 'HouseholdDraftBox';
   // #471: registry of profiles. Global — shared across every profile so
   // the app can enumerate and switch profiles before any one of them is
   // active.
@@ -83,9 +86,11 @@ class HiveDBProvider extends ChangeNotifier {
     weightLogBoxName,
     waterIntakeBoxName,
     fastingBoxName,
+    trainingBoxName,
   ];
 
   // Global boxes — opened once, never closed on a profile switch.
+  late final Box<String> householdDraftBox;
   late final Box<MealDBO> cachedOffMealBox;
   late final Box<int> cachedOffMealTimestampsBox;
   late final Box<ProfileDBO> profileBox;
@@ -110,6 +115,7 @@ class HiveDBProvider extends ChangeNotifier {
   Box<WeightLogDBO>? _weightLogBox;
   Box<WaterIntakeDBO>? _waterIntakeBox;
   Box<FastingSessionDBO>? _fastingBox;
+  Box<String>? _trainingBox;
 
   late final HiveAesCipher _cipher;
   String _activeProfileId = '';
@@ -129,6 +135,8 @@ class HiveDBProvider extends ChangeNotifier {
       _requireBox(_weightLogBox, weightLogBoxName);
   Box<WaterIntakeDBO> get waterIntakeBox =>
       _requireBox(_waterIntakeBox, waterIntakeBoxName);
+  Box<String> get trainingBox => _requireBox(_trainingBox, trainingBoxName);
+
   Box<FastingSessionDBO> get fastingBox =>
       _requireBox(_fastingBox, fastingBoxName);
 
@@ -169,6 +177,7 @@ class HiveDBProvider extends ChangeNotifier {
       _adaptersRegistered = true;
     }
 
+    householdDraftBox = await _openEncryptedBox(householdDraftBoxName);
     profileBox = await _openEncryptedBox(profileBoxName);
     cachedOffMealBox = await _openEncryptedBox(cachedOffMealBoxName);
     cachedOffMealTimestampsBox = await _openEncryptedBox(
@@ -228,6 +237,7 @@ class HiveDBProvider extends ChangeNotifier {
       boxNameFor(waterIntakeBoxName, suffix),
     );
     _fastingBox = await _openEncryptedBox(boxNameFor(fastingBoxName, suffix));
+    _trainingBox = await _openEncryptedBox(boxNameFor(trainingBoxName, suffix));
   }
 
   Future<void> _closeActiveProfileBoxes() async {
@@ -240,6 +250,7 @@ class HiveDBProvider extends ChangeNotifier {
       if (_weightLogBox != null) _weightLogBox!.close(),
       if (_waterIntakeBox != null) _waterIntakeBox!.close(),
       if (_fastingBox != null) _fastingBox!.close(),
+      if (_trainingBox != null) _trainingBox!.close(),
     ]);
     _configBox = null;
     _intakeBox = null;
@@ -249,6 +260,7 @@ class HiveDBProvider extends ChangeNotifier {
     _weightLogBox = null;
     _waterIntakeBox = null;
     _fastingBox = null;
+    _trainingBox = null;
   }
 
   /// Opens (or returns the already-open) box for an arbitrary profile

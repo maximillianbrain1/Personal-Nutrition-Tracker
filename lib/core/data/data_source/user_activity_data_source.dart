@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:logging/logging.dart';
@@ -45,6 +46,7 @@ class UserActivityDataSource {
       // Carried over rather than dropped: losing the external id would make
       // an edited imported workout eligible for a second import.
       externalId: existing.externalId,
+      trainingSessionId: existing.trainingSessionId,
       sourceReportedKcal: existing.sourceReportedKcal,
     );
     await existing.delete();
@@ -96,13 +98,20 @@ class UserActivityDataSource {
   /// re-reading an overlapping window from Health Connect / Apple Health
   /// cannot produce a duplicate entry.
   Future<Set<String>> getExternalIdsSince(DateTime from) async {
-    return _userActivityBox.values
-        .where(
-          (activity) =>
-              activity.externalId != null && !activity.date.isBefore(from),
-        )
-        .map((activity) => activity.externalId!)
-        .toSet();
+    final ids = _userActivityBox.values
+        .where((activity) => activity.externalId != null && !activity.date.isBefore(from))
+        .map((activity) => activity.externalId!).toSet();
+    final raw = _db.trainingBox.get('state');
+    if (raw != null) {
+      final state = jsonDecode(raw) as Map;
+      ids.addAll((state['ignoredHealthIds'] as List? ?? []).cast<String>());
+      for (final session in state['sessions'] as List? ?? []) {
+        for (final link in session['healthLinks'] as List? ?? []) {
+          ids.add(link['externalId'] as String);
+        }
+      }
+    }
+    return ids;
   }
 
   Future<List<UserActivityDBO>> getRecentlyAddedUserActivity(

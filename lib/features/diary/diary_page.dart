@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/training/presentation/training_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:logging/logging.dart';
@@ -431,6 +432,19 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     BuildContext context,
     UserActivityEntity activityEntity,
   ) async {
+    if (activityEntity.trainingSessionId != null) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text(S.of(context).trainingTitle)),
+          body: TrainingPage(initialSessionId: activityEntity.trainingSessionId),
+        ),
+      ));
+      if (!mounted) return;
+      _diaryBloc.add(const LoadDiaryYearEvent());
+      _calendarDayBloc.add(LoadCalendarDayEvent(_selectedDate));
+      _diaryBloc.updateHomePage();
+      return;
+    }
     final newDuration = await showDialog<double>(
       context: context,
       builder: (context) => EditActivityDialog(activityEntity: activityEntity),

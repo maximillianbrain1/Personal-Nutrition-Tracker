@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "householdId": "3f59edaa-1234-4567-89ab-123456789abc",
+  "equipment": [
+    "oven"
+  ],
+  "templates": [
+    {
+      "schemaVersion": 1,
+      "id": "4f59edaa-1234-4567-89ab-123456789abc",
+      "title": "Rice bowl",
+      "kind": "recipe",
+      "content": {
+        "batchWeightG": 80,
+        "servings": 2,
+        "ingredients": [
+          {
+            "name": "Rice",
+            "brands": null,
+            "amount": 100,
+            "unit": "g",
+            "grams": 100,
+            "nutrients": {
+              "energyKcal100": 400,
+              "carbohydrates100": null,
+              "fat100": null,
+              "proteins100": null,
+              "sugars100": null,
+              "saturatedFat100": null,
+              "fiber100": null,
+              "monounsaturatedFat100": null,
+              "polyunsaturatedFat100": null,
+              "transFat100": null,
+              "cholesterol100": null,
+              "sodium100": null,
+              "potassium100": null,
+              "magnesium100": null,
+              "calcium100": null,
+              "iron100": 2.5,
+              "zinc100": null,
+              "phosphorus100": null,
+              "vitaminA100": null,
+              "vitaminC100": null,
+              "vitaminD100": null,
+              "vitaminB6100": null,
+              "vitaminB12100": null,
+              "niacin100": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "id": "5f59edaa-1234-4567-89ab-123456789abc",
+      "title": "Bench routine",
+      "kind": "routine",
+      "content": {
+        "exercises": [
+          {
+            "name": "Bench press",
+            "equipment": "barbell",
+            "measurement": "weightReps",
+            "loadConvention": "total",
+            "muscles": {
+              "chest": 1
+            },
+            "group": null,
+            "sets": [
+              {
+                "type": "working",
+                "targetRepsMin": 6,
+                "targetRepsMax": 10,
+                "restSeconds": 90
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

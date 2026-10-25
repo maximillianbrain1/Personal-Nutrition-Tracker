@@ -333,6 +333,11 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   Future<void> deleteUserActivityItem(UserActivityEntity activityEntity) async {
     final dateTime = await _currentLogicalDay();
     await _deleteUserActivityUsecase.deleteUserActivity(activityEntity);
+    if (activityEntity.trainingSessionId != null) {
+      _updateDiaryPage(dateTime);
+      add(const LoadItemsEvent());
+      return;
+    }
     _addTrackedDayUseCase.reduceDayCalorieGoal(
       dateTime,
       activityEntity.burnedKcal,

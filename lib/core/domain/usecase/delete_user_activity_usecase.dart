@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
 import 'package:opennutritracker/core/domain/entity/user_activity_entity.dart';
@@ -5,13 +6,19 @@ import 'package:opennutritracker/core/domain/entity/user_activity_entity.dart';
 class DeleteUserActivityUsecase {
   final UserActivityRepository _userActivityRepository;
   final ConfigRepository _configRepository;
+  final TrainingRepository? _trainingRepository;
 
   DeleteUserActivityUsecase(
     this._userActivityRepository,
-    this._configRepository,
-  );
+    this._configRepository, {
+    TrainingRepository? trainingRepository,
+  }) : _trainingRepository = trainingRepository;
 
   Future<void> deleteUserActivity(UserActivityEntity activityEntity) async {
+    if (activityEntity.trainingSessionId != null && _trainingRepository != null) {
+      await _trainingRepository.deleteSession(activityEntity.trainingSessionId!);
+      return;
+    }
     await _userActivityRepository.deleteUserActivity(activityEntity);
     final externalId = activityEntity.externalId;
     if (externalId != null) {

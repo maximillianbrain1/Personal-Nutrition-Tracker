@@ -24,6 +24,7 @@ class UserActivityDBOAdapter extends TypeAdapter<UserActivityDBO> {
       fields[4] as PhysicalActivityDBO,
       userKcal: (fields[5] as num?)?.toDouble(),
       externalId: fields[6] as String?,
+      trainingSessionId: fields[8] as String?,
       sourceReportedKcal: (fields[7] as num?)?.toDouble(),
     );
   }
@@ -31,7 +32,7 @@ class UserActivityDBOAdapter extends TypeAdapter<UserActivityDBO> {
   @override
   void write(BinaryWriter writer, UserActivityDBO obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +48,9 @@ class UserActivityDBOAdapter extends TypeAdapter<UserActivityDBO> {
       ..writeByte(6)
       ..write(obj.externalId)
       ..writeByte(7)
-      ..write(obj.sourceReportedKcal);
+      ..write(obj.sourceReportedKcal)
+      ..writeByte(8)
+      ..write(obj.trainingSessionId);
   }
 
   @override
@@ -76,6 +79,7 @@ UserActivityDBO _$UserActivityDBOFromJson(Map<String, dynamic> json) =>
       ),
       userKcal: (json['userKcal'] as num?)?.toDouble(),
       externalId: json['externalId'] as String?,
+      trainingSessionId: json['trainingSessionId'] as String?,
       sourceReportedKcal: (json['sourceReportedKcal'] as num?)?.toDouble(),
     );
 
@@ -89,4 +93,5 @@ Map<String, dynamic> _$UserActivityDBOToJson(UserActivityDBO instance) =>
       'userKcal': instance.userKcal,
       'externalId': instance.externalId,
       'sourceReportedKcal': instance.sourceReportedKcal,
+      'trainingSessionId': instance.trainingSessionId,
     };

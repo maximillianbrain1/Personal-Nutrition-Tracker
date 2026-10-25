@@ -23,6 +23,9 @@ class UserActivityEntity extends Equatable {
   /// See `UserActivityDBO.externalId` for how it is used to dedupe.
   final String? externalId;
 
+  /// Detailed lifting session represented by this diary summary.
+  final String? trainingSessionId;
+
   /// Device-reported energy of an imported workout, before the calorie-credit
   /// multiplier. See `UserActivityDBO.sourceReportedKcal`.
   final double? sourceReportedKcal;
@@ -35,6 +38,7 @@ class UserActivityEntity extends Equatable {
     this.physicalActivityEntity, {
     this.userKcal,
     this.externalId,
+    this.trainingSessionId,
     this.sourceReportedKcal,
   });
 
@@ -49,6 +53,7 @@ class UserActivityEntity extends Equatable {
       ),
       userKcal: activityDBO.userKcal,
       externalId: activityDBO.externalId,
+      trainingSessionId: activityDBO.trainingSessionId,
       sourceReportedKcal: activityDBO.sourceReportedKcal,
     );
   }
@@ -66,6 +71,7 @@ class UserActivityEntity extends Equatable {
         date,
         userKcal,
         externalId,
+        trainingSessionId,
         sourceReportedKcal,
       ];
 

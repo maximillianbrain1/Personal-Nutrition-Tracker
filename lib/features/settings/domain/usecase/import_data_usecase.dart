@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -19,6 +20,7 @@ import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 
 class ImportDataUsecase {
+  final TrainingRepository? _trainingRepository;
   final UserActivityRepository _userActivityRepository;
   final IntakeRepository _intakeRepository;
   final TrackedDayRepository _trackedDayRepository;
@@ -32,8 +34,9 @@ class ImportDataUsecase {
     this._trackedDayRepository,
     this._recipeRepository,
     this._weightLogRepository,
-    this._customActivityTemplateRepository,
-  );
+    this._customActivityTemplateRepository, {
+    TrainingRepository? trainingRepository,
+  }) : _trainingRepository = trainingRepository;
 
   /// Imports user activity, intake, tracked day, and (optionally) recipe,
   /// weight log or Custom activity template data from a zip file
@@ -149,6 +152,14 @@ class ImportDataUsecase {
           .map((json) => CustomActivityTemplateDBO.fromJson(json))
           .toList();
       await _customActivityTemplateRepository.addAllTemplateDBOs(templateDBOs);
+    }
+
+    final trainingFile = archive.findFile('training.json');
+    if (trainingFile != null && _trainingRepository != null) {
+      await _trainingRepository.load();
+      await _trainingRepository.importJson(
+        utf8.decode(trainingFile.content as List<int>),
+      );
     }
 
     // Restore any user-attached photos — recipes under `recipe_images/`

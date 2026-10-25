@@ -137,6 +137,7 @@ void main() {
 
     provider = FakeHiveDBProvider(
       activeProfileId: 'profile-a',
+      trainingBox: await Hive.openBox<String>('health_import_training_test'),
       configBox: configBox,
       userActivityBox: activityBox,
       trackedDayBox: trackedDayBox,

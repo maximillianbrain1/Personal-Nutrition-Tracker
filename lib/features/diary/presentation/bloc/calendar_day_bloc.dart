@@ -214,6 +214,10 @@ class CalendarDayBloc extends Bloc<CalendarDayEvent, CalendarDayState> {
     DateTime day,
   ) async {
     await _deleteUserActivityUsecase.deleteUserActivity(activityEntity);
+    if (activityEntity.trainingSessionId != null) {
+      _updateDiaryPage(day);
+      return;
+    }
     _addTrackedDayUsecase.reduceDayCalorieGoal(day, activityEntity.burnedKcal);
 
     final carbsAmount = MacroCalc.getTotalCarbsGoal(activityEntity.burnedKcal);

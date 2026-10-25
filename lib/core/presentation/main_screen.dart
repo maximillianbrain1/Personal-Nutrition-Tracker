@@ -1,3 +1,5 @@
+import 'package:opennutritracker/features/training/presentation/training_page.dart';
+import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/core/domain/usecase/get_config_usecase.dart';
 import 'package:opennutritracker/core/presentation/widgets/add_item_bottom_sheet.dart';
@@ -39,6 +41,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _loadConfigDrivenUi();
+    if (locator.isRegistered<TrainingRepository>()) {
+      locator<TrainingRepository>().load();
+    }
   }
 
   @override
@@ -104,12 +109,14 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
     _bodyPages = [
       const HomePage(),
       const DiaryPage(),
+      const TrainingPage(),
       const TrendsPage(),
       const ProfilePage(),
     ];
     _appbarPages = [
       const HomeAppbar(),
       MainAppbar(title: S.of(context).diaryLabel, iconData: Icons.book),
+      MainAppbar(title: S.of(context).trainingTitle, iconData: Icons.fitness_center),
       MainAppbar(title: S.of(context).trendsLabel, iconData: Icons.insights),
       MainAppbar(title: S.of(context).youLabel, iconData: Icons.account_circle),
     ];
@@ -136,6 +143,12 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
           icon: Icons.book_outlined,
           selectedIcon: Icons.book_rounded,
           label: S.of(context).diaryLabel,
+        ),
+        AppNavigationDestination(
+          id: 'nav-training',
+          icon: Icons.fitness_center_outlined,
+          selectedIcon: Icons.fitness_center,
+          label: S.of(context).trainingTitle,
         ),
         AppNavigationDestination(
           id: 'nav-trends',
