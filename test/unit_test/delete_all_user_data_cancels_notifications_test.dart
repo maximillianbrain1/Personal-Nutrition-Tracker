@@ -92,6 +92,7 @@ void main() {
       provider = FakeHiveDBProvider(
         trainingBox: await Hive.openBox<String>('delete_all_training'),
         wellnessBox: await Hive.openBox<String>('delete_all_wellness'),
+        trackingBox: await Hive.openBox<String>('delete_all_tracking'),
         appConfigBox: appConfigBox,
         configBox: configBox,
         intakeBox: await Hive.openBox<IntakeDBO>('delete_all_intake'),
@@ -153,7 +154,8 @@ void main() {
       expect(
         notifications.cancels,
         1,
-        reason: 'nothing told the OS to drop the alarm, so it still fires at '
+        reason:
+            'nothing told the OS to drop the alarm, so it still fires at '
             '08:00 for a profile that no longer exists',
       );
       expect(configBox.isEmpty, isTrue, reason: 'the wipe must still happen');
@@ -169,7 +171,8 @@ void main() {
       expect(
         notifications.userDataStillOnFileWhenCancelled,
         isTrue,
-        reason: 'the alarm was cancelled after the data it belonged to was '
+        reason:
+            'the alarm was cancelled after the data it belonged to was '
             'already gone',
       );
     });
@@ -186,7 +189,8 @@ void main() {
       expect(
         afterWipe.notificationsEnabled,
         isFalse,
-        reason: 'a cold start would read this and reschedule the reminder the '
+        reason:
+            'a cold start would read this and reschedule the reminder the '
             'user just deleted everything to be rid of',
       );
     });

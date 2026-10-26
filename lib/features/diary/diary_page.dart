@@ -1,3 +1,5 @@
+import 'package:opennutritracker/features/adaptive_nutrition/adaptive_screen.dart';
+import 'package:opennutritracker/features/body_tracking/tracking_screen.dart';
 import 'package:opennutritracker/features/training/presentation/training_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -112,6 +114,8 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     return ListView(
       padding: const EdgeInsets.only(bottom: Dimens.spacing16),
       children: [
+        TrackingTile(measurements: false, day: _selectedDate),
+        CompleteFoodDay(day: _selectedDate),
         DiaryTableCalendar(
           trackedDaysMap: trackedDaysMap,
           onDateSelected: _onDateSelected,

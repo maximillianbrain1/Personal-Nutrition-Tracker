@@ -69,6 +69,11 @@ class _KcalGoalInfoScreenState extends State<KcalGoalInfoScreen> {
               vertical: Dimens.spacing16,
             ),
             children: [
+              if (breakdown.adaptiveTarget != null) ...[
+                Text(l10n.adaptiveTitle, style: Theme.of(context).textTheme.headlineSmall),
+                Text(l10n.adaptiveExplain),
+                const SizedBox(height: Dimens.spacing16),
+              ] else ...[
               Text(
                 l10n.kcalGoalInfoIntro,
                 style: Theme.of(context).textTheme.bodyMedium,
@@ -84,6 +89,7 @@ class _KcalGoalInfoScreenState extends State<KcalGoalInfoScreen> {
               const SizedBox(height: Dimens.spacing12),
               _ActivityCard(breakdown: breakdown),
               const SizedBox(height: Dimens.spacing12),
+              ],
               _ResultCard(breakdown: breakdown),
               const SizedBox(height: Dimens.spacing12),
               _MacroCard(breakdown: breakdown),

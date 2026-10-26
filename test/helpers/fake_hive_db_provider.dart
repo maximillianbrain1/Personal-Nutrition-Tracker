@@ -31,6 +31,7 @@ class FakeHiveDBProvider extends HiveDBProvider {
   final Box<FastingSessionDBO>? _fastingBox;
   final Box<String>? _trainingBox;
   final Box<String>? _wellnessBox;
+  final Box<String>? _trackingBox;
 
   /// The profile the injected boxes belong to.
   ///
@@ -57,20 +58,22 @@ class FakeHiveDBProvider extends HiveDBProvider {
     Box<FastingSessionDBO>? fastingBox,
     Box<String>? trainingBox,
     Box<String>? wellnessBox,
-  })  : _configBox = configBox,
-        _appConfigBox = appConfigBox ?? configBox,
-        _intakeBox = intakeBox,
-        _userActivityBox = userActivityBox,
-        _userBox = userBox,
-        _trackedDayBox = trackedDayBox,
-        _customMealBox = customMealBox,
-        _recipeBox = recipeBox,
-        _customActivityTemplateBox = customActivityTemplateBox,
-        _weightLogBox = weightLogBox,
-        _waterIntakeBox = waterIntakeBox,
-        _fastingBox = fastingBox,
-        _trainingBox = trainingBox,
-        _wellnessBox = wellnessBox;
+    Box<String>? trackingBox,
+  }) : _configBox = configBox,
+       _appConfigBox = appConfigBox ?? configBox,
+       _intakeBox = intakeBox,
+       _userActivityBox = userActivityBox,
+       _userBox = userBox,
+       _trackedDayBox = trackedDayBox,
+       _customMealBox = customMealBox,
+       _recipeBox = recipeBox,
+       _customActivityTemplateBox = customActivityTemplateBox,
+       _weightLogBox = weightLogBox,
+       _waterIntakeBox = waterIntakeBox,
+       _fastingBox = fastingBox,
+       _trainingBox = trainingBox,
+       _wellnessBox = wellnessBox,
+       _trackingBox = trackingBox;
 
   T _require<T>(T? box) {
     if (box == null) {
@@ -106,6 +109,8 @@ class FakeHiveDBProvider extends HiveDBProvider {
   Box<FastingSessionDBO> get fastingBox => _require(_fastingBox);
   @override
   Box<String> get wellnessBox => _require(_wellnessBox);
+  @override
+  Box<String> get trackingBox => _require(_trackingBox);
   @override
   Box<String> get trainingBox => _require(_trainingBox);
 }

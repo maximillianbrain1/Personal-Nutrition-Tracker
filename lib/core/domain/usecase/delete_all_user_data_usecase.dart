@@ -61,6 +61,7 @@ class DeleteAllUserDataUsecase {
       _hiveDBProvider.fastingBox.clear(),
       _hiveDBProvider.trainingBox.clear(),
       _hiveDBProvider.wellnessBox.clear(),
+      _hiveDBProvider.trackingBox.clear(),
     ]);
 
     // The device-wide exception. This store is keyed by provider, not by

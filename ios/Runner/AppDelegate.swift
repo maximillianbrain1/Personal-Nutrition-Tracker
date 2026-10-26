@@ -28,6 +28,8 @@ import UserNotifications
     HouseholdCloudKitBridge.register(with: engineBridge.pluginRegistry)
     AppleIntelligenceBridge.register(with: engineBridge.pluginRegistry)
     WellnessExportBridge.register(with: engineBridge.pluginRegistry)
+    BreakscaleNativeBridge.register(with: engineBridge.pluginRegistry)
+    DepthCaptureBridge.register(with: engineBridge.pluginRegistry)
   }
 }
 

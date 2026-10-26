@@ -1,3 +1,5 @@
+import 'package:opennutritracker/features/depth_capture/portion_size_screen.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -996,6 +998,8 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
   ) => [
     if (!row.isResolved)
       (label: S.of(context).quickAddCardLabel, onPressed: _showQuickAdd),
+    if (row.isResolved && row.allowedUnits.contains(UnitDropdownItem.g.toString()))
+      (label: S.of(context).portionSizeTitle, onPressed: () => _estimateSize(index, row)),
     (
       label: row.skipped
           ? S.of(context).bulkAddIncludeLabel
@@ -1274,6 +1278,21 @@ class _BulkAddScreenState extends State<BulkAddScreen> {
         localeCode: Localizations.localeOf(context).languageCode,
       ),
     );
+  }
+
+  Future<void> _estimateSize(int index, BulkAddRow row) async {
+    final db = locator<HiveDBProvider>();
+    final profile = db.activeProfileId;
+    final grams = await Navigator.of(context).push<double>(MaterialPageRoute<double>(builder: (_) => const PortionSizeScreen()));
+    if (!mounted || grams == null || profile != db.activeProfileId) return;
+    final state = _bloc.state;
+    // A delayed camera result cannot land on a replaced/reordered batch.
+    if (state is! BulkAddLoadedState || index >= state.rows.length || state.rows[index] != row) return;
+    final value = grams.toStringAsFixed(1);
+    _amountControllers[index]?.text = value;
+    setState(() => _quantityErrors.remove(index));
+    _bloc.add(ChangeRowUnitEvent(index, UnitDropdownItem.g.toString()));
+    _bloc.add(ChangeRowAmountEvent(index, value));
   }
 
   Future<void> _onPhotoPressed() async {

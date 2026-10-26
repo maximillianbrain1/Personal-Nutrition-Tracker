@@ -96,6 +96,7 @@ class _TestHiveDBProvider extends HiveDBProvider {
   final Box<FastingSessionDBO> fasting;
   final Box<String> training;
   final Box<String> wellness;
+  final Box<String> tracking;
   final Box<ConfigDBO> sharedAppConfig;
 
   _TestHiveDBProvider({
@@ -109,6 +110,7 @@ class _TestHiveDBProvider extends HiveDBProvider {
     required this.fasting,
     required this.training,
     required this.wellness,
+    required this.tracking,
     required this.sharedAppConfig,
   });
 
@@ -132,6 +134,8 @@ class _TestHiveDBProvider extends HiveDBProvider {
   Box<String> get trainingBox => training;
   @override
   Box<String> get wellnessBox => wellness;
+  @override
+  Box<String> get trackingBox => tracking;
   @override
   Box<ConfigDBO> get appConfigBox => sharedAppConfig;
 }
@@ -157,6 +161,7 @@ void main() {
     provider = _TestHiveDBProvider(
       training: await Hive.openBox<String>('wipe_training_$tag'),
       wellness: await Hive.openBox<String>('wipe_wellness_$tag'),
+      tracking: await Hive.openBox<String>('wipe_tracking_$tag'),
       config: configBox,
       intake: await Hive.openBox<IntakeDBO>('wipe_intake_$tag'),
       activity: await Hive.openBox<UserActivityDBO>('wipe_activity_$tag'),
@@ -236,12 +241,14 @@ void main() {
     await configBox.put('ConfigKey', ConfigDBO.empty());
     await provider.trainingBox.put('state', 'private training');
     await provider.wellnessBox.put('state', 'private health');
+    await provider.trackingBox.put('entry', 'private measurements');
 
     await sut.deleteAll();
 
     expect(configBox.isEmpty, isTrue);
     expect(provider.trainingBox.isEmpty, isTrue);
     expect(provider.wellnessBox.isEmpty, isTrue);
+    expect(provider.trackingBox.isEmpty, isTrue);
   });
 
   test('leaves the shared app settings alone', () async {

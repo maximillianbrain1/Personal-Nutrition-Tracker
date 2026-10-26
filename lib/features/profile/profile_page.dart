@@ -1,3 +1,6 @@
+import 'package:opennutritracker/features/native_surfaces/native_surfaces.dart';
+import 'package:opennutritracker/features/adaptive_nutrition/adaptive_screen.dart';
+import 'package:opennutritracker/features/body_tracking/tracking_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
@@ -101,6 +104,9 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       children: [
         const ProfileSwitcherHeader(),
+        const TrackingTile(measurements: true),
+        const AdaptiveTile(),
+        const NativeSurfacesTile(),
         const SizedBox(height: Dimens.spacing24),
         BMIOverview(
           bmiValue: userBMIEntity.bmiValue,

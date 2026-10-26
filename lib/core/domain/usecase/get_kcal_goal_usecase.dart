@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/adaptive_nutrition/adaptive_repository.dart';
 import 'package:collection/collection.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
@@ -7,6 +8,7 @@ import 'package:opennutritracker/core/utils/calc/calorie_goal_calc.dart';
 import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 
 class GetKcalGoalUsecase {
+  final AdaptiveRepository? adaptive;
   final UserRepository _userRepository;
   final ConfigRepository _configRepository;
   final UserActivityRepository _userActivityRepository;
@@ -14,8 +16,9 @@ class GetKcalGoalUsecase {
   GetKcalGoalUsecase(
     this._userRepository,
     this._configRepository,
-    this._userActivityRepository,
-  );
+    this._userActivityRepository, {
+    this.adaptive,
+  });
 
   Future<double> getKcalGoal({
     UserEntity? userEntity,
@@ -24,6 +27,8 @@ class GetKcalGoalUsecase {
   }) async {
     final user = userEntity ?? await _userRepository.getUserData();
     final config = await _configRepository.getConfig();
+    final learned = adaptive?.activeTarget(user, config.userKcalAdjustment);
+    if (learned != null) return learned;
     final totalKcalActivities =
         totalKcalActivitiesParam ??
         (await _userActivityRepository.getAllUserActivityByDate(

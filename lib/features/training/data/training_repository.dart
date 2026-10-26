@@ -26,6 +26,7 @@ import 'package:synchronized/synchronized.dart';
 class TrainingRepository extends ChangeNotifier {
   final HiveDBProvider _db;
   final VoidCallback? onDiaryChanged;
+  final Future<double?> Function(DateTime)? fixedCalorieTarget;
   final _lock = Lock();
   Map<String, dynamic> _state = _empty();
   String? _loadedProfile;
@@ -33,7 +34,7 @@ class TrainingRepository extends ChangeNotifier {
   String? error;
   StreamSubscription<BoxEvent>? _changes;
 
-  TrainingRepository(this._db, {this.onDiaryChanged}) {
+  TrainingRepository(this._db, {this.onDiaryChanged,this.fixedCalorieTarget}) {
     _db.addListener(_profileChanged);
   }
 
@@ -778,6 +779,13 @@ class TrainingRepository extends ChangeNotifier {
               entry.value,
               userProteinsGoal: config.userProteinGoalPct,
             );
+      }
+      final fixed = await fixedCalorieTarget?.call(day.day);
+      if (fixed != null) {
+        day.calorieGoal = fixed;
+        day.carbsGoal = MacroCalc.getTotalCarbsGoal(fixed,userCarbsGoal:config.userCarbGoalPct);
+        day.fatGoal = MacroCalc.getTotalFatsGoal(fixed,userFatsGoal:config.userFatGoalPct);
+        day.proteinGoal = MacroCalc.getTotalProteinsGoal(fixed,userProteinsGoal:config.userProteinGoalPct);
       }
       tracked.add(day.toJson());
     }

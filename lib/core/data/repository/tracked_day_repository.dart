@@ -5,16 +5,25 @@ import 'package:opennutritracker/core/domain/entity/tracked_day_entity.dart';
 class TrackedDayRepository {
   final TrackedDayDataSource _trackedDayDataSource;
 
-  TrackedDayRepository(this._trackedDayDataSource);
+  final Future<TrackedDayDBO> Function(TrackedDayDBO)? targetOverlay;
+  final Future<double?> Function(DateTime)? fixedTarget;
+  TrackedDayRepository(
+    this._trackedDayDataSource, {
+    this.targetOverlay,
+    this.fixedTarget,
+  });
 
   Future<List<TrackedDayDBO>> getAllTrackedDaysDBO() async {
-    return await _trackedDayDataSource.getAllTrackedDays();
+    final days = await _trackedDayDataSource.getAllTrackedDays();
+    return targetOverlay == null ? days : Future.wait(days.map(targetOverlay!));
   }
 
   Future<TrackedDayEntity?> getTrackedDay(DateTime day) async {
     final trackedDay = await _trackedDayDataSource.getTrackedDay(day);
     if (trackedDay != null) {
-      return TrackedDayEntity.fromTrackedDayDBO(trackedDay);
+      return TrackedDayEntity.fromTrackedDayDBO(
+        await targetOverlay?.call(trackedDay) ?? trackedDay,
+      );
     } else {
       return null;
     }
@@ -33,10 +42,13 @@ class TrackedDayRepository {
     DateTime start,
     DateTime end,
   ) async {
-    final List<TrackedDayDBO> trackedDaysDBO =
-        await _trackedDayDataSource.getTrackedDaysInRange(start, end);
+    final List<TrackedDayDBO> trackedDaysDBO = await _trackedDayDataSource
+        .getTrackedDaysInRange(start, end);
 
-    return trackedDaysDBO
+    final resolved = targetOverlay == null
+        ? trackedDaysDBO
+        : await Future.wait(trackedDaysDBO.map(targetOverlay!));
+    return resolved
         .map(
           (trackedDayDBO) => TrackedDayEntity.fromTrackedDayDBO(trackedDayDBO),
         )
@@ -48,10 +60,12 @@ class TrackedDayRepository {
   }
 
   Future<void> increaseDayCalorieGoal(DateTime day, double amount) async {
+    if (await fixedTarget?.call(day) != null) return;
     await _trackedDayDataSource.increaseDayCalorieGoal(day, amount);
   }
 
   Future<void> reduceDayCalorieGoal(DateTime day, double amount) async {
+    if (await fixedTarget?.call(day) != null) return;
     await _trackedDayDataSource.reduceDayCalorieGoal(day, amount);
   }
 
@@ -116,6 +130,7 @@ class TrackedDayRepository {
     double? fatGoal,
     double? proteinGoal,
   }) async {
+    if (await fixedTarget?.call(day) != null) return;
     await _trackedDayDataSource.increaseDayMacroGoal(
       day,
       carbsAmount: carbGoal,
@@ -130,6 +145,7 @@ class TrackedDayRepository {
     double? fatGoal,
     double? proteinGoal,
   }) async {
+    if (await fixedTarget?.call(day) != null) return;
     await _trackedDayDataSource.reduceDayMacroGoal(
       day,
       carbsAmount: carbGoal,
@@ -198,9 +214,19 @@ class TrackedDayRepository {
     );
   }
 
-  Future<void> reconcileDayTracked(DateTime day,
-      double calories, double carbs, double fat, double protein) async {
+  Future<void> reconcileDayTracked(
+    DateTime day,
+    double calories,
+    double carbs,
+    double fat,
+    double protein,
+  ) async {
     await _trackedDayDataSource.reconcileCaloriesAndMacrosTracked(
-        day, calories, carbs, fat, protein);
+      day,
+      calories,
+      carbs,
+      fat,
+      protein,
+    );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:opennutritracker/features/training_sharing/training_share.dart';
+import 'package:opennutritracker/features/training_sharing/training_share_screen.dart';
 import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
 import 'package:opennutritracker/core/ai/apple_assist_input_screen.dart';
 import 'package:opennutritracker/features/training/domain/workout_text_draft.dart';
@@ -416,6 +418,9 @@ class _TrainingPageState extends State<TrainingPage> {
             label: Text(s.trainingNewRoutine),
           ),
         ),
+        _sem('training-import-share', OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TrainingShareScreen(importing: true, repository: repository))),
+          icon: const Icon(Icons.download), label: Text(s.shareTrainingImport))),
         if (locator.isRegistered<AppleIntelligenceService>())
           FutureBuilder<bool>(
             future: locator<AppleIntelligenceService>().isEnabled(),
@@ -461,6 +466,8 @@ class _TrainingPageState extends State<TrainingPage> {
                       onPressed: () => _schedule(routine),
                       child: Text(s.trainingSchedule),
                     ),
+                    _sem('training-share-routine-${routine.id}', IconButton(
+                      tooltip: s.shareTrainingTitle, onPressed: () => _shareRoutine(routine), icon: const Icon(Icons.ios_share))),
                     IconButton(
                       tooltip: s.trainingDelete,
                       onPressed: () async {
@@ -480,6 +487,11 @@ class _TrainingPageState extends State<TrainingPage> {
       ],
     );
   }
+
+  Future<void> _shareRoutine(TrainingRoutine routine) => _run(() async {
+    final share = TrainingShare.routine(routine);
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TrainingShareScreen(share: share, repository: repository)));
+  });
 
   Future<void> _previewRoutine(
     TrainingRoutine routine,
@@ -1262,6 +1274,16 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     if (!mounted) return;
     if (action == 'edit') {
       await _editDetails();
+    } else if (action == 'share') {
+      final current = session;
+      if (current != null) {
+        try {
+          final share = TrainingShare.workout(current);
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TrainingShareScreen(share: share, repository: widget.repository)));
+        } on Exception {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).shareTrainingInvalid)));
+        }
+      }
     } else if (action == 'routine') {
       await _saveRoutine();
     } else if (action == 'health') {
@@ -1365,6 +1387,7 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   enabled: !saving,
                   onSelected: (v) => _menu(v),
                   itemBuilder: (_) => [
+                    PopupMenuItem(value: 'share', child: Text(s.shareTrainingTitle)),
                     PopupMenuItem(value: 'edit', child: Text(s.trainingEdit)),
                     PopupMenuItem(
                       value: 'routine',

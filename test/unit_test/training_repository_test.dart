@@ -1,3 +1,7 @@
+import 'package:opennutritracker/features/training_sharing/training_share.dart';
+import 'package:opennutritracker/features/training_sharing/training_share_importer.dart';
+import 'package:opennutritracker/core/data/repository/tracked_day_repository.dart';
+import 'package:opennutritracker/core/data/data_source/tracked_day_data_source.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -86,6 +90,52 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  test('portable routine survives full backup and repeated household code import', () async {
+    final source = TrainingRoutine(id: 'qa-routine', name: 'Portable routine', exercises: [RoutineExercise(id: 'qa-exercise', exercise: TrainingCatalog.exercises.first, sets: [TrainingSet(id: 'qa-set', targetRepsMin: 8, targetRepsMax: 12, restSeconds: 90)])]);
+    final share = TrainingShare.routine(source);
+    final importer = TrainingShareImporter(provider, repository);
+    final imported = await importer.import(share, profile: provider.activeProfileId);
+    final backup = repository.exportJson();
+    await repository.importJson(backup);
+    final repeated = await importer.import(TrainingShare.decode(share.sharingCode), profile: provider.activeProfileId);
+    expect(repeated.created, isFalse);
+    expect(repeated.routine.id, imported.routine.id);
+    expect(repository.sessions, isEmpty);
+    expect(activities.values, isEmpty);
+    expect(days.values, isEmpty);
+  });
+
+  test(
+    'adaptive fixed diary target survives workout completion edits and deletion',
+    () async {
+      repository.dispose();
+      repository = TrainingRepository(
+        provider,
+        fixedCalorieTarget: (_) async => 2400,
+      );
+      await repository.load();
+      await repository.saveSession(workout(credit: 100));
+      expect(days.values.single.calorieGoal, 2400);
+      final carbs = days.values.single.carbsGoal;
+      final diary = TrackedDayRepository(TrackedDayDataSource(provider),fixedTarget: (_) async => 2400);
+      await diary.increaseDayCalorieGoal(start,900);
+      await diary.reduceDayCalorieGoal(start,500);
+      await diary.increaseDayMacroGoal(start,carbGoal:100,fatGoal:100,proteinGoal:100);
+      await diary.reduceDayMacroGoal(start,carbGoal:100,fatGoal:100,proteinGoal:100);
+      expect(days.values.single.calorieGoal,2400);
+      expect(days.values.single.carbsGoal,carbs);
+
+      await repository.saveSession(workout(credit: 300));
+      expect(days.values.single.calorieGoal, 2400);
+      expect(days.values.single.carbsGoal, carbs);
+      await repository.deleteSession('session');
+      expect(days.values.single.calorieGoal, 2400);
+      expect(
+        activities.values.where((a) => a.trainingSessionId == 'session'),
+        isEmpty,
+      );
+    },
+  );
   test(
     'completed workout persists reps/RIR/rest; edits do not double credit',
     () async {

@@ -1,3 +1,7 @@
+import 'package:opennutritracker/features/training_sharing/training_share.dart';
+import 'package:opennutritracker/features/training_sharing/training_share_screen.dart';
+import 'package:app_links/app_links.dart';
+import 'package:opennutritracker/features/native_surfaces/native_surfaces.dart';
 import 'dart:async';
 import 'package:opennutritracker/features/health_sync/wellness_repository.dart';
 import 'package:opennutritracker/features/training/presentation/training_page.dart';
@@ -37,6 +41,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   int _selectedPageIndex = 0;
+  StreamSubscription<Uri>? _nativeLinks;
+  String? _lastLink;
+  DateTime? _lastLinkAt;
   bool _isDemoData = false;
 
   /// Guards against two lifecycle events asking the platform at once. The
@@ -51,6 +58,11 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (locator.isRegistered<NativeSurfaces>()) {
+      final links = AppLinks();
+      _nativeLinks = links.uriLinkStream.listen(_openNativeLink);
+      unawaited(links.getInitialLink().then((uri) { if (uri != null) _openNativeLink(uri); }));
+    }
     _wellness?.db.addListener(_refreshHealth);
     _refreshHealth();
     _loadConfigDrivenUi();
@@ -61,6 +73,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    unawaited(_nativeLinks?.cancel());
     WidgetsBinding.instance.removeObserver(this);
     _wellness?.db.removeListener(_refreshHealth);
     super.dispose();
@@ -121,6 +134,7 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeDependencies() {
+    if (locator.isRegistered<NativeSurfaces>()) locator<NativeSurfaces>().start(S.of(context));
     _bodyPages = [
       const HomePage(),
       const DiaryPage(),
@@ -190,6 +204,41 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
         ],
       ),
     );
+  }
+
+  void _openNativeLink(Uri uri) {
+    if (uri.scheme != 'breakscale') return;
+    final now = DateTime.now();
+    if (_lastLink == uri.toString() && _lastLinkAt != null && now.difference(_lastLinkAt!) < const Duration(seconds: 3)) return;
+    _lastLink = uri.toString(); _lastLinkAt = now;
+    if (uri.host == 'share') {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        try {
+          final share = TrainingShare.decode(uri.toString());
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TrainingShareScreen(share: share, importing: true)));
+        } on Exception {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).shareTrainingInvalid)));
+        }
+      });
+      return;
+    }
+    if (uri.host != 'native' || uri.userInfo.isNotEmpty || uri.hasPort) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      final section = uri.pathSegments.firstOrNull;
+      if (section == 'workout') {
+        final repository = locator<TrainingRepository>();
+        await repository.load();
+        final session = repository.sessions.where((s)=>s.isActive).firstOrNull;
+        if (!mounted) return;
+        if (session != null) {
+          await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => TrainingPage(initialSessionId: session.id)));
+          return;
+        }
+      }
+      _setPage(['recovery','workouts','workout'].contains(section) ? 2 : 0);
+    });
   }
 
   void _setPage(int selectedIndex) {

@@ -1,3 +1,6 @@
+import 'package:opennutritracker/features/native_surfaces/native_surfaces.dart';
+import 'package:opennutritracker/features/adaptive_nutrition/adaptive_repository.dart';
+import 'package:opennutritracker/features/body_tracking/tracking_repository.dart';
 import 'package:health/health.dart';
 import 'package:opennutritracker/features/health_sync/wellness_repository.dart';
 import 'package:opennutritracker/features/health_sync/wellness_service.dart';
@@ -163,6 +166,9 @@ Future<void> initLocator() async {
     () => secureAppStorageProvider,
   );
   locator.registerLazySingleton<HiveDBProvider>(() => hiveDBProvider);
+  locator.registerLazySingleton<TrackingRepository>(
+    () => TrackingRepository(hiveDBProvider),
+  );
   locator.registerLazySingleton<HouseholdDraftStore>(
     () => HouseholdDraftStore(hiveDBProvider.householdDraftBox),
   );
@@ -172,6 +178,7 @@ Future<void> initLocator() async {
   locator.registerLazySingleton<TrainingRepository>(
     () => TrainingRepository(
       hiveDBProvider,
+      fixedCalorieTarget: (day) => locator<AdaptiveRepository>().fixedTargetForDay(day),
       onDiaryChanged: () {
         locator<HomeBloc>().add(const LoadItemsEvent());
         locator<DiaryBloc>().add(const LoadDiaryYearEvent());
@@ -542,10 +549,10 @@ Future<void> initLocator() async {
     () => DeleteWaterIntakeUsecase(locator()),
   );
   locator.registerLazySingleton(
-    () => GetKcalGoalUsecase(locator(), locator(), locator()),
+    () => GetKcalGoalUsecase(locator(), locator(), locator(), adaptive: locator<AdaptiveRepository>()),
   );
   locator.registerLazySingleton(
-    () => GetKcalGoalBreakdownUsecase(locator(), locator(), locator()),
+    () => GetKcalGoalBreakdownUsecase(locator(), locator(), locator(), adaptive: locator<AdaptiveRepository>()),
   );
   locator.registerLazySingleton(() => GetMacroGoalUsecase(locator()));
   locator.registerLazySingleton(
@@ -558,6 +565,7 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       trainingRepository: locator<TrainingRepository>(),
+      trackingRepository: locator<TrackingRepository>(),
     ),
   );
   locator.registerLazySingleton(
@@ -569,6 +577,7 @@ Future<void> initLocator() async {
       locator(),
       locator(),
       trainingRepository: locator<TrainingRepository>(),
+      trackingRepository: locator<TrackingRepository>(),
     ),
   );
   locator.registerLazySingleton(() => ImportMealsCsvUsecase(locator()));
@@ -621,7 +630,7 @@ Future<void> initLocator() async {
     () => PhysicalActivityRepository(locator()),
   );
   locator.registerLazySingleton<TrackedDayRepository>(
-    () => TrackedDayRepository(locator()),
+    () => TrackedDayRepository(locator(), targetOverlay: (day) => locator<AdaptiveRepository>().overlayDay(day), fixedTarget: (day) => locator<AdaptiveRepository>().fixedTargetForDay(day)),
   );
   locator.registerLazySingleton<WeightLogRepository>(
     () => WeightLogRepository(locator()),
@@ -640,6 +649,13 @@ Future<void> initLocator() async {
   );
   locator.registerLazySingleton<ProfileRepository>(
     () => ProfileRepository(locator()),
+  );
+  locator.registerLazySingleton<NativeSurfaces>(
+    () => NativeSurfaces(hiveDBProvider, locator(), locator(), locator(), locator()),
+    dispose: (service) => service.dispose(),
+  );
+  locator.registerLazySingleton<AdaptiveRepository>(
+    () => AdaptiveRepository(hiveDBProvider, locator(), locator()),
   );
   locator.registerLazySingleton<WellnessRepository>(
     () => WellnessRepository(locator(), WellnessService(Health())),

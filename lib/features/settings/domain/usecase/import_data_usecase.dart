@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/body_tracking/tracking_repository.dart';
 import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -20,6 +21,7 @@ import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 
 class ImportDataUsecase {
+  final TrackingRepository? _trackingRepository;
   final TrainingRepository? _trainingRepository;
   final UserActivityRepository _userActivityRepository;
   final IntakeRepository _intakeRepository;
@@ -36,7 +38,9 @@ class ImportDataUsecase {
     this._weightLogRepository,
     this._customActivityTemplateRepository, {
     TrainingRepository? trainingRepository,
-  }) : _trainingRepository = trainingRepository;
+    TrackingRepository? trackingRepository,
+  }) : _trainingRepository = trainingRepository,
+       _trackingRepository = trackingRepository;
 
   /// Imports user activity, intake, tracked day, and (optionally) recipe,
   /// weight log or Custom activity template data from a zip file
@@ -152,6 +156,13 @@ class ImportDataUsecase {
           .map((json) => CustomActivityTemplateDBO.fromJson(json))
           .toList();
       await _customActivityTemplateRepository.addAllTemplateDBOs(templateDBOs);
+    }
+
+    final trackingFile = archive.findFile('tracking.json');
+    if (trackingFile != null && _trackingRepository != null) {
+      await _trackingRepository.importJson(
+        utf8.decode(trackingFile.content as List<int>),
+      );
     }
 
     final trainingFile = archive.findFile('training.json');

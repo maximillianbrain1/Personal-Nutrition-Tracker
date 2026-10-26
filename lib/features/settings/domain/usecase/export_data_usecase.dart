@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/body_tracking/tracking_repository.dart';
 import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -26,6 +27,7 @@ import 'package:opennutritracker/core/utils/user_image_storage.dart';
 enum ExportFormat { json, csv }
 
 class ExportDataUsecase {
+  final TrackingRepository? _trackingRepository;
   final TrainingRepository? _trainingRepository;
   final UserActivityRepository _userActivityRepository;
   final IntakeRepository _intakeRepository;
@@ -44,7 +46,9 @@ class ExportDataUsecase {
     this._weightLogRepository,
     this._customActivityTemplateRepository, {
     TrainingRepository? trainingRepository,
-  }) : _trainingRepository = trainingRepository;
+    TrackingRepository? trackingRepository,
+  }) : _trainingRepository = trainingRepository,
+       _trackingRepository = trackingRepository;
 
   /// Exports user activity, intake, tracked day, recipe, weight-log and
   /// Custom activity template data to a zip at a user-specified location,
@@ -132,6 +136,10 @@ class ExportDataUsecase {
     String trackedDayCsvFileName = 'user_tracked_day.csv',
   }) async {
     final archive = Archive();
+    if (format == ExportFormat.json && _trackingRepository != null) {
+      final bytes = utf8.encode(_trackingRepository.exportJson());
+      archive.addFile(ArchiveFile("tracking.json", bytes.length, bytes));
+    }
     final training = _trainingRepository;
     if (training != null) {
       await training.load();

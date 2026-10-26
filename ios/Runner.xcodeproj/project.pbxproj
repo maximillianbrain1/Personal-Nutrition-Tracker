@@ -7,20 +7,48 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		BC4300000000000000000002 /* AppleIntelligenceBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4300000000000000000001 /* AppleIntelligenceBridge.swift */; };
+		00EDEFE061AE0CC249C1A6F1 /* NativeSurfacesUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8503BD7B1E9A7866967794D1 /* NativeSurfacesUITests.swift */; };
+		0201E5445E37527F5F2F5848 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 79E9970D6420DD9A43361B80 /* Localizable.strings */; };
+		0B6C23580E75ED486B514EAA /* BreakscaleNativeBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF2425D885655A5642AE219F /* BreakscaleNativeBridge.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		2CCF3161D1A09CC71FC6DCFD /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8368B57135D5534FF46308C2 /* SceneDelegate.swift */; };
+		34B871151607DB0CF1A516E0 /* BreakscaleShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345B84F6DBF1D267D50C6EBB /* BreakscaleShared.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		695D986AEFA3C6DD42803FBF /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DE7A3EB678F1AB3C5A6EFF55 /* Foundation.framework */; };
 		6AC66E048D44A4EF4B0254BB /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6E29DBF0625FEDB758B2EB9B /* Pods_Runner.framework */; };
+		721BD1D8F88741B00595DF27 /* BreakscaleWidgets.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 86C94D8C1189B5E255CE1DCA /* BreakscaleWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		7A91A53D703515191CFB2FA1 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 79E9970D6420DD9A43361B80 /* Localizable.strings */; };
+		7DA8AFE80E96DE00DA71DA40 /* BreakscaleShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345B84F6DBF1D267D50C6EBB /* BreakscaleShared.swift */; };
+		81A78C0472547997285134C2 /* DepthCaptureBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA37D59C824D6DE745439F1D /* DepthCaptureBridge.swift */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
+		9E31AE77C5402F74746A5342 /* BreakscaleWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0528DE7449900E12A7F9331A /* BreakscaleWidgets.swift */; };
 		A1B2C3D40000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000000000001 /* PrivacyInfo.xcprivacy */; };
 		BC4200000000000000000003 /* HouseholdCloudKitDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4200000000000000000001 /* HouseholdCloudKitDraft.swift */; };
 		BC4200000000000000000004 /* HouseholdCloudKitBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4200000000000000000002 /* HouseholdCloudKitBridge.swift */; };
+		BC4300000000000000000002 /* AppleIntelligenceBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC4300000000000000000001 /* AppleIntelligenceBridge.swift */; };
+		FA1B6FD3699B28362433C961 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DE7A3EB678F1AB3C5A6EFF55 /* Foundation.framework */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A0B91D97CA4095CC13BF92A9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 97C146ED1CF9000F007C117D;
+			remoteInfo = Runner;
+		};
+		B68A8CF962EF3088F30E62CC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5D6F1083D3D8E00773B0C194;
+			remoteInfo = BreakscaleWidgets;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
@@ -33,24 +61,45 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E8EAD4B86499E547097CA4CC /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				721BD1D8F88741B00595DF27 /* BreakscaleWidgets.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		BC4300000000000000000001 /* AppleIntelligenceBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligenceBridge.swift; sourceTree = "<group>"; };
+		0528DE7449900E12A7F9331A /* BreakscaleWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreakscaleWidgets.swift; sourceTree = "<group>"; };
 		0F0BA74AB36A636477F65243 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
+		345B84F6DBF1D267D50C6EBB /* BreakscaleShared.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreakscaleShared.swift; sourceTree = "<group>"; };
 		36CC09CBBFA9786E03EC04AB /* Pods-Runner.profile-full.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-full.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-full.xcconfig"; sourceTree = "<group>"; };
+		37B6D9D5FCD8459B06B3E1FF /* NativeSurfacesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = NativeSurfacesUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		38CACD37E25122DB05715327 /* zh */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = zh; path = zh.lproj/Localizable.strings; sourceTree = "<group>"; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3D45A424E7D085F52863B8D7 /* cs */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = cs; path = cs.lproj/Localizable.strings; sourceTree = "<group>"; };
 		41A3D2C1E4971BA2A09EAA4D /* Pods-Runner.release-full.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-full.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-full.xcconfig"; sourceTree = "<group>"; };
 		458EC3BDCD83DC053530D6B3 /* Pods-Runner.profile-develop.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile-develop.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile-develop.xcconfig"; sourceTree = "<group>"; };
+		51DD15CA8D482AE5A0AFF7DE /* sk */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = sk; path = sk.lproj/Localizable.strings; sourceTree = "<group>"; };
+		65B3C48C337AE106705C7009 /* uk */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = uk; path = uk.lproj/Localizable.strings; sourceTree = "<group>"; };
 		6E29DBF0625FEDB758B2EB9B /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		765AF9EE2E76915A7F2A1D3C /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		8368B57135D5534FF46308C2 /* SceneDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		8503BD7B1E9A7866967794D1 /* NativeSurfacesUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = NativeSurfacesUITests.swift; sourceTree = "<group>"; };
+		86C94D8C1189B5E255CE1DCA /* BreakscaleWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BreakscaleWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		95737CD858E1307562A4CB30 /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
+		95B6C373ADDDE027266CDE54 /* de */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -62,19 +111,42 @@
 		A1B01543E5F76F931DBBBDA1 /* Pods-Runner.debug-full.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug-full.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug-full.xcconfig"; sourceTree = "<group>"; };
 		A1B2C3D40000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1B2C3D40000000000000003 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
+		AAE745469206710DCFADC711 /* it */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B72BA20E402C8AFC37C0EDA3 /* Pods-Runner.release-develop.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release-develop.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release-develop.xcconfig"; sourceTree = "<group>"; };
-		C0802CB9D256EA676068AEF8 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		BC4200000000000000000001 /* HouseholdCloudKitDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdCloudKitDraft.swift; sourceTree = "<group>"; };
 		BC4200000000000000000002 /* HouseholdCloudKitBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HouseholdCloudKitBridge.swift; sourceTree = "<group>"; };
+		BC4300000000000000000001 /* AppleIntelligenceBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleIntelligenceBridge.swift; sourceTree = "<group>"; };
+		C0802CB9D256EA676068AEF8 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
+		D8891B24E978A79C1F96AF7C /* pl */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = pl; path = pl.lproj/Localizable.strings; sourceTree = "<group>"; };
+		DA37D59C824D6DE745439F1D /* DepthCaptureBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DepthCaptureBridge.swift; sourceTree = "<group>"; };
+		DA95DAB1555251CBC7DFD60B /* tr */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = tr; path = tr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		DE7A3EB678F1AB3C5A6EFF55 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		EF2425D885655A5642AE219F /* BreakscaleNativeBridge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BreakscaleNativeBridge.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		0ED42FF3FF2BAF2B79C886D5 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FA1B6FD3699B28362433C961 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EB1CF9000F007C117D /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */,
 				6AC66E048D44A4EF4B0254BB /* Pods_Runner.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9E36F1D05012138FE7E9275C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				695D986AEFA3C6DD42803FBF /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -97,6 +169,25 @@
 			path = Pods;
 			sourceTree = "<group>";
 		};
+		4832AEBE4CEA8BAB1B9A7A13 /* NativeSurfacesShared */ = {
+			isa = PBXGroup;
+			children = (
+				345B84F6DBF1D267D50C6EBB /* BreakscaleShared.swift */,
+			);
+			name = NativeSurfacesShared;
+			path = NativeSurfacesShared;
+			sourceTree = "<group>";
+		};
+		8AD81BD4E1CC384D0E03E8F2 /* BreakscaleWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				0528DE7449900E12A7F9331A /* BreakscaleWidgets.swift */,
+				79E9970D6420DD9A43361B80 /* Localizable.strings */,
+			);
+			name = BreakscaleWidgets;
+			path = BreakscaleWidgets;
+			sourceTree = "<group>";
+		};
 		9740EEB11CF90186004384FC /* Flutter */ = {
 			isa = PBXGroup;
 			children = (
@@ -117,6 +208,9 @@
 				97C146EF1CF9000F007C117D /* Products */,
 				34AFEAD974AB92D96E5458D9 /* Pods */,
 				B82F02D84EFDCE0CA2FD7F2F /* Frameworks */,
+				4832AEBE4CEA8BAB1B9A7A13 /* NativeSurfacesShared */,
+				8AD81BD4E1CC384D0E03E8F2 /* BreakscaleWidgets */,
+				C032C2CF05D83C06F71CC36D /* NativeSurfacesUITests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -124,6 +218,8 @@
 			isa = PBXGroup;
 			children = (
 				97C146EE1CF9000F007C117D /* Runner.app */,
+				86C94D8C1189B5E255CE1DCA /* BreakscaleWidgets.appex */,
+				37B6D9D5FCD8459B06B3E1FF /* NativeSurfacesUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -145,6 +241,8 @@
 				BC4200000000000000000001 /* HouseholdCloudKitDraft.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				8368B57135D5534FF46308C2 /* SceneDelegate.swift */,
+				EF2425D885655A5642AE219F /* BreakscaleNativeBridge.swift */,
+				DA37D59C824D6DE745439F1D /* DepthCaptureBridge.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -153,13 +251,66 @@
 			isa = PBXGroup;
 			children = (
 				6E29DBF0625FEDB758B2EB9B /* Pods_Runner.framework */,
+				FFA21F54007B631B4BAA1966 /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C032C2CF05D83C06F71CC36D /* NativeSurfacesUITests */ = {
+			isa = PBXGroup;
+			children = (
+				8503BD7B1E9A7866967794D1 /* NativeSurfacesUITests.swift */,
+			);
+			name = NativeSurfacesUITests;
+			path = NativeSurfacesUITests;
+			sourceTree = "<group>";
+		};
+		FFA21F54007B631B4BAA1966 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				DE7A3EB678F1AB3C5A6EFF55 /* Foundation.framework */,
+			);
+			name = iOS;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		04F590857B3C171F71710B30 /* NativeSurfacesUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BAF2F69AD91489C5F485B378 /* Build configuration list for PBXNativeTarget "NativeSurfacesUITests" */;
+			buildPhases = (
+				6D8040BEE3E028E8F55FD75F /* Sources */,
+				9E36F1D05012138FE7E9275C /* Frameworks */,
+				A99295D27B4D1399D4BAD8BA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				E016498F34CB5F7AA77BBA70 /* PBXTargetDependency */,
+			);
+			name = NativeSurfacesUITests;
+			productName = NativeSurfacesUITests;
+			productReference = 37B6D9D5FCD8459B06B3E1FF /* NativeSurfacesUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		5D6F1083D3D8E00773B0C194 /* BreakscaleWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E050BBC1974271DA94CFDA00 /* Build configuration list for PBXNativeTarget "BreakscaleWidgets" */;
+			buildPhases = (
+				4F3906A892C54EA07B9C4D61 /* Sources */,
+				0ED42FF3FF2BAF2B79C886D5 /* Frameworks */,
+				41EB04A29A96FB946C06CBAD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = BreakscaleWidgets;
+			productName = BreakscaleWidgets;
+			productReference = 86C94D8C1189B5E255CE1DCA /* BreakscaleWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		97C146ED1CF9000F007C117D /* Runner */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 97C147051CF9000F007C117D /* Build configuration list for PBXNativeTarget "Runner" */;
@@ -170,6 +321,7 @@
 				97C146EB1CF9000F007C117D /* Frameworks */,
 				97C146EC1CF9000F007C117D /* Resources */,
 				9705A1C41CF9048500538489 /* Embed Frameworks */,
+				E8EAD4B86499E547097CA4CC /* Embed App Extensions */,
 				3B06AD1E1E4923F5004D2608 /* Thin Binary */,
 				37662AF917CA6F2C19F0345E /* [CP] Embed Pods Frameworks */,
 				E6DDEB6C8B0B0D6818CD4CA0 /* [CP] Copy Pods Resources */,
@@ -177,6 +329,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				B6F56DAD07BC4E1D3F1C379D /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -195,9 +348,21 @@
 				LastUpgradeCheck = 1510;
 				ORGANIZATIONNAME = "";
 				TargetAttributes = {
+					5D6F1083D3D8E00773B0C194 = {
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
+					};
 					97C146ED1CF9000F007C117D = {
 						CreatedOnToolsVersion = 7.3.1;
 						LastSwiftMigration = 1100;
+						SystemCapabilities = {
+							com.apple.ApplicationGroups.iOS = {
+								enabled = 1;
+							};
+						};
 					};
 				};
 			};
@@ -208,6 +373,14 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				cs,
+				it,
+				pl,
+				sk,
+				tr,
+				uk,
+				zh,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
@@ -218,11 +391,21 @@
 			projectRoot = "";
 			targets = (
 				97C146ED1CF9000F007C117D /* Runner */,
+				5D6F1083D3D8E00773B0C194 /* BreakscaleWidgets */,
+				04F590857B3C171F71710B30 /* NativeSurfacesUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		41EB04A29A96FB946C06CBAD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A91A53D703515191CFB2FA1 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EC1CF9000F007C117D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -232,6 +415,14 @@
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
 				97C146FC1CF9000F007C117D /* Main.storyboard in Resources */,
 				A1B2C3D40000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
+				0201E5445E37527F5F2F5848 /* Localizable.strings in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A99295D27B4D1399D4BAD8BA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -328,6 +519,23 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		4F3906A892C54EA07B9C4D61 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9E31AE77C5402F74746A5342 /* BreakscaleWidgets.swift in Sources */,
+				34B871151607DB0CF1A516E0 /* BreakscaleShared.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6D8040BEE3E028E8F55FD75F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00EDEFE061AE0CC249C1A6F1 /* NativeSurfacesUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EA1CF9000F007C117D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -338,12 +546,46 @@
 				BC4200000000000000000003 /* HouseholdCloudKitDraft.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				2CCF3161D1A09CC71FC6DCFD /* SceneDelegate.swift in Sources */,
+				7DA8AFE80E96DE00DA71DA40 /* BreakscaleShared.swift in Sources */,
+				0B6C23580E75ED486B514EAA /* BreakscaleNativeBridge.swift in Sources */,
+				81A78C0472547997285134C2 /* DepthCaptureBridge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		B6F56DAD07BC4E1D3F1C379D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = BreakscaleWidgets;
+			target = 5D6F1083D3D8E00773B0C194 /* BreakscaleWidgets */;
+			targetProxy = B68A8CF962EF3088F30E62CC /* PBXContainerItemProxy */;
+		};
+		E016498F34CB5F7AA77BBA70 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = Runner;
+			target = 97C146ED1CF9000F007C117D /* Runner */;
+			targetProxy = A0B91D97CA4095CC13BF92A9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin PBXVariantGroup section */
+		79E9970D6420DD9A43361B80 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				765AF9EE2E76915A7F2A1D3C /* en */,
+				95B6C373ADDDE027266CDE54 /* de */,
+				3D45A424E7D085F52863B8D7 /* cs */,
+				AAE745469206710DCFADC711 /* it */,
+				D8891B24E978A79C1F96AF7C /* pl */,
+				51DD15CA8D482AE5A0AFF7DE /* sk */,
+				DA95DAB1555251CBC7DFD60B /* tr */,
+				65B3C48C337AE106705C7009 /* uk */,
+				38CACD37E25122DB05715327 /* zh */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
@@ -363,6 +605,99 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		06D1C160C3D476716AF16246 /* Release-full */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release-full";
+		};
+		07D4F3ABCABC890C0B34696D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		0F3DF74C8D7EFAA4F3CD81B1 /* Profile-full */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Profile-full";
+		};
+		1B577C83CA727FCBDA410EB7 /* Release-develop */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.develop.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release-develop";
+		};
 		249021D3217E4FDB00AE95B9 /* Profile-full */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -445,6 +780,192 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = "Profile-full";
+		};
+		4D53AE2F63A67F369DEE7A2F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		676676B7D98DB383046AB75F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6FE23D18A4E71CCEF3E99EAB /* Profile-develop */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Profile-develop";
+		};
+		74EB1B4C93AE700D1CA09777 /* Profile-develop */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.develop.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Profile-develop";
+		};
+		77651D95F856B7BA032349DA /* Release-full */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release-full";
+		};
+		79B9176E907CFD01961FC157 /* Debug-full */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = "Debug-full";
+		};
+		817210AA4989ABF20E5B6D9D /* Debug-full */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+			};
+			name = "Debug-full";
+		};
+		871344347A00DA83C4CFC0CB /* Release-develop */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Release-develop";
 		};
 		97C147031CF9000F007C117D /* Debug-full */ = {
 			isa = XCBuildConfiguration;
@@ -619,6 +1140,97 @@
 				VERSIONING_SYSTEM = "apple-generic";
 			};
 			name = "Release-full";
+		};
+		A6B486516273F8649F263D18 /* Debug-develop */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.develop.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = "Debug-develop";
+		};
+		AEDCAF1303C4E995BF8E6761 /* Profile-full */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 64;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 2.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.widgets;
+				PRODUCT_MODULE_NAME = BreakscaleWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = "Profile-full";
+		};
+		B62C9E31EE7277A59F4259E7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+			};
+			name = Debug;
+		};
+		BB8763965CF42A3627277639 /* Debug-develop */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = NGT8AG89TW;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.maximillianbrain.breakscale.nativeuitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = Runner;
+			};
+			name = "Debug-develop";
 		};
 		DA00000000000000000001DA /* Debug-develop */ = {
 			isa = XCBuildConfiguration;
@@ -905,6 +1517,36 @@
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = "Release-full";
+		};
+		BAF2F69AD91489C5F485B378 /* Build configuration list for PBXNativeTarget "NativeSurfacesUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				676676B7D98DB383046AB75F /* Release */,
+				B62C9E31EE7277A59F4259E7 /* Debug */,
+				817210AA4989ABF20E5B6D9D /* Debug-full */,
+				06D1C160C3D476716AF16246 /* Release-full */,
+				0F3DF74C8D7EFAA4F3CD81B1 /* Profile-full */,
+				BB8763965CF42A3627277639 /* Debug-develop */,
+				871344347A00DA83C4CFC0CB /* Release-develop */,
+				6FE23D18A4E71CCEF3E99EAB /* Profile-develop */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E050BBC1974271DA94CFDA00 /* Build configuration list for PBXNativeTarget "BreakscaleWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4D53AE2F63A67F369DEE7A2F /* Release */,
+				07D4F3ABCABC890C0B34696D /* Debug */,
+				79B9176E907CFD01961FC157 /* Debug-full */,
+				77651D95F856B7BA032349DA /* Release-full */,
+				AEDCAF1303C4E995BF8E6761 /* Profile-full */,
+				A6B486516273F8649F263D18 /* Debug-develop */,
+				1B577C83CA727FCBDA410EB7 /* Release-develop */,
+				74EB1B4C93AE700D1CA09777 /* Profile-develop */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 

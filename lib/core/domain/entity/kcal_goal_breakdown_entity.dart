@@ -19,6 +19,7 @@ import 'package:opennutritracker/core/utils/calc/tdee_calc.dart';
 /// can't drift from the real calculation.
 class KcalGoalBreakdownEntity extends Equatable {
   // Inputs, copied so the breakdown is a stable snapshot.
+  final double? adaptiveTarget;
   final int age;
   final double heightCM;
   final double weightKG;
@@ -71,6 +72,7 @@ class KcalGoalBreakdownEntity extends Equatable {
   final double proteinsGoalGrams;
 
   const KcalGoalBreakdownEntity({
+    this.adaptiveTarget,
     required this.age,
     required this.heightCM,
     required this.weightKG,
@@ -110,6 +112,7 @@ class KcalGoalBreakdownEntity extends Equatable {
 
   factory KcalGoalBreakdownEntity.compute({
     required UserEntity user,
+    double? adaptiveTarget,
     double? userKcalAdjustment,
     required double totalKcalActivities,
     double? userCarbsGoalPct,
@@ -174,12 +177,14 @@ class KcalGoalBreakdownEntity extends Equatable {
       taperEnabled: user.caloriesTaperEnabled,
     );
 
-    final totalGoal = CalorieGoalCalc.getTotalKcalGoal(
-      user,
-      totalKcalActivities,
-      kcalUserAdjustment: userKcalAdjustment,
-      caloriesTaperEnabled: user.caloriesTaperEnabled,
-    );
+    final totalGoal =
+        adaptiveTarget ??
+        CalorieGoalCalc.getTotalKcalGoal(
+          user,
+          totalKcalActivities,
+          kcalUserAdjustment: userKcalAdjustment,
+          caloriesTaperEnabled: user.caloriesTaperEnabled,
+        );
 
     final carbsGrams = MacroCalc.getTotalCarbsGoal(
       totalGoal,
@@ -195,6 +200,7 @@ class KcalGoalBreakdownEntity extends Equatable {
     );
 
     return KcalGoalBreakdownEntity(
+      adaptiveTarget: adaptiveTarget,
       age: user.age,
       heightCM: user.heightCM,
       weightKG: user.weightKG,
@@ -216,7 +222,8 @@ class KcalGoalBreakdownEntity extends Equatable {
       manualKcalAdjustment: userKcalAdjustment ?? 0,
       activityKcal: totalKcalActivities,
       totalKcalGoal: totalGoal,
-      carbsFractionGoal: userCarbsGoalPct ?? MacroCalc.defaultCarbsPercentageGoal,
+      carbsFractionGoal:
+          userCarbsGoalPct ?? MacroCalc.defaultCarbsPercentageGoal,
       fatsFractionGoal: userFatsGoalPct ?? MacroCalc.defaultFatsPercentageGoal,
       proteinsFractionGoal:
           userProteinsGoalPct ?? MacroCalc.defaultProteinsPercentageGoal,
@@ -228,6 +235,7 @@ class KcalGoalBreakdownEntity extends Equatable {
 
   @override
   List<Object?> get props => [
+    adaptiveTarget,
     age,
     heightCM,
     weightKG,

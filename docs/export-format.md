@@ -300,3 +300,15 @@ Syncthing folder and let the same bundle move between devices. The JSON
 files re-import losslessly; the CSV files are stable across versions
 (columns can be added at the end, never reordered or removed without a
 schema bump).
+
+### Tracking records
+`tracking.json` (JSON exports only) has `version: 1` and a `records` array.
+Each entry carries an ID, `kind` (`measurement` or `supplement`), name, numeric
+value, unit and ISO timestamp. Measurements store the entered cm/in/% value;
+charts normalize length to cm without changing the saved record. Supplement
+quantities retain their explicit g/mg/mcg/mL/tablet/capsule/serving units and do
+not add food energy or water. Import validates the complete tracking document
+before saving, rejects duplicate IDs inside a document, and retains existing
+IDs on conflicts. Repeated imports are idempotent. Tracking uses the same AES
+key and profile lifecycle as other personal boxes. Adaptive target/confirmation
+metadata is excluded; restoring a backup never silently enables a learned target.

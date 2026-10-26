@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/adaptive_nutrition/adaptive_repository.dart';
 import 'package:collection/collection.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
@@ -11,6 +12,7 @@ import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 /// (same repositories, same activity date) so the breakdown's total always
 /// matches the goal shown on the home screen.
 class GetKcalGoalBreakdownUsecase {
+  final AdaptiveRepository? adaptive;
   final UserRepository _userRepository;
   final ConfigRepository _configRepository;
   final UserActivityRepository _userActivityRepository;
@@ -18,8 +20,9 @@ class GetKcalGoalBreakdownUsecase {
   GetKcalGoalBreakdownUsecase(
     this._userRepository,
     this._configRepository,
-    this._userActivityRepository,
-  );
+    this._userActivityRepository, {
+    this.adaptive,
+  });
 
   Future<KcalGoalBreakdownEntity> getBreakdown() async {
     final user = await _userRepository.getUserData();
@@ -38,6 +41,7 @@ class GetKcalGoalBreakdownUsecase {
         )).map((activity) => activity.burnedKcal).toList().sum;
     return KcalGoalBreakdownEntity.compute(
       user: user,
+      adaptiveTarget: adaptive?.activeTarget(user, config.userKcalAdjustment),
       userKcalAdjustment: config.userKcalAdjustment,
       totalKcalActivities: totalKcalActivities,
       userCarbsGoalPct: config.userCarbGoalPct,
