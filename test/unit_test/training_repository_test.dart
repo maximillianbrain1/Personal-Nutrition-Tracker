@@ -90,6 +90,17 @@ void main() {
     await directory.delete(recursive: true);
   });
 
+  test('queued training save cannot move an outgoing routine into a new profile', () async {
+    final load = repository.load();
+    final routine = TrainingRoutine(id: 'queued-routine', name: 'Original profile', exercises: []);
+    final save = repository.saveRoutine(routine);
+    final rejected = expectLater(save, throwsStateError);
+    provider.activeProfileId = 'another-profile';
+    await load;
+    await rejected;
+    expect(training.get('state'), isNull);
+  });
+
   test('portable routine survives full backup and repeated household code import', () async {
     final source = TrainingRoutine(id: 'qa-routine', name: 'Portable routine', exercises: [RoutineExercise(id: 'qa-exercise', exercise: TrainingCatalog.exercises.first, sets: [TrainingSet(id: 'qa-set', targetRepsMin: 8, targetRepsMax: 12, restSeconds: 90)])]);
     final share = TrainingShare.routine(source);

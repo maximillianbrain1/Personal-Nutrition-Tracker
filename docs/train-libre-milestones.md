@@ -19,7 +19,7 @@ Health-dashboard chat finished its shared work before integrations began.
 - [x] App Group snapshot bridge and native widget extension
 - [x] Calories/macros, hydration, steps, recovery and workouts
 - [x] Persisted-session Live Activity, rest deadline and controls
-- [ ] Lifecycle/profile/staleness tests, signing/build and iPhone update
+- [x] Lifecycle/profile/staleness tests, signing/build and iPhone update
 
 ## 4. Capture and sharing — delivered; physical depth QA pending
 - [x] Depth-assisted physical reference, editable meal review, fallback
@@ -205,3 +205,35 @@ The same normal release 2.2.0 (64) was subsequently installed in place and
 launched successfully on the connected physical iPhone Duo Diana
 `TEST_DEVICE_B`, at the user’s request.
 Pre-commit static analysis of the complete current source: no issues found.
+
+
+### Follow-up verification — 2026-10-26
+Resumed the deferred final verification, without additional small-device
+simulator runs. The first full run found one test-harness failure: a newly
+added layout test attempted to find a control before its lazy list had built
+it. The harness now enables/disposes semantics and scrolls the intended
+vertical list to the control. No layout/product change was needed.
+
+Two additional regression tests reproduced cross-profile async races:
+- A training mutation queued behind another repository operation could pick up
+  the new active profile when its turn began. Mutations now capture the
+  initiating profile before waiting for the lock and check it before loading
+  or writing. Queued work from an outgoing profile is rejected.
+- Adaptive “use formula” could read outgoing state, await configuration, then
+  write that metadata into a different active profile. It now checks the same
+  profile and open tracking box after the await; neither profile is changed
+  if a switch occurred.
+
+Both tests failed against the original implementation and passed after the
+fixes. Final complete regression: **2,422 passed**. Localization key parity and
+JSON duplicate-key checks passed across all nine locales. Version 2.2.0 (65)
+is prepared for a normal release build. Actual physical scene-depth accuracy
+still requires a user-positioned scene; the user has been asked to report
+whether Capture returns the photo and editable dimensions.
+
+Final static analysis: **no issues found**. Normal signed release **2.2.0 (65)**
+built successfully from `lib/main.dart` (100.9 MB); both app and widget bundle
+versions are 65. The attempted in-place install on iPhone Duo Diana failed
+before installation because CoreDevice could not establish its connection
+(connection reset by peer). The user was asked to reconnect/unlock the device.
+Build 64 remains the last confirmed installed version; build 65 is ready.

@@ -318,9 +318,14 @@ class AdaptiveRepository extends ChangeNotifier {
   }
 
   Future<void> useFormula() async {
+    final profile = db.activeProfileId;
+    final box = db.trackingBox;
     final data = state;
     data['enabled'] = false;
     final c = await config.getConfig();
+    if (profile != db.activeProfileId || !box.isOpen || box != db.trackingBox) {
+      return;
+    }
     final today = DayBoundaryCalc.currentLogicalDayMinutes(
       c.dayStartOffsetTotalMinutes,
     );

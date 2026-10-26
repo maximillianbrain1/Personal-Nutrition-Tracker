@@ -127,35 +127,45 @@ class TrainingRepository extends ChangeNotifier {
     void Function(Map<String, dynamic>) change, {
     bool project = false,
     List<String> removeActivityIds = const [],
-  }) => _lock.synchronized(() async {
-    if (_loadedProfile != _db.activeProfileId) await _load();
-    if (error != null) throw StateError(error!);
+  }) {
+    // Capture the initiating profile before a save can wait behind another
+    // operation. The lock must never redirect queued work to a new profile.
     final profile = _db.activeProfileId;
-    final box = _db.trainingBox;
-    final persisted = box.get('state');
-    if (persisted != null) {
-      final pending = _decode(persisted);
-      await _replay(box, pending);
-      _state = pending;
-    }
-    final next = _decode(jsonEncode(_state));
-    change(next);
-    _validate(next);
-    if (project) {
-      next['projection'] = await _projection(next, removeActivityIds);
-    }
-    if (profile != _db.activeProfileId) {
-      throw StateError('Profile changed; reopen Training before saving');
-    }
-    // Journal and source documents are persisted in one Hive write.
-    await box.put('state', jsonEncode(next));
-    // Replay the durable JSON representation on both normal saves and crash
-    // recovery. DBO.toJson can retain nested DBO objects until JSON encoding.
-    final committed = _decode(box.get('state')!);
-    await _replay(box, committed);
-    if (profile == _db.activeProfileId) _state = committed;
-    notifyListeners();
-  });
+    return _lock.synchronized(() async {
+      if (profile != _db.activeProfileId) {
+        throw StateError('Profile changed; reopen Training before saving');
+      }
+      if (_loadedProfile != _db.activeProfileId) await _load();
+      if (error != null) throw StateError(error!);
+      if (profile != _db.activeProfileId) {
+        throw StateError('Profile changed; reopen Training before saving');
+      }
+      final box = _db.trainingBox;
+      final persisted = box.get('state');
+      if (persisted != null) {
+        final pending = _decode(persisted);
+        await _replay(box, pending);
+        _state = pending;
+      }
+      final next = _decode(jsonEncode(_state));
+      change(next);
+      _validate(next);
+      if (project) {
+        next['projection'] = await _projection(next, removeActivityIds);
+      }
+      if (profile != _db.activeProfileId) {
+        throw StateError('Profile changed; reopen Training before saving');
+      }
+      // Journal and source documents are persisted in one Hive write.
+      await box.put('state', jsonEncode(next));
+      // Replay the durable JSON representation on both normal saves and crash
+      // recovery. DBO.toJson can retain nested DBO objects until JSON encoding.
+      final committed = _decode(box.get('state')!);
+      await _replay(box, committed);
+      if (profile == _db.activeProfileId) _state = committed;
+      notifyListeners();
+    });
+  }
 
   static void _upsert(
     Map<String, dynamic> state,

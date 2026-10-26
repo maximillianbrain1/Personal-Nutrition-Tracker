@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:opennutritracker/core/domain/entity/config_entity.dart';
 import 'package:opennutritracker/core/data/repository/user_repository.dart';
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
 import 'package:opennutritracker/core/domain/entity/user_entity.dart';
@@ -23,6 +25,12 @@ class _UserRepository extends Fake implements UserRepository {
 }
 
 class _UnqueriedActivities extends Fake implements UserActivityRepository {}
+
+class _DelayedConfig extends AdaptiveConfig {
+  final pending = Completer<ConfigEntity>();
+  @override
+  Future<ConfigEntity> getConfig() => pending.future;
+}
 
 void main() {
   late Directory dir;
@@ -58,6 +66,24 @@ void main() {
       await repo.confirm(day, true);
     }
   }
+
+  test('formula reset cannot copy outgoing adaptive data into a new profile', () async {
+    const outgoing = '{"enabled":true,"target":2300,"complete":{"old":"evidence"}}';
+    const incoming = '{"enabled":true,"target":2600,"complete":{"new":"evidence"}}';
+    await db.box.put('@adaptive', outgoing);
+    final original = db.box;
+    final next = await Hive.openBox<String>('b');
+    await next.put('@adaptive', incoming);
+    final delayed = _DelayedConfig();
+    repo.dispose();
+    repo = AdaptiveRepository(db, delayed, weights);
+    final reset = repo.useFormula();
+    db.switched(next);
+    delayed.pending.complete(config.value);
+    await reset;
+    expect(original.get('@adaptive'), outgoing);
+    expect(next.get('@adaptive'), incoming);
+  });
 
   test(
     'active targets bypass exercise credits and match macro breakdown',

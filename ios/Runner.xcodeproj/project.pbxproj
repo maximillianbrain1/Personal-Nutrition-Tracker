@@ -630,7 +630,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
@@ -676,7 +676,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
@@ -788,7 +788,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
@@ -853,7 +853,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
@@ -882,7 +882,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
@@ -911,7 +911,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
@@ -1148,7 +1148,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
@@ -1176,7 +1176,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = BreakscaleWidgets/BreakscaleWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 64;
+				CURRENT_PROJECT_VERSION = 65;
 				DEVELOPMENT_TEAM = NGT8AG89TW;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = BreakscaleWidgets/Info.plist;
