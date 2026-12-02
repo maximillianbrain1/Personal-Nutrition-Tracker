@@ -1,6 +1,7 @@
-# Breakscale
+# Personal-Nutrition-Tracker
 
-Breakscale is an open-source nutrition and training app for iOS and Android.
+Personal-Nutrition-Tracker is an open-source nutrition and training app for iOS
+and Android.
 Cook one batch, weigh each person's portion, and log it to their own food
 diary in one session.
 
@@ -10,7 +11,7 @@ which provides the food diary, barcode scanning, and food database search.
 ## What we added
 
 - **Household servings.** Record the cooked weight of a recipe and enter each
-  person's portion by hand or with a scale. Breakscale calculates nutrition from
+  person's portion by hand or with a scale. The app calculates nutrition from
   each share of the batch and logs it to that person's local profile after
   review. Share recipes and workout routines between phones with
   [copy-and-paste codes](docs/household-sharing-setup.md).
@@ -65,7 +66,7 @@ The app code is licensed under [GNU GPL v3.0](LICENSE).
 - **Workout tracking.** The workout logbook adapts Train Libre's logic for
   choosing the next set, including within supersets.
   [Train Libre source](https://github.com/rfivesix/train-libre/tree/5e20bca4a11239dda85d5f37e6e95256ba31012a) ·
-  [Breakscale adaptation](lib/features/training/domain/workout_next_set.dart)
+  [Adapted implementation](lib/features/training/domain/workout_next_set.dart)
 - **Exercise data.** The offline catalog adapts the OpenExerciseDB dataset
   bundled with Train Libre. The catalog is licensed under CC BY-SA 4.0 and
   derives in part from wger. Individual exercise and translation records retain
