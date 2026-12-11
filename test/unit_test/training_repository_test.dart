@@ -270,4 +270,73 @@ void main() {
       expect(training.get('state'), raw);
     },
   );
+
+  test(
+    'ensureLoaded does not notify when already loaded and caches sessions',
+    () async {
+      var notifications = 0;
+      repository.addListener(() => notifications++);
+      await repository.ensureLoaded();
+      expect(notifications, 0);
+      final first = repository.sessions;
+      final second = repository.sessions;
+      expect(identical(first, second), isTrue);
+    },
+  );
+
+  test(
+    'in-progress set edits do not re-project diary when past workouts exist',
+    () async {
+      var diaryChanges = 0;
+      final trackedRepo = TrainingRepository(
+        provider,
+        onDiaryChanged: () => diaryChanges++,
+      );
+      addTearDown(trackedRepo.dispose);
+      await trackedRepo.load();
+      await trackedRepo.saveSession(workout());
+      expect(diaryChanges, 1);
+
+      final live = TrainingSession(
+        id: 'live-session',
+        name: 'Squat',
+        startedAt: start.add(const Duration(days: 1)),
+        status: TrainingSessionStatus.inProgress,
+        exercises: [
+          SessionExercise(
+            id: 'squat',
+            exercise: TrainingCatalog.exercises.first,
+            sets: [TrainingSet(id: 's1', loadKg: 60, reps: 5)],
+          ),
+        ],
+      );
+      await trackedRepo.saveSession(live);
+      await trackedRepo.saveSession(
+        live.copyWith(
+          exercises: [
+            live.exercises.single.copyWith(
+              sets: [
+                TrainingSet(
+                  id: 's1',
+                  loadKg: 65,
+                  reps: 5,
+                  status: TrainingSetStatus.completed,
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      expect(diaryChanges, 1);
+
+      await trackedRepo.saveSession(
+        live.copyWith(
+          status: TrainingSessionStatus.completed,
+          endedAt: start.add(const Duration(days: 1, minutes: 30)),
+          creditedKcal: 120,
+        ),
+      );
+      expect(diaryChanges, 2);
+    },
+  );
 }

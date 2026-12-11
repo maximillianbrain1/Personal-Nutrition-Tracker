@@ -45,6 +45,16 @@ enum BreakscaleSharedStore {
         guard let url = container?.appendingPathComponent("snapshot.json"), let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(BreakscaleSnapshot.self, from: data)
     }
+    static func readCommands() -> [RestCommand] {
+        guard let url = container?.appendingPathComponent("commands.json"),
+              FileManager.default.fileExists(atPath: url.path) else { return [] }
+        var result: [RestCommand] = []
+        let coordinator = NSFileCoordinator()
+        coordinator.coordinate(readingItemAt: url, options: [], error: nil) { target in
+            result = (try? Data(contentsOf: target)).flatMap { try? JSONDecoder().decode([RestCommand].self, from: $0) } ?? []
+        }
+        return result
+    }
     static func commands(_ transform: ([RestCommand]) -> [RestCommand]) -> [RestCommand] {
         guard let url = container?.appendingPathComponent("commands.json") else { return [] }
         var result: [RestCommand] = []

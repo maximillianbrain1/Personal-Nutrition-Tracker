@@ -84,6 +84,7 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
   String? error;
   int _generation = 0;
   DateTime? _lastPublish;
+  bool _clearedWhenDisabled = false;
   NativeSurfaces(
     this.db,
     this.config,
@@ -138,6 +139,7 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
 
   void _profileChanged() {
     _generation++;
+    _clearedWhenDisabled = false;
     _bind();
     unawaited(
       _lock.synchronized(() async {
@@ -151,6 +153,7 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> setEnabled(bool value) async {
+    _clearedWhenDisabled = false;
     await db.trackingBox.put('@surfaces', value.toString());
     notifyListeners();
     _schedule();
@@ -183,7 +186,7 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
         notifyListeners();
         return;
       }
-      await training.load();
+      await training.ensureLoaded();
       final commands =
           await channel.invokeListMethod<dynamic>('commands') ?? [];
       final acknowledged = <String>[];
@@ -215,11 +218,15 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
       }
       if (generation != _generation) return;
       if (!enabled) {
-        await channel.invokeMethod<void>('clear');
+        if (!_clearedWhenDisabled) {
+          await channel.invokeMethod<void>('clear');
+          _clearedWhenDisabled = true;
+        }
         error = null;
         notifyListeners();
         return;
       }
+      _clearedWhenDisabled = false;
       final c = await config.getConfig();
       final now = DateTime.now();
       final s = _strings!;
@@ -236,7 +243,6 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
       bool same(DateTime a, DateTime b) =>
           a.year == b.year && a.month == b.month && a.day == b.day;
       final food = db.intakeBox.values
-          .map(IntakeEntity.fromIntakeDBO)
           .where(
             (e) => same(
               DayBoundaryCalc.logicalDayOfMinutes(
@@ -246,6 +252,7 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
               day,
             ),
           )
+          .map(IntakeEntity.fromIntakeDBO)
           .toList();
       final goal = await goals.getKcalGoal();
       final water = db.waterIntakeBox.values
@@ -270,7 +277,8 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
                 .where((d) => same(DateTime.parse(d['day'] as String), now))
                 .firstOrNull
           : null;
-      final loads = TrainingAnalytics.muscleLoads(training.sessions, now: now);
+      final allSessions = training.sessions;
+      final loads = TrainingAnalytics.muscleLoads(allSessions, now: now);
       Map<String, String> metric(String label, String value) => {
         'label': label,
         'value': value,
@@ -306,13 +314,13 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
         ],
         'workouts': [
           for (final workout
-              in training.sessions
+              in allSessions
                   .where((w) => w.status == TrainingSessionStatus.completed)
                   .take(3))
             metric(workout.name, DateFormat.Md().format(workout.startedAt)),
         ],
       };
-      final active = training.sessions
+      final active = allSessions
           .where(
             (w) =>
                 w.status == TrainingSessionStatus.inProgress &&

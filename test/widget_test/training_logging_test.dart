@@ -11,11 +11,13 @@ import 'package:opennutritracker/generated/l10n.dart';
 class _Repository extends TrainingRepository {
   TrainingSession current;
   TrainingSession? saved;
+  int saveCount = 0;
   _Repository(this.current) : super(HiveDBProvider());
   @override
   List<TrainingSession> get sessions => [current];
   @override
   Future<void> saveSession(TrainingSession value) async {
+    saveCount++;
     current = saved = value;
     notifyListeners();
   }
@@ -77,6 +79,7 @@ void main() {
       await tester.tap(find.bySemanticsIdentifier('training-set-complete-set'));
       await tester.pumpAndSettle();
       final saved = repository.saved!.exercises.single.sets.single;
+      expect(repository.saveCount, 1);
       expect((saved.reps, saved.repsInReserve, saved.restSeconds), (8, 2, 120));
       expect(saved.status, TrainingSetStatus.completed);
       expect(repository.saved!.restEndsAt, isNotNull);

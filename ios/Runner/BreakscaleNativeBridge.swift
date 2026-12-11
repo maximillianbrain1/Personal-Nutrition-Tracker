@@ -36,7 +36,7 @@ final class BreakscaleNativeBridge {
                 catch { result(FlutterError(code: "rest-action", message: error.localizedDescription, details: nil)) }
             }
         case "commands":
-            result(BreakscaleSharedStore.commands { $0 }.map { command in
+            result(BreakscaleSharedStore.readCommands().map { command in
                 ["id": command.id, "profile": command.profile, "session": command.session,
                  "expected": command.expected.timeIntervalSince1970 * 1000,
                  "replacement": (command.replacement.map { $0.timeIntervalSince1970 * 1000 } as Any?) ?? NSNull()]

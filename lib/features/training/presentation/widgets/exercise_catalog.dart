@@ -44,28 +44,49 @@ class _TrainingExerciseCatalogState extends State<TrainingExerciseCatalog> {
   MuscleGroup? muscle;
   String? equipment;
   final selected = <String, TrainingExercise>{};
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context),
-        locale = Localizations.localeOf(context).languageCode;
-    final all =
+  List<TrainingExercise>? _cachedInput;
+  String? _cachedLocale;
+  List<TrainingExercise> _all = const [];
+  List<String> _searchIndex = const [];
+  List<String> _equipments = const [];
+
+  void _ensureIndex(String locale) {
+    if (identical(widget.exercises, _cachedInput) && locale == _cachedLocale) {
+      return;
+    }
+    _cachedInput = widget.exercises;
+    _cachedLocale = locale;
+    final localized =
         widget.exercises
             .map((e) => TrainingCatalog.localized(e, locale))
             .toList()
           ..sort(
             (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
           );
-    final visible = all
-        .where(
-          (e) =>
-              (muscle == null || e.muscles.containsKey(muscle)) &&
-              (equipment == null || e.equipment == equipment) &&
-              ('${e.name} ${e.equipment} ${TrainingCatalog.equipmentLabel(e.equipment, locale)}')
-                  .toLowerCase()
-                  .contains(query.toLowerCase()),
-        )
-        .toList();
-    final equipments = all.map((e) => e.equipment).toSet().toList()..sort();
+    _all = localized;
+    _searchIndex = [
+      for (final e in localized)
+        '${e.name} ${e.equipment} ${TrainingCatalog.equipmentLabel(e.equipment, locale)}'
+            .toLowerCase(),
+    ];
+    _equipments = localized.map((e) => e.equipment).toSet().toList()..sort();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = S.of(context),
+        locale = Localizations.localeOf(context).languageCode;
+    _ensureIndex(locale);
+    final normalizedQuery = query.toLowerCase();
+    final visible = <TrainingExercise>[
+      for (var i = 0; i < _all.length; i++)
+        if ((muscle == null || _all[i].muscles.containsKey(muscle)) &&
+            (equipment == null || _all[i].equipment == equipment) &&
+            (normalizedQuery.isEmpty ||
+                _searchIndex[i].contains(normalizedQuery)))
+          _all[i],
+    ];
+    final equipments = _equipments;
     return Column(
       children: [
         Padding(

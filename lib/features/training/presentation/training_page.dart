@@ -246,16 +246,13 @@ class _TrainingPageState extends State<TrainingPage> {
           Expanded(
             child: Semantics(
               identifier: 'training-content',
-              child: IndexedStack(
-                index: section,
-                children: [
-                  _workouts(),
-                  _routines(),
-                  _exercises(),
-                  _programs(),
-                  _progress(),
-                ],
-              ),
+              child: switch (section) {
+                0 => _workouts(),
+                1 => _routines(),
+                2 => _exercises(),
+                3 => _programs(),
+                _ => _progress(),
+              },
             ),
           ),
         ],
@@ -1019,10 +1016,12 @@ class TrainingSessionScreen extends StatefulWidget {
 }
 
 class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
-  Timer? ticker;
   final _writes = Lock();
   final _rowKeys = <String, GlobalKey<TrainingSetRowState>>{};
   bool saving = false, _allowPop = false;
+  List<TrainingSession>? _cachedSessions;
+  String? _cachedSessionId;
+  Map<String, SessionExercise> _previousByExercise = const {};
   TrainingSession? get session => widget.repository.sessions
       .where((s) => s.id == widget.sessionId)
       .firstOrNull;
@@ -1032,18 +1031,21 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
       ? 2.2046226218
       : 1;
   String get unit => widget.repository.preferences.weightUnit.name;
-  @override
-  void initState() {
-    super.initState();
-    ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
-  }
 
-  @override
-  void dispose() {
-    ticker?.cancel();
-    super.dispose();
+  Map<String, SessionExercise> _previousFor(
+    List<TrainingSession> allSessions,
+    String currentId,
+  ) {
+    if (!identical(allSessions, _cachedSessions) ||
+        currentId != _cachedSessionId) {
+      _cachedSessions = allSessions;
+      _cachedSessionId = currentId;
+      _previousByExercise = TrainingAnalytics.previousExercises(
+        allSessions,
+        excludingSessionId: currentId,
+      );
+    }
+    return _previousByExercise;
   }
 
   Future<bool> _mutate(TrainingSession Function(TrainingSession) change) =>
@@ -1323,18 +1325,26 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.repository,
     builder: (context, _) {
-      final current = session, s = S.of(context);
+      final allSessions = widget.repository.sessions;
+      final current = allSessions
+          .where((s) => s.id == widget.sessionId)
+          .firstOrNull;
+      final s = S.of(context);
       if (current == null) {
         return Scaffold(
           appBar: AppBar(),
           body: Center(child: Text(s.trainingEmpty)),
         );
       }
+      final previousMap = _previousFor(allSessions, current.id);
+      final liveSetIds = {
+        for (final e in current.exercises)
+          for (final set in e.sets) set.id,
+      };
+      _rowKeys.removeWhere((id, _) => !liveSetIds.contains(id));
       final isLive =
           current.status == TrainingSessionStatus.inProgress ||
           current.status == TrainingSessionStatus.paused;
-      final remaining =
-          current.restEndsAt?.difference(DateTime.now()).inSeconds ?? 0;
       var volume = 0.0;
       for (final e in current.exercises) {
         if (e.exercise.loadConvention == LoadConvention.assistance) continue;
@@ -1426,14 +1436,19 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                       s.trainingVolume,
                       '${_number(volume * multiplier)} $unit',
                     ),
-                    _metric(
-                      s.trainingDurationHeader,
-                      '${_number(current.durationAt(DateTime.now()) / 60)} min',
+                    _SessionDurationMetric(
+                      label: s.trainingDurationHeader,
+                      session: current,
                     ),
                   ],
                 ),
               ),
-              if (saving) const LinearProgressIndicator(minHeight: 2),
+              SizedBox(
+                height: 2,
+                child: saving
+                    ? const LinearProgressIndicator(minHeight: 2)
+                    : null,
+              ),
               const Divider(height: 1),
               Expanded(
                 child: current.exercises.isEmpty
@@ -1462,39 +1477,24 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                           ),
                         ),
                       )
-                    : ListView(
+                    : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
-                        children: [
-                          for (final entry in current.exercises.asMap().entries)
-                            _exercise(entry.key, entry.value),
-                        ],
+                        itemCount: current.exercises.length,
+                        itemBuilder: (context, index) => _exercise(
+                          index,
+                          current.exercises[index],
+                          current,
+                          previousMap[current.exercises[index].exercise.id],
+                        ),
                       ),
               ),
-              if (remaining > 0 && isLive)
-                Material(
-                  color: Theme.of(context).colorScheme.primaryContainer,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.timer_outlined, size: 18),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            '${s.trainingRestTimer}: ${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}',
-                          ),
-                        ),
-                        _sem(
-                          'training-skip-rest',
-                          TextButton(
-                            onPressed: () => _mutate(
-                              (c) => c.copyWith(clearRestEndsAt: true),
-                            ),
-                            child: Text(s.trainingSkipRest),
-                          ),
-                        ),
-                      ],
-                    ),
+              if (isLive && current.restEndsAt != null)
+                _RestTimerBanner(
+                  restEndsAt: current.restEndsAt!,
+                  restLabel: s.trainingRestTimer,
+                  skipLabel: s.trainingSkipRest,
+                  onSkip: () => _mutate(
+                    (c) => c.copyWith(clearRestEndsAt: true),
                   ),
                 ),
               SafeArea(
@@ -1555,13 +1555,13 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     ),
   );
 
-  Widget _exercise(int index, SessionExercise exercise) {
-    final s = S.of(context), current = session!;
-    final previous = TrainingAnalytics.previousExercise(
-      widget.repository.sessions,
-      exercise.exercise.id,
-      excludingSessionId: current.id,
-    );
+  Widget _exercise(
+    int index,
+    SessionExercise exercise,
+    TrainingSession current,
+    SessionExercise? previous,
+  ) {
+    final s = S.of(context);
     final lastSets =
         previous?.sets
             .where((s) => s.status == TrainingSetStatus.completed)
@@ -2479,6 +2479,161 @@ class _RoutineEditorState extends State<_RoutineEditor> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _SessionDurationMetric extends StatefulWidget {
+  const _SessionDurationMetric({required this.label, required this.session});
+
+  final String label;
+  final TrainingSession session;
+
+  @override
+  State<_SessionDurationMetric> createState() => _SessionDurationMetricState();
+}
+
+class _SessionDurationMetricState extends State<_SessionDurationMetric> {
+  Timer? _ticker;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTicker();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SessionDurationMetric oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.session.status != widget.session.status) {
+      _syncTicker();
+    }
+  }
+
+  void _syncTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+    if (widget.session.status == TrainingSessionStatus.inProgress) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      children: [
+        Text(
+          widget.label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelSmall,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${_number(widget.session.durationAt(DateTime.now()) / 60)} min',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+        ),
+      ],
+    ),
+  );
+}
+
+class _RestTimerBanner extends StatefulWidget {
+  const _RestTimerBanner({
+    required this.restEndsAt,
+    required this.restLabel,
+    required this.skipLabel,
+    required this.onSkip,
+  });
+
+  final DateTime restEndsAt;
+  final String restLabel;
+  final String skipLabel;
+  final VoidCallback onSkip;
+
+  @override
+  State<_RestTimerBanner> createState() => _RestTimerBannerState();
+}
+
+class _RestTimerBannerState extends State<_RestTimerBanner> {
+  Timer? _ticker;
+
+  int get _remaining => widget.restEndsAt.difference(DateTime.now()).inSeconds;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncTicker();
+  }
+
+  @override
+  void didUpdateWidget(covariant _RestTimerBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.restEndsAt != widget.restEndsAt) {
+      _syncTicker();
+    }
+  }
+
+  void _syncTicker() {
+    _ticker?.cancel();
+    _ticker = null;
+    if (_remaining > 0) {
+      _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        if (_remaining <= 0) {
+          _ticker?.cancel();
+          _ticker = null;
+        }
+        setState(() {});
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final remaining = _remaining;
+    if (remaining <= 0) return const SizedBox.shrink();
+    return Material(
+      color: Theme.of(context).colorScheme.primaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
+        child: Row(
+          children: [
+            const Icon(Icons.timer_outlined, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                '${widget.restLabel}: ${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}',
+              ),
+            ),
+            _sem(
+              'training-skip-rest',
+              TextButton(
+                onPressed: widget.onSkip,
+                child: Text(widget.skipLabel),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

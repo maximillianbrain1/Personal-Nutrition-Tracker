@@ -1,4 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:opennutritracker/features/training/domain/training_analytics.dart';
 import 'package:opennutritracker/features/training/domain/training_models.dart';
@@ -572,5 +573,18 @@ class _MusclePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MusclePainter oldDelegate) => true;
+  bool shouldRepaint(_MusclePainter oldDelegate) {
+    if (back != oldDelegate.back || colors != oldDelegate.colors) return true;
+    if (!setEquals(targeted, oldDelegate.targeted)) return true;
+    if (loads.length != oldDelegate.loads.length) return true;
+    for (final entry in loads.entries) {
+      final prev = oldDelegate.loads[entry.key];
+      if (prev == null ||
+          prev.level != entry.value.level ||
+          (prev.recentLoad > 0) != (entry.value.recentLoad > 0)) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

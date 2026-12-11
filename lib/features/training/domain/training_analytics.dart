@@ -167,6 +167,33 @@ class TrainingAnalytics {
     });
   }
 
+  static Map<String, SessionExercise> previousExercises(
+    Iterable<TrainingSession> sessions, {
+    String? excludingSessionId,
+  }) {
+    final sorted =
+        sessions
+            .where(
+              (s) =>
+                  s.status == TrainingSessionStatus.completed &&
+                  s.id != excludingSessionId,
+            )
+            .toList()
+          ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final result = <String, SessionExercise>{};
+    for (final session in sorted) {
+      for (final exercise in session.exercises.reversed) {
+        if (result.containsKey(exercise.exercise.id)) continue;
+        if (exercise.sets.any(
+          (s) => s.isWorking && s.validFor(exercise.exercise.measurement),
+        )) {
+          result[exercise.exercise.id] = exercise;
+        }
+      }
+    }
+    return result;
+  }
+
   static SessionExercise? previousExercise(
     Iterable<TrainingSession> sessions,
     String exerciseId, {

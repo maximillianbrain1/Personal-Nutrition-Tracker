@@ -217,10 +217,12 @@ class TrainingSetRowState extends State<TrainingSetRow> {
         onLongPress: widget.onDetails,
         child: Column(
           children: [
-            Container(
-              color: completed ? color.primary.withValues(alpha: .12) : null,
-              padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
-              child: Row(
+            TextFieldTapRegion(
+              groupId: this,
+              child: Container(
+                color: completed ? color.primary.withValues(alpha: .12) : null,
+                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+                child: Row(
                 children: [
                   SizedBox(
                     width: 32,
@@ -370,6 +372,7 @@ class TrainingSetRowState extends State<TrainingSetRow> {
                 ],
               ),
             ),
+            ),
             if (_invalid)
               Text(
                 s.trainingInvalid,
@@ -394,6 +397,7 @@ class TrainingSetRowState extends State<TrainingSetRow> {
         controller: c,
         enabled: widget.enabled,
         focusNode: _focus.putIfAbsent(c, FocusNode.new),
+        groupId: this,
         textAlign: TextAlign.center,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textInputAction: TextInputAction.next,

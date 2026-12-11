@@ -30,9 +30,31 @@ class TrainingRepository extends ChangeNotifier {
   final _lock = Lock();
   Map<String, dynamic> _state = _empty();
   String? _loadedProfile;
+  String? _lastPersistedRaw;
+  List<TrainingSession>? _sessionsCache;
+  List<TrainingExercise>? _customExercisesCache;
+  List<TrainingExercise>? _exercisesCache;
+  List<TrainingRoutine>? _routinesCache;
+  List<TrainingProgram>? _programsCache;
+  List<ScheduledWorkout>? _schedulesCache;
+  TrainingPreferences? _preferencesCache;
   bool isLoading = false;
   String? error;
   StreamSubscription<BoxEvent>? _changes;
+
+  void _setState(Map<String, dynamic> next, {String? persistedRaw}) {
+    _state = next;
+    _lastPersistedRaw = persistedRaw;
+    _sessionsCache = null;
+    _customExercisesCache = null;
+    _exercisesCache = null;
+    _routinesCache = null;
+    _programsCache = null;
+    _schedulesCache = null;
+    _preferencesCache = null;
+  }
+
+  bool get isLoaded => _loadedProfile == _db.activeProfileId;
 
   TrainingRepository(this._db, {this.onDiaryChanged,this.fixedCalorieTarget}) {
     _db.addListener(_profileChanged);
@@ -54,38 +76,48 @@ class TrainingRepository extends ChangeNotifier {
           .map((e) => parse(Map<String, dynamic>.from(e as Map)))
           .toList(growable: false);
 
-  List<TrainingSession> get sessions =>
-      _read('sessions', TrainingSession.fromJson)
-        ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-  List<TrainingExercise> get customExercises =>
-      _read('customExercises', TrainingExercise.fromJson);
-  List<TrainingExercise> get exercises => {
-    for (final e in TrainingCatalog.exercises) e.id: e,
-    for (final e in TrainingCatalog.bundledExercises) e.id: e,
-    for (final e in customExercises) e.id: e,
-  }.values.where((e) => !e.archived).toList();
-  List<TrainingRoutine> get routines => {
-    for (final r in TrainingCatalog.routines) r.id: r,
-    for (final r in _read('routines', TrainingRoutine.fromJson)) r.id: r,
-  }.values.where((r) => !r.archived).toList();
-  List<TrainingProgram> get programs => _read(
-    'programs',
-    TrainingProgram.fromJson,
-  ).where((p) => !p.archived).toList();
-  List<ScheduledWorkout> get schedules =>
-      _read('schedules', ScheduledWorkout.fromJson);
-  TrainingPreferences get preferences => TrainingPreferences.fromJson(
-    Map<String, dynamic>.from(_state['preferences'] as Map),
+  List<TrainingSession> get sessions => _sessionsCache ??= List.unmodifiable(
+    _read('sessions', TrainingSession.fromJson)
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt)),
   );
+  List<TrainingExercise> get customExercises => _customExercisesCache ??=
+      List.unmodifiable(_read('customExercises', TrainingExercise.fromJson));
+  List<TrainingExercise> get exercises => _exercisesCache ??= List.unmodifiable(
+    {
+      for (final e in TrainingCatalog.exercises) e.id: e,
+      for (final e in TrainingCatalog.bundledExercises) e.id: e,
+      for (final e in customExercises) e.id: e,
+    }.values.where((e) => !e.archived),
+  );
+  List<TrainingRoutine> get routines => _routinesCache ??= List.unmodifiable(
+    {
+      for (final r in TrainingCatalog.routines) r.id: r,
+      for (final r in _read('routines', TrainingRoutine.fromJson)) r.id: r,
+    }.values.where((r) => !r.archived),
+  );
+  List<TrainingProgram> get programs => _programsCache ??= List.unmodifiable(
+    _read('programs', TrainingProgram.fromJson).where((p) => !p.archived),
+  );
+  List<ScheduledWorkout> get schedules => _schedulesCache ??=
+      List.unmodifiable(_read('schedules', ScheduledWorkout.fromJson));
+  TrainingPreferences get preferences =>
+      _preferencesCache ??= TrainingPreferences.fromJson(
+        Map<String, dynamic>.from(_state['preferences'] as Map),
+      );
 
   void _profileChanged() {
     _loadedProfile = null;
-    _state = _empty();
+    _setState(_empty());
     notifyListeners();
     unawaited(load());
   }
 
   Future<void> load() => _lock.synchronized(_load);
+
+  Future<void> ensureLoaded() => _lock.synchronized(() async {
+    if (_loadedProfile == _db.activeProfileId && error == null) return;
+    await _load();
+  });
 
   Future<void> _load() async {
     isLoading = true;
@@ -95,15 +127,15 @@ class TrainingRepository extends ChangeNotifier {
       final box = _db.trainingBox;
       final raw = box.get('state');
       final next = raw == null ? _empty() : _decode(raw);
-      await _replay(box, next);
+      final replayed = await _replay(box, next);
       if (profile != _db.activeProfileId) return;
-      _state = next;
+      _setState(next, persistedRaw: replayed ? box.get('state') : raw);
       _loadedProfile = profile;
       await _changes?.cancel();
       _changes = box.watch(key: 'state').listen((event) {
         // A profile wipe must also discard in-memory history immediately.
         if (event.deleted) {
-          _state = _empty();
+          _setState(_empty());
           notifyListeners();
         }
       });
@@ -126,6 +158,8 @@ class TrainingRepository extends ChangeNotifier {
   Future<void> _mutate(
     void Function(Map<String, dynamic>) change, {
     bool project = false,
+    bool Function(Map<String, dynamic> before, Map<String, dynamic> after)?
+    shouldProject,
     List<String> removeActivityIds = const [],
   }) {
     // Capture the initiating profile before a save can wait behind another
@@ -142,27 +176,35 @@ class TrainingRepository extends ChangeNotifier {
       }
       final box = _db.trainingBox;
       final persisted = box.get('state');
-      if (persisted != null) {
+      if (persisted != null && persisted != _lastPersistedRaw) {
         final pending = _decode(persisted);
-        await _replay(box, pending);
-        _state = pending;
+        final replayed = await _replay(box, pending);
+        _setState(pending, persistedRaw: replayed ? box.get('state') : persisted);
       }
       final next = _decode(jsonEncode(_state));
       change(next);
       _validate(next);
-      if (project) {
+      final needsProject = project || (shouldProject?.call(_state, next) ?? false);
+      if (needsProject) {
         next['projection'] = await _projection(next, removeActivityIds);
       }
       if (profile != _db.activeProfileId) {
         throw StateError('Profile changed; reopen Training before saving');
       }
       // Journal and source documents are persisted in one Hive write.
-      await box.put('state', jsonEncode(next));
-      // Replay the durable JSON representation on both normal saves and crash
-      // recovery. DBO.toJson can retain nested DBO objects until JSON encoding.
-      final committed = _decode(box.get('state')!);
-      await _replay(box, committed);
-      if (profile == _db.activeProfileId) _state = committed;
+      final encoded = jsonEncode(next);
+      await box.put('state', encoded);
+      if (needsProject) {
+        // Replay the durable JSON representation on both normal saves and crash
+        // recovery. DBO.toJson can retain nested DBO objects until JSON encoding.
+        final committed = _decode(box.get('state')!);
+        await _replay(box, committed);
+        if (profile == _db.activeProfileId) {
+          _setState(committed, persistedRaw: box.get('state'));
+        }
+      } else if (profile == _db.activeProfileId) {
+        _setState(next, persistedRaw: encoded);
+      }
       notifyListeners();
     });
   }
@@ -179,64 +221,81 @@ class TrainingRepository extends ChangeNotifier {
     state[key] = rows;
   }
 
-  Future<void> saveSession(TrainingSession session) => _mutate((next) {
-    var value = session;
-    if (value.creditedKcal < 0 || !value.creditedKcal.isFinite) {
-      throw ArgumentError('Calorie credit must be finite and non-negative');
-    }
-    final active = (next['sessions'] as List).any(
-      (e) =>
-          e['id'] != value.id &&
-          (e['status'] == 'inProgress' || e['status'] == 'paused'),
-    );
-    if (active &&
-        (value.status == TrainingSessionStatus.inProgress ||
-            value.status == TrainingSessionStatus.paused)) {
-      throw StateError('Finish or cancel the active workout first');
-    }
-    final offset = _db.appConfigBox.get('ConfigKey');
-    final boundary =
-        (offset?.dayStartOffsetHours ?? 0) * 60 +
-        (offset?.dayStartOffsetMinutes ?? 0);
-    value = value.copyWith(
-      activityId: value.activityId ?? 'training:${value.id}',
-      logicalDay:
-          value.logicalDay ??
-          DayBoundaryCalc.logicalDayOfMinutes(value.startedAt, boundary),
-    );
-    _upsert(next, 'sessions', value.id, value.toJson());
-    if (value.scheduledWorkoutId != null) {
-      final planned = (next['schedules'] as List).firstWhereOrNull(
-        (e) => e['id'] == value.scheduledWorkoutId,
+  Future<void> saveSession(TrainingSession session) => _mutate(
+    (next) {
+      var value = session;
+      if (value.creditedKcal < 0 || !value.creditedKcal.isFinite) {
+        throw ArgumentError('Calorie credit must be finite and non-negative');
+      }
+      final active = (next['sessions'] as List).any(
+        (e) =>
+            e['id'] != value.id &&
+            (e['status'] == 'inProgress' || e['status'] == 'paused'),
       );
-      if (planned != null) {
-        planned['sessionId'] = value.id;
-        planned['status'] = value.status == TrainingSessionStatus.completed
-            ? 'completed'
-            : 'planned';
+      if (active &&
+          (value.status == TrainingSessionStatus.inProgress ||
+              value.status == TrainingSessionStatus.paused)) {
+        throw StateError('Finish or cancel the active workout first');
       }
-    }
-  }, project: true);
+      final offset = _db.appConfigBox.get('ConfigKey');
+      final boundary =
+          (offset?.dayStartOffsetHours ?? 0) * 60 +
+          (offset?.dayStartOffsetMinutes ?? 0);
+      value = value.copyWith(
+        activityId: value.activityId ?? 'training:${value.id}',
+        logicalDay:
+            value.logicalDay ??
+            DayBoundaryCalc.logicalDayOfMinutes(value.startedAt, boundary),
+      );
+      _upsert(next, 'sessions', value.id, value.toJson());
+      if (value.scheduledWorkoutId != null) {
+        final planned = (next['schedules'] as List).firstWhereOrNull(
+          (e) => e['id'] == value.scheduledWorkoutId,
+        );
+        if (planned != null) {
+          planned['sessionId'] = value.id;
+          planned['status'] = value.status == TrainingSessionStatus.completed
+              ? 'completed'
+              : 'planned';
+        }
+      }
+    },
+    shouldProject: (before, _) {
+      if (session.status == TrainingSessionStatus.completed) return true;
+      final old = (before['sessions'] as List).firstWhereOrNull(
+        (e) => e['id'] == session.id,
+      );
+      return old != null && old['status'] == 'completed';
+    },
+  );
 
-  Future<void> deleteSession(String id) => _mutate((next) {
-    final old = (next['sessions'] as List).firstWhereOrNull(
-      (e) => e['id'] == id,
-    );
-    if (old != null) {
-      next['ignoredHealthIds'] = {
-        ...(next['ignoredHealthIds'] as List? ?? []).cast<String>(),
-        for (final link in old['healthLinks'] as List? ?? [])
-          link['externalId'] as String,
-      }.toList();
-    }
-    (next['sessions'] as List).removeWhere((e) => e['id'] == id);
-    for (final schedule in next['schedules'] as List) {
-      if (schedule['sessionId'] == id) {
-        schedule['sessionId'] = null;
-        schedule['status'] = 'planned';
+  Future<void> deleteSession(String id) => _mutate(
+    (next) {
+      final old = (next['sessions'] as List).firstWhereOrNull(
+        (e) => e['id'] == id,
+      );
+      if (old != null) {
+        next['ignoredHealthIds'] = {
+          ...(next['ignoredHealthIds'] as List? ?? []).cast<String>(),
+          for (final link in old['healthLinks'] as List? ?? [])
+            link['externalId'] as String,
+        }.toList();
       }
-    }
-  }, project: true);
+      (next['sessions'] as List).removeWhere((e) => e['id'] == id);
+      for (final schedule in next['schedules'] as List) {
+        if (schedule['sessionId'] == id) {
+          schedule['sessionId'] = null;
+          schedule['status'] = 'planned';
+        }
+      }
+    },
+    shouldProject: (before, _) {
+      final old = (before['sessions'] as List).firstWhereOrNull(
+        (e) => e['id'] == id,
+      );
+      return old != null && old['status'] == 'completed';
+    },
+  );
 
   Future<void> saveRoutine(TrainingRoutine value) =>
       _mutate((next) => _upsert(next, 'routines', value.id, value.toJson()));
@@ -806,9 +865,9 @@ class TrainingRepository extends ChangeNotifier {
     };
   }
 
-  Future<void> _replay(Box<String> box, Map<String, dynamic> state) async {
+  Future<bool> _replay(Box<String> box, Map<String, dynamic> state) async {
     final journal = state['projection'] as Map?;
-    if (journal == null) return;
+    if (journal == null) return false;
     final activities = _db.userActivityBox;
     final tracked = _db.trackedDayBox;
     final ids = (journal['removeIds'] as List).cast<String>().toSet();
@@ -832,6 +891,7 @@ class TrainingRepository extends ChangeNotifier {
     if (ids.isNotEmpty || (journal['days'] as List).isNotEmpty) {
       onDiaryChanged?.call();
     }
+    return true;
   }
 
   @override
