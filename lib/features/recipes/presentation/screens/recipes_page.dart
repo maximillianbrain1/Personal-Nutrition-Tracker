@@ -185,7 +185,7 @@ class _RecipesPageState extends State<RecipesPage>
             DateTime.now(),
             MealEntity.empty(),
             IntakeTypeEntity.breakfast,
-            false,
+            _usesImperialUnits,
             editOnly: true,
           ),
         );
@@ -201,7 +201,7 @@ class _RecipesPageState extends State<RecipesPage>
               DateTime.now(),
               buildNutritionLabelMealSeed(result),
               IntakeTypeEntity.breakfast,
-              false,
+              _usesImperialUnits,
               editOnly: true,
               nutritionLabelCandidate: result,
             ),

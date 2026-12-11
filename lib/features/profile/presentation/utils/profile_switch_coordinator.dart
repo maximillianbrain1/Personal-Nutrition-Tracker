@@ -12,6 +12,7 @@ import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc
 import 'package:opennutritracker/features/recipes/presentation/bloc/recipes_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/custom_meals_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 
 /// Owns the ordering of a profile switch so it lives in exactly one place:
 /// swap the open box-set first, then refresh the cached tab BLoCs, then
@@ -66,5 +67,8 @@ class ProfileSwitchCoordinator {
     locator<RecipesBloc>().add(LoadRecipesEvent());
     locator<CustomMealsBloc>().add(LoadCustomMealsEvent());
     locator<SettingsBloc>().add(LoadSettingsEvent());
+    if (locator.isRegistered<TrendsBloc>()) {
+      locator<TrendsBloc>().add(const LoadTrendsEvent());
+    }
   }
 }

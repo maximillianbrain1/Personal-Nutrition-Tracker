@@ -19,6 +19,7 @@ import 'package:opennutritracker/features/recipes/presentation/widgets/ingredien
 import 'package:opennutritracker/features/recipes/presentation/widgets/ingredient_quantity_dialog.dart';
 import 'package:opennutritracker/features/recipes/presentation/widgets/recipe_nutrition_summary.dart';
 import 'package:opennutritracker/features/scanner/scanner_screen.dart';
+import 'package:opennutritracker/features/smart_scale/data/scale_container_preset_store.dart';
 import 'package:opennutritracker/features/smart_scale/domain/entity/scale_reading.dart';
 import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
 import 'package:opennutritracker/features/smart_scale/domain/scale_quantity_policy.dart';
@@ -64,9 +65,9 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     _tagsController = TextEditingController();
     if (locator.isRegistered<ScaleRepository>() &&
         locator.isRegistered<SmartScaleBloc>()) {
-      _scaleRepository = locator<ScaleRepository>();
+      _scaleRepository = locator<ScaleRepository>()..acquireSession();
       _smartScaleBloc = locator<SmartScaleBloc>()
-        ..add(const InitializeSmartScaleEvent());
+        ..add(const InitializeSmartScaleEvent(connect: true));
     }
   }
 
@@ -98,7 +99,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
     _tagsController.dispose();
     final scaleRepository = _scaleRepository;
     final smartScaleBloc = _smartScaleBloc;
-    if (scaleRepository != null) unawaited(scaleRepository.disconnect());
+    if (scaleRepository != null) unawaited(scaleRepository.releaseSession());
     if (smartScaleBloc != null) unawaited(smartScaleBloc.close());
     super.dispose();
   }
@@ -357,6 +358,10 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
                     identifier: 'recipe-use-scale-yield',
                     child: MealScaleControl(
                       active: _useScaleForYield,
+                      onCapture: (captured) => _applyCapturedYield(
+                        captured.formattedValue,
+                        DateTime.now(),
+                      ),
                       onActiveChanged: (active) {
                         setState(() => _useScaleForYield = active);
                         if (active) {
@@ -386,8 +391,15 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
 
   void _applyScaleReading(ScaleReading? reading) {
     if (!_useScaleForYield || reading == null) return;
-    final grams = mealQuantityFromScale(reading);
+    final tare = locator.isRegistered<ScaleContainerPresetStore>()
+        ? locator<ScaleContainerPresetStore>().activeTareGrams
+        : 0.0;
+    final grams = mealQuantityFromScale(reading, containerTareGrams: tare);
     if (grams == null) return;
+    _applyCapturedYield(grams, reading.timestamp);
+  }
+
+  void _applyCapturedYield(String grams, DateTime measuredAt) {
     _totalWeightController.value = TextEditingValue(
       text: grams,
       selection: TextSelection.collapsed(offset: grams.length),
@@ -396,7 +408,7 @@ class _RecipeBuilderScreenState extends State<RecipeBuilderScreen> {
       UpdateTotalWeightEvent(
         double.parse(grams),
         source: 'scale',
-        measuredAt: reading.timestamp,
+        measuredAt: measuredAt,
       ),
     );
   }

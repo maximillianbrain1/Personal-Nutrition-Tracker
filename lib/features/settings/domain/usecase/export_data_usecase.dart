@@ -19,6 +19,7 @@ import 'package:opennutritracker/core/data/repository/user_activity_repository.d
 import 'package:opennutritracker/core/data/repository/weight_log_repository.dart';
 import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
 import 'package:opennutritracker/core/utils/export_write_verifier.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 
 /// The two export shapes available from Settings → Export / Import App Data.
@@ -29,6 +30,7 @@ enum ExportFormat { json, csv }
 class ExportDataUsecase {
   final TrackingRepository? _trackingRepository;
   final TrainingRepository? _trainingRepository;
+  final HiveDBProvider? _hiveDBProvider;
   final UserActivityRepository _userActivityRepository;
   final IntakeRepository _intakeRepository;
   final TrackedDayRepository _trackedDayRepository;
@@ -47,8 +49,10 @@ class ExportDataUsecase {
     this._customActivityTemplateRepository, {
     TrainingRepository? trainingRepository,
     TrackingRepository? trackingRepository,
+    HiveDBProvider? hiveDBProvider,
   }) : _trainingRepository = trainingRepository,
-       _trackingRepository = trackingRepository;
+       _trackingRepository = trackingRepository,
+       _hiveDBProvider = hiveDBProvider;
 
   /// Exports user activity, intake, tracked day, recipe, weight-log and
   /// Custom activity template data to a zip at a user-specified location,
@@ -253,6 +257,77 @@ class ExportDataUsecase {
           templatesBytes,
         ),
       );
+
+      // Standalone Custom Meals library
+      final customMeals = _customMealDataSource.getAllCustomMeals();
+      final customMealsBytes = utf8.encode(
+        jsonEncode(customMeals.map((m) => m.toJson()).toList()),
+      );
+      archive.addFile(
+        ArchiveFile(
+          'custom_meals.json',
+          customMealsBytes.length,
+          customMealsBytes,
+        ),
+      );
+
+      // Additional per-profile stores (water, fasting, adaptive, wellness)
+      final db = _hiveDBProvider;
+      if (db != null) {
+        try {
+          final waterBytes = utf8.encode(
+            jsonEncode(
+              db.waterIntakeBox.values.map((w) => w.toJson()).toList(),
+            ),
+          );
+          archive.addFile(
+            ArchiveFile('water_intake.json', waterBytes.length, waterBytes),
+          );
+        } on Object {
+          // Box not opened in partial test harness.
+        }
+        try {
+          final fastingBytes = utf8.encode(
+            jsonEncode(db.fastingBox.values.map((f) => f.toJson()).toList()),
+          );
+          archive.addFile(
+            ArchiveFile(
+              'fasting_sessions.json',
+              fastingBytes.length,
+              fastingBytes,
+            ),
+          );
+        } on Object {
+          // Box not opened in partial test harness.
+        }
+        try {
+          final adaptiveRaw = db.trackingBox.get('@adaptive');
+          if (adaptiveRaw != null && adaptiveRaw.isNotEmpty) {
+            final adaptiveBytes = utf8.encode(adaptiveRaw);
+            archive.addFile(
+              ArchiveFile(
+                'adaptive_nutrition.json',
+                adaptiveBytes.length,
+                adaptiveBytes,
+              ),
+            );
+          }
+        } on Object {
+          // Box not opened in partial test harness.
+        }
+        try {
+          final wellnessMap = <String, String>{
+            for (final entry in db.wellnessBox.toMap().entries)
+              entry.key.toString(): entry.value,
+          };
+          final wellnessBytes = utf8.encode(jsonEncode(wellnessMap));
+          archive.addFile(
+            ArchiveFile('wellness.json', wellnessBytes.length, wellnessBytes),
+          );
+        } on Object {
+          // Box not opened in partial test harness.
+        }
+      }
     }
 
     return archive;

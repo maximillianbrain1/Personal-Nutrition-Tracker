@@ -118,29 +118,101 @@
   "foodSourcesHelpText": "Wyniki wyszukiwania pochodzą z tych baz danych żywności. Open Food Facts obsługuje wyszukiwanie produktów i kodów kreskowych i jest zawsze włączona.",
   "machineTranslatedNameHint": "Nazwa przetłumaczona automatycznie",
   "measureUnitBar": "{count, plural, one{baton} few{batony} many{batonów} other{batona}}",
-  "@measureUnitBar": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitBottle": "{count, plural, one{butelka} few{butelki} many{butelek} other{butelki}}",
-  "@measureUnitBottle": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCan": "{count, plural, one{puszka} few{puszki} many{puszek} other{puszki}}",
-  "@measureUnitCan": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCup": "{count, plural, one{filiżanka} few{filiżanki} many{filiżanek} other{filiżanki}}",
-  "@measureUnitCup": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCup": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitEgg": "{count, plural, one{jajko} few{jajka} many{jajek} other{jajka}}",
-  "@measureUnitEgg": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitEgg": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPackage": "{count, plural, one{opakowanie} few{opakowania} many{opakowań} other{opakowania}}",
-  "@measureUnitPackage": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPackage": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPiece": "{count, plural, one{kawałek} few{kawałki} many{kawałków} other{kawałka}}",
-  "@measureUnitPiece": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPortion": "{count, plural, one{porcja} few{porcje} many{porcji} other{porcji}}",
-  "@measureUnitPortion": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPortion": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitServing": "{count, plural, one{porcja} few{porcje} many{porcji} other{porcji}}",
-  "@measureUnitServing": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitServing": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitSlice": "{count, plural, one{plasterek} few{plasterki} many{plasterków} other{plasterka}}",
-  "@measureUnitSlice": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitSlice": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTablespoon": "{count, plural, one{łyżka} few{łyżki} many{łyżek} other{łyżki}}",
-  "@measureUnitTablespoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTablespoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTeaspoon": "{count, plural, one{łyżeczka} few{łyżeczki} many{łyżeczek} other{łyżeczki}}",
-  "@measureUnitTeaspoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTeaspoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "settingsFoodSourcesLabel": "Bazy danych żywności",
   "settingsFoodSourcesSubtitle": "Wybierz, skąd pochodzą wyniki wyszukiwania",
   "onboardingOtherOptionsLabel": "Inne opcje",
@@ -151,9 +223,9 @@
   "ageLabel": "Wiek",
   "allItemsLabel": "Wszystkie",
   "alphaVersionName": "[Alpha]",
-  "appDescription": "OpenNutriTracker to darmowy tracker kalorii i składników odżywczych o otwartym kodzie źródłowym, który szanuje Twoją prywatność.",
+  "appDescription": "Breakscale to darmowy i otwartoźródłowy dziennik żywienia, wagi kuchennej i treningu, który szanuje Twoją prywatność.",
   "appLicenseLabel": "Licencja GPL-3.0",
-  "appTitle": "OpenNutriTracker",
+  "appTitle": "Breakscale",
   "appVersionName": "Wersja {versionNumber}",
   "barcodeInvalidEan13CheckDigit": "Ten 13-cyfrowy kod kreskowy wygląda na błędnie wpisany: ostatnia cyfra nie pasuje do pozostałych",
   "baseQuantityLabel": "Wartości odżywcze na",
@@ -457,7 +529,7 @@
   "notificationsDailyReminderBody": "Nie zapomnij dziś zapisać swoich posiłków!",
   "notificationsDailyReminderChannelName": "Codzienne przypomnienia",
   "notificationsDailyReminderChannelDescription": "Codzienne przypomnienie o zapisaniu posiłków",
-  "notificationsDailyReminderTitle": "OpenNutriTracker",
+  "notificationsDailyReminderTitle": "Breakscale",
   "notificationsPermissionDeniedSnack": "Odmówiono dostępu do powiadomień.",
   "nutrientPanelAllHiddenLabel": "Wszystkie składniki ukryte — włącz wybrane w Ustawienia → Składniki odżywcze.",
   "nutrientPanelLimitLabel": "limit",
@@ -1071,26 +1143,40 @@
   "customMealsMergeConfirmContent": "Spowoduje to zastąpienie wszystkich wpisów zarejestrowanych z {loser}, tak by pokazywały {winner}, oraz usunie {loser} z Twoich własnych produktów. Tej operacji nie można cofnąć.",
   "@customMealsMergeConfirmContent": {
     "placeholders": {
-      "loser": { "type": "String" },
-      "winner": { "type": "String" }
+      "loser": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "customMealsMergeConfirmAction": "Połącz",
   "customMealsMergeSuccessSnackbarOne": "Połączono — {winner} ma teraz 1 wpis.",
   "@customMealsMergeSuccessSnackbarOne": {
-    "placeholders": { "winner": { "type": "String" } }
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      }
+    }
   },
   "customMealsMergeSuccessSnackbarOther": "Połączono — {winner} ma teraz {count} wpisów.",
   "@customMealsMergeSuccessSnackbarOther": {
     "placeholders": {
-      "count": { "type": "int" },
-      "winner": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "fastingHomeChipBody": "Post · pozostało {remaining}",
   "@fastingHomeChipBody": {
     "placeholders": {
-      "remaining": { "type": "String" }
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "fastingNotificationChannelName": "Minutnik postu",
@@ -1161,9 +1247,21 @@
   "aiAssistEndpointFieldLabel": "Adres serwera",
   "aiAssistModelFieldLabel": "Nazwa modelu",
   "aiAssistDisclosureOwnServerSecure": "Po zapisaniu adresu tekst wpisywany na ekranie dodawania wielu pozycji oraz każde zdjęcie, które każesz tam odczytać, jest wysyłany do {host} — serwera, który sam prowadzisz. Nie otrzymuje go żadna strona trzecia, a projekt nie ma relacji z tą maszyną i nie może niczego obiecać co do tego, co ona przechowuje. Połączenie jest szyfrowane.",
-  "@aiAssistDisclosureOwnServerSecure": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerSecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistDisclosureOwnServerPlaintext": "Po zapisaniu adresu tekst wpisywany na ekranie dodawania wielu pozycji oraz każde zdjęcie, które każesz tam odczytać, jest wysyłany do {host} — serwera, który sam prowadzisz. Nie otrzymuje go żadna strona trzecia, a projekt nie ma relacji z tą maszyną i nie może niczego obiecać co do tego, co ona przechowuje. Ten adres to zwykły HTTP, więc połączenie nie jest szyfrowane: wszystko w sieci między tym telefonem a tym serwerem może odczytać to, co jest wysyłane.",
-  "@aiAssistDisclosureOwnServerPlaintext": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerPlaintext": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistEndpointInvalidLabel": "Podaj adres zaczynający się od http:// lub https://",
   "aiAssistModelRequiredLabel": "Podaj nazwę modelu, którego ma użyć ten serwer.",
   "aiAssistEndpointPublicPlaintextLabel": "Ten adres jest publiczny i nieszyfrowany, więc żądania do niego są odrzucane. Użyj https albo adresu prywatnego.",
@@ -1237,7 +1335,7 @@
   "smartScaleScanAction": "Szukaj wagi",
   "smartScaleReconnectAction": "Połącz ponownie",
   "smartScaleForgetAction": "Zapomnij wagę",
-  "smartScaleWakeHint": "Włącz wagę i trzymaj ją w pobliżu podczas wyszukiwania.",
+  "smartScaleWakeHint": "Wybudź wagę i trzymaj ją w pobliżu, gdy Breakscale skanuje.",
   "smartScaleConnected": "Połączono",
   "smartScaleConnecting": "Łączenie…",
   "smartScaleScanning": "Wyszukiwanie…",
@@ -1248,7 +1346,7 @@
   "smartScaleWaiting": "Waga: oczekiwanie na pomiar",
   "smartScaleUseGrams": "Ustaw wagę na gramy",
   "smartScaleReading": "Waga: {value} g",
-  "settingsSmartScaleSubtitle": "Połącz wagę kuchenną COSORI",
+  "settingsSmartScaleSubtitle": "Połącz wagę kuchenną COSORI lub Bluetooth",
   "copyYesterdayLabel": "Skopiuj wczoraj",
   "allMealsLabel": "Wszystkie posiłki",
   "logAgainLabel": "Zapisz ponownie",
@@ -1296,8 +1394,31 @@
   "analyticsEnergyBalance": "Dziennik żywienia + trend masy ciała",
   "analyticsEnergyDisclaimer": "Szacunek na podstawie zapisanej podaży i przybliżonego ekwiwalentu energetycznego zmiany masy ciała. Dziennik i masa ciała są niedoskonałymi przybliżeniami; nie jest to pomiar metabolizmu.",
   "analyticsNoTarget": "Brak ustawionego celu",
-  "analyticsGoalSummary": "Cel: {target} {unit} · Osiągnięty: {hit}/{total} dni ({percent}%)"
-  ,"householdSettingsTitle":"Domownicy","householdSettingsSubtitle":"Wybierz profile do wspólnego porcjowania","householdSettingsDescription":"Wybierz profile, które zwykle dzielą przygotowane posiłki. Dzienniki pozostaną oddzielne.","householdMemberIncluded":"Uwzględniony w porcjach domowych","householdMemberExcluded":"Nieuwzględniony","householdServingTitle":"Porcje domowe","householdServeAction":"Podziel dla domowników","householdEmptyMessage":"Najpierw wybierz co najmniej jedną osobę w Ustawienia → Domownicy.","householdBatchWeight":"Gotowa partia: {weight} g","householdServeMember":"Porcja dla {name}","householdUseWeight":"Użyj {weight} g","householdManualEntry":"Lub wpisz porcję ręcznie","householdReviewAction":"Sprawdź porcje","householdNextMember":"Następna osoba","householdMembersLabel":"Domownicy","householdTareHint":"Między porcjami naciśnij fizyczny przycisk tary na wadze.","householdAddMember":"Dodaj inny profil","householdTotalPortioned":"Łącznie podzielono: {weight} g","householdRemaining":"Pozostało: {weight} g","householdLogAction":"Zapisz dla domowników","householdBackToWeighing":"Wróć do ważenia","householdLoggedSuccess":"Porcje domowe zapisane","householdPartialFailure":"Nie zapisano niektórych porcji: {names}. Ponowienie jest bezpieczne.","householdNotWeighed":"Jeszcze nie zważono",
+  "analyticsGoalSummary": "Cel: {target} {unit} · Osiągnięty: {hit}/{total} dni ({percent}%)",
+  "householdSettingsTitle": "Domownicy",
+  "householdSettingsSubtitle": "Wybierz profile do wspólnego porcjowania",
+  "householdSettingsDescription": "Wybierz profile, które zwykle dzielą przygotowane posiłki. Dzienniki pozostaną oddzielne.",
+  "householdMemberIncluded": "Uwzględniony w porcjach domowych",
+  "householdMemberExcluded": "Nieuwzględniony",
+  "householdServingTitle": "Porcje domowe",
+  "householdServeAction": "Podziel dla domowników",
+  "householdEmptyMessage": "Najpierw wybierz co najmniej jedną osobę w Ustawienia → Domownicy.",
+  "householdBatchWeight": "Gotowa partia: {weight} g",
+  "householdServeMember": "Porcja dla {name}",
+  "householdUseWeight": "Użyj {weight} g",
+  "householdManualEntry": "Lub wpisz porcję ręcznie",
+  "householdReviewAction": "Sprawdź porcje",
+  "householdNextMember": "Następna osoba",
+  "householdMembersLabel": "Domownicy",
+  "householdTareHint": "Między porcjami naciśnij fizyczny przycisk tary na wadze.",
+  "householdAddMember": "Dodaj inny profil",
+  "householdTotalPortioned": "Łącznie podzielono: {weight} g",
+  "householdRemaining": "Pozostało: {weight} g",
+  "householdLogAction": "Zapisz dla domowników",
+  "householdBackToWeighing": "Wróć do ważenia",
+  "householdLoggedSuccess": "Porcje domowe zapisane",
+  "householdPartialFailure": "Nie zapisano niektórych porcji: {names}. Ponowienie jest bezpieczne.",
+  "householdNotWeighed": "Jeszcze nie zważono",
   "recipeImportTitle": "Importuj lub zeskanuj przepis",
   "recipeImportIntro": "Wklej link lub tekst przepisu albo zeskanuj strony książki i zrzuty ekranu. Sprawdź składniki przed zapisaniem.",
   "recipeImportInput": "Link lub tekst przepisu",

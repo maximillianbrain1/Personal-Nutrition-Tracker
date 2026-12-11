@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/features/nutrition_label/data/nutrition_label_ocr_service.dart';
 import 'package:opennutritracker/features/nutrition_label/domain/entity/nutrition_label_candidate.dart';
@@ -21,6 +22,7 @@ class NutritionLabelScannerScreen extends StatefulWidget {
 
 class _NutritionLabelScannerScreenState
     extends State<NutritionLabelScannerScreen> {
+  final _log = Logger('NutritionLabelScannerScreen');
   final _ocr = const NutritionLabelOcrService();
   final _parser = const NutritionLabelParser();
   bool _processing = false;
@@ -29,7 +31,9 @@ class _NutritionLabelScannerScreenState
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _capture());
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _capture(ImageSource.camera),
+    );
   }
 
   @override
@@ -58,10 +62,28 @@ class _NutritionLabelScannerScreenState
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: Dimens.spacing24),
-                FilledButton.icon(
-                  onPressed: _capture,
-                  icon: const Icon(Icons.photo_camera_outlined),
-                  label: Text(S.of(context).nutritionLabelCaptureAction),
+                Wrap(
+                  spacing: Dimens.spacing12,
+                  runSpacing: Dimens.spacing12,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    Semantics(
+                      identifier: 'nutrition-label-camera',
+                      child: FilledButton.icon(
+                        onPressed: () => _capture(ImageSource.camera),
+                        icon: const Icon(Icons.photo_camera_outlined),
+                        label: Text(S.of(context).nutritionLabelCaptureAction),
+                      ),
+                    ),
+                    Semantics(
+                      identifier: 'nutrition-label-gallery',
+                      child: OutlinedButton.icon(
+                        onPressed: () => _capture(ImageSource.gallery),
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(S.of(context).recipeImportPhotos),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ],
@@ -71,12 +93,12 @@ class _NutritionLabelScannerScreenState
     );
   }
 
-  Future<void> _capture() async {
+  Future<void> _capture(ImageSource source) async {
     if (_processing) return;
     XFile? image;
     try {
       image = await ImagePicker().pickImage(
-        source: ImageSource.camera,
+        source: source,
         imageQuality: 95,
       );
       if (image == null || !mounted) return;
@@ -97,14 +119,15 @@ class _NutritionLabelScannerScreenState
           ? await _chooseColumn(result.candidates)
           : result.candidates.single;
       if (selected != null && mounted) Navigator.of(context).pop(selected);
-    } catch (_) {
+    } catch (error, stackTrace) {
+      _log.warning('Nutrition label OCR failed', error, stackTrace);
       if (mounted) {
         setState(() => _error = S.of(context).nutritionLabelScanFailed);
       }
     } finally {
       // image_picker camera captures live in app-owned temporary storage. OCR
-      // needs only the path above, so remove the photo immediately afterward.
-      if (image != null) {
+      // needs only the path above, so remove camera photos immediately afterward.
+      if (image != null && source == ImageSource.camera) {
         try {
           await File(image.path).delete();
         } catch (_) {

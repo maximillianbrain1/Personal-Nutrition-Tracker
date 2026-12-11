@@ -118,29 +118,101 @@
   "foodSourcesHelpText": "Результати пошуку надходять із цих баз даних продуктів. Open Food Facts забезпечує пошук продуктів і штрих-кодів і завжди ввімкнена.",
   "machineTranslatedNameHint": "Назву перекладено автоматично",
   "measureUnitBar": "{count, plural, one{батончик} few{батончики} many{батончиків} other{батончика}}",
-  "@measureUnitBar": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitBottle": "{count, plural, one{пляшка} few{пляшки} many{пляшок} other{пляшки}}",
-  "@measureUnitBottle": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCan": "{count, plural, one{банка} few{банки} many{банок} other{банки}}",
-  "@measureUnitCan": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCup": "{count, plural, one{чашка} few{чашки} many{чашок} other{чашки}}",
-  "@measureUnitCup": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCup": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitEgg": "{count, plural, one{яйце} few{яйця} many{яєць} other{яйця}}",
-  "@measureUnitEgg": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitEgg": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPackage": "{count, plural, one{упаковка} few{упаковки} many{упаковок} other{упаковки}}",
-  "@measureUnitPackage": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPackage": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPiece": "{count, plural, one{шматок} few{шматки} many{шматків} other{шматка}}",
-  "@measureUnitPiece": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPortion": "{count, plural, one{порція} few{порції} many{порцій} other{порції}}",
-  "@measureUnitPortion": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPortion": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitServing": "{count, plural, one{порція} few{порції} many{порцій} other{порції}}",
-  "@measureUnitServing": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitServing": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitSlice": "{count, plural, one{скибка} few{скибки} many{скибок} other{скибки}}",
-  "@measureUnitSlice": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitSlice": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTablespoon": "{count, plural, one{столова ложка} few{столові ложки} many{столових ложок} other{столової ложки}}",
-  "@measureUnitTablespoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTablespoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTeaspoon": "{count, plural, one{чайна ложка} few{чайні ложки} many{чайних ложок} other{чайної ложки}}",
-  "@measureUnitTeaspoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTeaspoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "settingsFoodSourcesLabel": "Бази даних продуктів",
   "settingsFoodSourcesSubtitle": "Виберіть, звідки надходять результати пошуку",
   "onboardingOtherOptionsLabel": "Інші параметри",
@@ -151,9 +223,9 @@
   "ageLabel": "Вік",
   "allItemsLabel": "Всі",
   "alphaVersionName": "[Альфа]",
-  "appDescription": "OpenNutriTracker — це безкоштовний трекер калорій та поживних речовин з відкритим кодом, який поважає вашу конфіденційність і не містить реклами",
+  "appDescription": "Breakscale — це безкоштовний трекер харчування, кухонних ваг і тренувань із відкритим кодом, який поважає вашу приватність.",
   "appLicenseLabel": "Ліцензія GPL-3.0",
-  "appTitle": "OpenNutriTracker",
+  "appTitle": "Breakscale",
   "appVersionName": "Версія {versionNumber}",
   "barcodeInvalidEan13CheckDigit": "Цей 13-значний штрих-код, схоже, введено з помилкою: остання цифра не збігається з рештою",
   "baseQuantityLabel": "Поживність на",
@@ -457,7 +529,7 @@
   "notificationsDailyReminderBody": "Не забудьте сьогодні записати свої страви!",
   "notificationsDailyReminderChannelName": "Щоденні нагадування",
   "notificationsDailyReminderChannelDescription": "Щоденне нагадування записати прийоми їжі",
-  "notificationsDailyReminderTitle": "OpenNutriTracker",
+  "notificationsDailyReminderTitle": "Breakscale",
   "notificationsPermissionDeniedSnack": "У дозволі на сповіщення відмовлено.",
   "nutrientPanelAllHiddenLabel": "Усі поживні речовини приховано — увімкни деякі в Налаштування → Поживні речовини.",
   "nutrientPanelLimitLabel": "ліміт",
@@ -1071,26 +1143,40 @@
   "customMealsMergeConfirmContent": "Це замінить усі записи, додані з {loser}, щоб вони показували {winner}, і видалить {loser} з ваших власних страв. Цю дію не можна скасувати.",
   "@customMealsMergeConfirmContent": {
     "placeholders": {
-      "loser": { "type": "String" },
-      "winner": { "type": "String" }
+      "loser": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "customMealsMergeConfirmAction": "Об’єднати",
   "customMealsMergeSuccessSnackbarOne": "Об'єднано — {winner} тепер має 1 запис.",
   "@customMealsMergeSuccessSnackbarOne": {
-    "placeholders": { "winner": { "type": "String" } }
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      }
+    }
   },
   "customMealsMergeSuccessSnackbarOther": "Об'єднано — {winner} тепер має {count} записів.",
   "@customMealsMergeSuccessSnackbarOther": {
     "placeholders": {
-      "count": { "type": "int" },
-      "winner": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "fastingHomeChipBody": "Голодування · залишилось {remaining}",
   "@fastingHomeChipBody": {
     "placeholders": {
-      "remaining": { "type": "String" }
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "fastingNotificationChannelName": "Таймер голодування",
@@ -1161,9 +1247,21 @@
   "aiAssistEndpointFieldLabel": "Адреса сервера",
   "aiAssistModelFieldLabel": "Назва моделі",
   "aiAssistDisclosureOwnServerSecure": "Зі збереженою адресою текст, який ви вводите на екрані додавання кількох позицій, і будь-яке фото, яке ви даєте прочитати там, надсилається на {host} — сервер, який ви обслуговуєте самі. Його не отримує жодна третя сторона, і проєкт не має стосунку до цієї машини та нічого не може обіцяти щодо того, що вона зберігає. З’єднання зашифроване.",
-  "@aiAssistDisclosureOwnServerSecure": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerSecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistDisclosureOwnServerPlaintext": "Зі збереженою адресою текст, який ви вводите на екрані додавання кількох позицій, і будь-яке фото, яке ви даєте прочитати там, надсилається на {host} — сервер, який ви обслуговуєте самі. Його не отримує жодна третя сторона, і проєкт не має стосунку до цієї машини та нічого не може обіцяти щодо того, що вона зберігає. Ця адреса використовує звичайний HTTP, тому з’єднання не зашифроване: усе в мережі між цим телефоном і тим сервером може прочитати те, що надсилається.",
-  "@aiAssistDisclosureOwnServerPlaintext": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerPlaintext": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistEndpointInvalidLabel": "Введіть адресу, що починається з http:// або https://",
   "aiAssistModelRequiredLabel": "Вкажіть назву моделі, яку має використовувати цей сервер.",
   "aiAssistEndpointPublicPlaintextLabel": "Ця адреса публічна й незашифрована, тому запити до неї відхиляються. Використайте https або приватну адресу.",
@@ -1237,7 +1335,7 @@
   "smartScaleScanAction": "Знайти ваги",
   "smartScaleReconnectAction": "Підключити знову",
   "smartScaleForgetAction": "Забути ваги",
-  "smartScaleWakeHint": "Увімкніть ваги й тримайте їх поруч під час пошуку.",
+  "smartScaleWakeHint": "Увімкніть ваги та тримайте їх поруч, поки Breakscale виконує пошук.",
   "smartScaleConnected": "Підключено",
   "smartScaleConnecting": "Підключення…",
   "smartScaleScanning": "Пошук…",
@@ -1248,7 +1346,7 @@
   "smartScaleWaiting": "Ваги: очікування вимірювання",
   "smartScaleUseGrams": "Встановіть на вагах грами",
   "smartScaleReading": "Ваги: {value} г",
-  "settingsSmartScaleSubtitle": "Підключити кухонні ваги COSORI",
+  "settingsSmartScaleSubtitle": "Підключити кухонні ваги COSORI або Bluetooth",
   "copyYesterdayLabel": "Копіювати вчорашній день",
   "allMealsLabel": "Усі прийоми їжі",
   "logAgainLabel": "Записати знову",
@@ -1296,8 +1394,31 @@
   "analyticsEnergyBalance": "Щоденник харчування + динаміка ваги",
   "analyticsEnergyDisclaimer": "Оцінено за записаним споживанням і приблизним енергетичним еквівалентом зміни ваги. Щоденник і вага є неточними показниками; це не вимірювання метаболізму.",
   "analyticsNoTarget": "Ціль не налаштовано",
-  "analyticsGoalSummary": "Ціль: {target} {unit} · Досягнуто: {hit}/{total} днів ({percent}%)"
-  ,"householdSettingsTitle":"Домогосподарство","householdSettingsSubtitle":"Виберіть профілі для спільних порцій","householdSettingsDescription":"Виберіть профілі, які зазвичай ділять готові страви. Їхні щоденники залишаються окремими.","householdMemberIncluded":"Включено до порцій домогосподарства","householdMemberExcluded":"Не включено","householdServingTitle":"Порції домогосподарства","householdServeAction":"Поділити для домогосподарства","householdEmptyMessage":"Спочатку виберіть хоча б одного учасника в Налаштування → Домогосподарство.","householdBatchWeight":"Готова страва: {weight} г","householdServeMember":"Порція для {name}","householdUseWeight":"Використати {weight} г","householdManualEntry":"Або введіть порцію вручну","householdReviewAction":"Переглянути порції","householdNextMember":"Наступна особа","householdMembersLabel":"Члени домогосподарства","householdTareHint":"Між порціями натискайте фізичну кнопку тари на вагах.","householdAddMember":"Додати інший профіль","householdTotalPortioned":"Усього розподілено: {weight} г","householdRemaining":"Залишилося: {weight} г","householdLogAction":"Записати для всіх","householdBackToWeighing":"Назад до зважування","householdLoggedSuccess":"Порції домогосподарства записано","householdPartialFailure":"Деякі порції не записано: {names}. Повторна спроба безпечна.","householdNotWeighed":"Ще не зважено",
+  "analyticsGoalSummary": "Ціль: {target} {unit} · Досягнуто: {hit}/{total} днів ({percent}%)",
+  "householdSettingsTitle": "Домогосподарство",
+  "householdSettingsSubtitle": "Виберіть профілі для спільних порцій",
+  "householdSettingsDescription": "Виберіть профілі, які зазвичай ділять готові страви. Їхні щоденники залишаються окремими.",
+  "householdMemberIncluded": "Включено до порцій домогосподарства",
+  "householdMemberExcluded": "Не включено",
+  "householdServingTitle": "Порції домогосподарства",
+  "householdServeAction": "Поділити для домогосподарства",
+  "householdEmptyMessage": "Спочатку виберіть хоча б одного учасника в Налаштування → Домогосподарство.",
+  "householdBatchWeight": "Готова страва: {weight} г",
+  "householdServeMember": "Порція для {name}",
+  "householdUseWeight": "Використати {weight} г",
+  "householdManualEntry": "Або введіть порцію вручну",
+  "householdReviewAction": "Переглянути порції",
+  "householdNextMember": "Наступна особа",
+  "householdMembersLabel": "Члени домогосподарства",
+  "householdTareHint": "Між порціями натискайте фізичну кнопку тари на вагах.",
+  "householdAddMember": "Додати інший профіль",
+  "householdTotalPortioned": "Усього розподілено: {weight} г",
+  "householdRemaining": "Залишилося: {weight} г",
+  "householdLogAction": "Записати для всіх",
+  "householdBackToWeighing": "Назад до зважування",
+  "householdLoggedSuccess": "Порції домогосподарства записано",
+  "householdPartialFailure": "Деякі порції не записано: {names}. Повторна спроба безпечна.",
+  "householdNotWeighed": "Ще не зважено",
   "recipeImportTitle": "Імпортувати або сканувати рецепт",
   "recipeImportIntro": "Вставте посилання чи текст рецепта або відскануйте сторінки книги та знімки екрана. Перевірте інгредієнти перед збереженням.",
   "recipeImportInput": "Посилання або текст рецепта",

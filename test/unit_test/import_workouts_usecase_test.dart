@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
@@ -117,8 +118,11 @@ void main() {
     registerHiveAdaptersOnce();
   });
 
+  late Directory tempHiveDir;
+
   setUp(() async {
-    Hive.init('.');
+    tempHiveDir = await Directory.systemTemp.createTemp('ont_workout_import_');
+    Hive.init(tempHiveDir.path);
     configBox = await Hive.openBox<ConfigDBO>('health_import_config_test');
     activityBox = await Hive.openBox<UserActivityDBO>(
       'health_import_activity_test',
@@ -194,6 +198,9 @@ void main() {
     ImportWorkoutsUsecase.clock = DateTime.now;
     await Hive.close();
     await Hive.deleteFromDisk();
+    if (await tempHiveDir.exists()) {
+      await tempHiveDir.delete(recursive: true);
+    }
   });
 
   group('ImportWorkoutsUsecase budget invariant', () {

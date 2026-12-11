@@ -24,6 +24,12 @@ class CustomMealDataSource {
 
   List<MealDBO> getAllCustomMeals() => _customMealBox.values.toList();
 
+  Future<void> addAllCustomMeals(Iterable<MealDBO> meals) async {
+    for (final meal in meals) {
+      await saveCustomMeal(meal);
+    }
+  }
+
   Future<void> deleteCustomMeal(String mealKey) async {
     final toDelete = _customMealBox.values
         .where((m) => (m.code ?? m.name) == mealKey)

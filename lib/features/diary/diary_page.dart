@@ -114,8 +114,6 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
     return ListView(
       padding: const EdgeInsets.only(bottom: Dimens.spacing16),
       children: [
-        TrackingTile(measurements: false, day: _selectedDate),
-        CompleteFoodDay(day: _selectedDate),
         DiaryTableCalendar(
           trackedDaysMap: trackedDaysMap,
           onDateSelected: _onDateSelected,
@@ -151,6 +149,8 @@ class _DiaryPageState extends State<DiaryPage> with WidgetsBindingObserver {
               ),
             ),
           ),
+        TrackingTile(measurements: false, day: _selectedDate),
+        CompleteFoodDay(day: _selectedDate),
         // Swipe horizontally on the day's detail to step a day back / forward.
         GestureDetector(
           behavior: HitTestBehavior.opaque,

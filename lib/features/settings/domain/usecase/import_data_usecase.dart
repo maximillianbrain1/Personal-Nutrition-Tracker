@@ -6,10 +6,14 @@ import 'dart:io';
 import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:opennutritracker/core/data/data_source/custom_activity_template_dbo.dart';
+import 'package:opennutritracker/core/data/data_source/custom_meal_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/fasting_session_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/intake_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/meal_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/recipe_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/tracked_day_dbo.dart';
+import 'package:opennutritracker/core/data/dbo/water_intake_dbo.dart';
 import 'package:opennutritracker/core/data/dbo/weight_log_dbo.dart';
 import 'package:opennutritracker/core/data/repository/custom_activity_template_repository.dart';
 import 'package:opennutritracker/core/data/repository/intake_repository.dart';
@@ -18,11 +22,14 @@ import 'package:opennutritracker/core/data/repository/tracked_day_repository.dar
 import 'package:opennutritracker/core/data/repository/user_activity_repository.dart';
 import 'package:opennutritracker/core/data/repository/weight_log_repository.dart';
 import 'package:opennutritracker/core/utils/csv_data_exporter.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/user_image_storage.dart';
 
 class ImportDataUsecase {
   final TrackingRepository? _trackingRepository;
   final TrainingRepository? _trainingRepository;
+  final HiveDBProvider? _hiveDBProvider;
+  final CustomMealDataSource? _customMealDataSource;
   final UserActivityRepository _userActivityRepository;
   final IntakeRepository _intakeRepository;
   final TrackedDayRepository _trackedDayRepository;
@@ -39,8 +46,12 @@ class ImportDataUsecase {
     this._customActivityTemplateRepository, {
     TrainingRepository? trainingRepository,
     TrackingRepository? trackingRepository,
+    HiveDBProvider? hiveDBProvider,
+    CustomMealDataSource? customMealDataSource,
   }) : _trainingRepository = trainingRepository,
-       _trackingRepository = trackingRepository;
+       _trackingRepository = trackingRepository,
+       _hiveDBProvider = hiveDBProvider,
+       _customMealDataSource = customMealDataSource;
 
   /// Imports user activity, intake, tracked day, and (optionally) recipe,
   /// weight log or Custom activity template data from a zip file
@@ -171,6 +182,77 @@ class ImportDataUsecase {
       await _trainingRepository.importJson(
         utf8.decode(trainingFile.content as List<int>),
       );
+    }
+
+    // Optional restore of standalone Custom Meals, Water, Fasting, Adaptive,
+    // and Wellness stores when present in newer backup archives.
+    final customMealsFile = archive.findFile('custom_meals.json');
+    if (customMealsFile != null && _customMealDataSource != null) {
+      final list = (jsonDecode(
+        utf8.decode(customMealsFile.content as List<int>),
+      ) as List).cast<Map<String, dynamic>>();
+      final meals = list.map(MealDBO.fromJson).toList();
+      await _customMealDataSource.addAllCustomMeals(meals);
+    }
+
+    final db = _hiveDBProvider;
+    if (db != null) {
+      final waterFile = archive.findFile('water_intake.json');
+      if (waterFile != null) {
+        try {
+          final list = (jsonDecode(
+            utf8.decode(waterFile.content as List<int>),
+          ) as List).cast<Map<String, dynamic>>();
+          for (final row in list) {
+            final dbo = WaterIntakeDBO.fromJson(row);
+            await db.waterIntakeBox.put(dbo.id, dbo);
+          }
+        } on Object {
+          // Box not available or malformed optional entry.
+        }
+      }
+
+      final fastingFile = archive.findFile('fasting_sessions.json');
+      if (fastingFile != null) {
+        try {
+          final list = (jsonDecode(
+            utf8.decode(fastingFile.content as List<int>),
+          ) as List).cast<Map<String, dynamic>>();
+          for (final row in list) {
+            final dbo = FastingSessionDBO.fromJson(row);
+            await db.fastingBox.put(dbo.id, dbo);
+          }
+        } on Object {
+          // Box not available or malformed optional entry.
+        }
+      }
+
+      final adaptiveFile = archive.findFile('adaptive_nutrition.json');
+      if (adaptiveFile != null) {
+        try {
+          final raw = utf8.decode(adaptiveFile.content as List<int>);
+          jsonDecode(raw); // Validate JSON before storing.
+          await db.trackingBox.put('@adaptive', raw);
+        } on Object {
+          // Box not available or malformed optional entry.
+        }
+      }
+
+      final wellnessFile = archive.findFile('wellness.json');
+      if (wellnessFile != null) {
+        try {
+          final map = Map<String, dynamic>.from(
+            jsonDecode(utf8.decode(wellnessFile.content as List<int>)) as Map,
+          );
+          for (final entry in map.entries) {
+            if (entry.value is String) {
+              await db.wellnessBox.put(entry.key, entry.value as String);
+            }
+          }
+        } on Object {
+          // Box not available or malformed optional entry.
+        }
+      }
     }
 
     // Restore any user-attached photos — recipes under `recipe_images/`

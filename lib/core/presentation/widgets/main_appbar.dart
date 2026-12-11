@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/presentation/widgets/appbar_quick_actions.dart';
 
 class MainAppbar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -10,7 +11,8 @@ class MainAppbar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       leading: Icon(iconData),
-      title: Text(title),
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      actions: const [AppbarQuickActions()],
     );
   }
 

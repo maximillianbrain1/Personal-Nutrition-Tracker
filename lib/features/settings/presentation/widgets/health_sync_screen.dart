@@ -1,3 +1,4 @@
+import 'package:opennutritracker/features/health_sync/wellness_repository.dart';
 import 'package:opennutritracker/features/health_sync/wellness_screen.dart';
 import 'dart:io' show Platform;
 
@@ -327,18 +328,6 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
                         : null,
                   ),
                 ),
-                Semantics(
-                  identifier: 'health-sync-wellness',
-                  child: ListTile(
-                    leading: const Icon(Icons.watch_outlined),
-                    title: Text(s.wellnessTitle),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const WellnessScreen(),
-                      ),
-                    ),
-                  ),
-                ),
                 _buildMultiplierSection(context, s, textTheme, canEdit),
                 Semantics(
                   identifier: 'health-sync-import-now',
@@ -356,6 +345,16 @@ class _HealthSyncScreenState extends State<HealthSyncScreen> {
                     onTap: _onImportNowPressed,
                   ),
                 ),
+                if (locator.isRegistered<WellnessRepository>())
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      Dimens.spacing16,
+                      Dimens.spacing16,
+                      Dimens.spacing16,
+                      Dimens.spacing8,
+                    ),
+                    child: WellnessControlsSection(embedded: true),
+                  ),
                 // Health Connect can send the user straight here to ask what
                 // the app wants their data for (#927), and the policy is the
                 // rest of that answer. Reachable from settings too, but a

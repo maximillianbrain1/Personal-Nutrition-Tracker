@@ -99,4 +99,26 @@ void main() {
       expect(AdaptiveEstimator.estimate(days, formulaPrior: 2500), isNotNull);
     },
   );
+  test(
+    'tolerates up to 4 skipped food days and 5+ weigh-ins with wider uncertainty',
+    () {
+      final full = AdaptiveEstimator.estimate(window(), formulaPrior: 2400)!;
+      final partialDays = List.generate(
+        14,
+        (i) => NutritionObservation(
+          DateTime(2026, 10, i + 1),
+          calories: i < 3 ? null : 2500,
+          weightKg: i.isEven ? 80.0 : null,
+          complete: i >= 3,
+        ),
+      );
+      final partial = AdaptiveEstimator.estimate(
+        partialDays,
+        formulaPrior: 2400,
+      );
+      expect(partial, isNotNull);
+      expect(partial!.completeDays, 11);
+      expect(partial.uncertainty95, greaterThan(full.uncertainty95));
+    },
+  );
 }

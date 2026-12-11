@@ -1,10 +1,15 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:uuid/uuid.dart';
+import 'package:logging/logging.dart';
+import 'package:opennutritracker/core/data/repository/config_repository.dart';
+import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/body_tracking/tracking_repository.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+import 'package:uuid/uuid.dart';
 
 String trackingName(S s, String name) => switch (name) {
   'waist' => s.trackingWaist,
@@ -36,6 +41,8 @@ class TrackingTile extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final repo = locator<TrackingRepository>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = isDark ? AppPalette.dark : AppPalette.light;
     return ListenableBuilder(
       listenable: repo,
       builder: (context, _) {
@@ -47,16 +54,24 @@ class TrackingTile extends StatelessWidget {
                   (day == null || DateUtils.isSameDay(r.date, day)),
             )
             .toList();
-        return Semantics(
+        final tile = Semantics(
           identifier: measurements
               ? 'profile-measurements'
               : 'diary-supplements',
           child: ListTile(
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: Dimens.spacing16,
+              vertical: Dimens.spacing4,
+            ),
             leading: Icon(
-              measurements ? Icons.straighten : Icons.medication_outlined,
+              measurements
+                  ? Icons.straighten_rounded
+                  : Icons.medication_outlined,
+              color: palette.textMuted,
             ),
             title: Text(
               measurements ? s.trackingMeasurements : s.trackingSupplements,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
             subtitle: logs.isEmpty
                 ? null
@@ -68,8 +83,13 @@ class TrackingTile extends StatelessWidget {
                               '${trackingName(s, e.name)} ${e.value} ${trackingUnit(s, e.unit)}',
                         )
                         .join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: Icon(
+              Icons.chevron_right_rounded,
+              color: palette.textMuted,
+            ),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => TrackingScreen(
@@ -80,6 +100,14 @@ class TrackingTile extends StatelessWidget {
               ),
             ),
           ),
+        );
+        if (measurements) return tile;
+        return Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: Dimens.spacing16,
+            vertical: Dimens.spacing4,
+          ),
+          child: AppCard(padding: EdgeInsets.zero, child: tile),
         );
       },
     );
@@ -101,11 +129,39 @@ class TrackingScreen extends StatefulWidget {
 }
 
 class _TrackingScreenState extends State<TrackingScreen> {
+  final _log = Logger('TrackingScreen');
   String metric = 'waist';
+  bool _usesImperialLength = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUnits();
+  }
+
+  Future<void> _loadUnits() async {
+    if (!locator.isRegistered<ConfigRepository>()) return;
+    try {
+      final cfg = await locator<ConfigRepository>().getConfig();
+      if (mounted) {
+        setState(() => _usesImperialLength = cfg.usesImperialHeightUnits);
+      }
+    } catch (err, stackTrace) {
+      _log.fine('Using metric default for body tracking', err, stackTrace);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = isDark ? AppPalette.dark : AppPalette.light;
+    final chartUnit = metric == 'bodyFat'
+        ? '%'
+        : (_usesImperialLength ? 'in' : 'cm');
+
     return Scaffold(
+      backgroundColor: palette.canvas,
       appBar: AppBar(
         title: Text(
           widget.measurements ? s.trackingMeasurements : s.trackingSupplements,
@@ -141,6 +197,8 @@ class _TrackingScreenState extends State<TrackingScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
               children: [
+                if (!widget.measurements)
+                  _buildSupplementQuickStack(context, palette, s),
                 if (widget.measurements) ...[
                   Semantics(
                     identifier: 'tracking-chart-metric',
@@ -165,28 +223,20 @@ class _TrackingScreenState extends State<TrackingScreen> {
                     )
                   else
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 24),
-                      child: SizedBox(
-                        height: 180,
-                        child: Semantics(
-                          label:
-                              '${trackingName(s, metric)}, ${metric == 'bodyFat' ? '%' : 'cm'}',
-                          child: LineChart(
-                            LineChartData(
-                              lineBarsData: [
-                                LineChartBarData(
-                                  spots: [
-                                    for (final r in trend)
-                                      FlSpot(
-                                        r.date.millisecondsSinceEpoch /
-                                            86400000,
-                                        r.canonicalValue,
-                                      ),
-                                  ],
-                                  isCurved: false,
-                                ),
-                              ],
-                              titlesData: const FlTitlesData(show: false),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: Dimens.spacing12,
+                      ),
+                      child: AppCard(
+                        padding: const EdgeInsets.fromLTRB(8, 16, 16, 12),
+                        child: SizedBox(
+                          height: 200,
+                          child: Semantics(
+                            label: '${trackingName(s, metric)}, $chartUnit',
+                            child: _buildMeasurementChart(
+                              context,
+                              palette,
+                              trend,
+                              chartUnit,
                             ),
                           ),
                         ),
@@ -199,49 +249,81 @@ class _TrackingScreenState extends State<TrackingScreen> {
                     child: Text(s.trackingEmpty),
                   ),
                 for (final record in records)
-                  Card(
-                    child: ListTile(
-                      title: Text(trackingName(s, record.name)),
-                      subtitle: Text(
-                        '${DateFormat.yMd().add_Hm().format(record.date)}\n${record.value} ${trackingUnit(s, record.unit)}',
-                      ),
-                      isThreeLine: true,
-                      onTap: () => _edit(record),
-                      trailing: Semantics(
-                        identifier: 'tracking-delete',
-                        child: IconButton(
-                          tooltip: s.trainingDelete,
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () async {
-                            final profile =
-                                widget.repository.db.activeProfileId;
-                            final confirmed = await showDialog<bool>(
-                              context: context,
-                              builder: (c) => AlertDialog(
-                                title: Text(s.trainingDelete),
-                                content: Text(
-                                  '${trackingName(s, record.name)} ${record.value} ${trackingUnit(s, record.unit)}',
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: Dimens.spacing8),
+                    child: AppCard(
+                      padding: EdgeInsets.zero,
+                      child: ListTile(
+                        title: Text(trackingName(s, record.name)),
+                        subtitle: Text(
+                          '${DateFormat.yMd().add_Hm().format(record.date)} · '
+                          '${record.value} ${trackingUnit(s, record.unit)}',
+                        ),
+                        onTap: () => _edit(record),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (!widget.measurements)
+                              IconButton(
+                                tooltip: 'Pin to Quick Stack',
+                                icon: const Icon(
+                                  Icons.push_pin_outlined,
+                                  size: 20,
                                 ),
-                                actions: [
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(c, false),
-                                    child: Text(s.scannerManualEntryCancel),
-                                  ),
-                                  TextButton(
-                                    onPressed: () => Navigator.pop(c, true),
-                                    child: Text(s.trainingDelete),
-                                  ),
-                                ],
+                                onPressed: () => widget.repository
+                                    .addSupplementPreset(
+                                      SupplementPreset(
+                                        name: record.name,
+                                        value: record.value,
+                                        unit: record.unit,
+                                      ),
+                                    ),
                               ),
-                            );
-                            if (confirmed == true &&
-                                profile ==
-                                    widget.repository.db.activeProfileId) {
-                              await _write(
-                                () => widget.repository.delete(record.id),
-                              );
-                            }
-                          },
+                            Semantics(
+                              identifier: 'tracking-delete',
+                              child: IconButton(
+                                tooltip: s.trainingDelete,
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: () async {
+                                  final profile =
+                                      widget.repository.db.activeProfileId;
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (c) => AlertDialog(
+                                      title: Text(s.trainingDelete),
+                                      content: Text(
+                                        '${trackingName(s, record.name)} ${record.value} ${trackingUnit(s, record.unit)}',
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(c, false),
+                                          child: Text(
+                                            s.scannerManualEntryCancel,
+                                          ),
+                                        ),
+                                        TextButton(
+                                          onPressed: () =>
+                                              Navigator.pop(c, true),
+                                          child: Text(s.trainingDelete),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirmed == true &&
+                                      profile ==
+                                          widget
+                                              .repository
+                                              .db
+                                              .activeProfileId) {
+                                    await _write(
+                                      () => widget.repository.delete(record.id),
+                                    );
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -254,10 +336,179 @@ class _TrackingScreenState extends State<TrackingScreen> {
     );
   }
 
+  Widget _buildSupplementQuickStack(
+    BuildContext context,
+    AppPalette palette,
+    S s,
+  ) {
+    final presets = widget.repository.supplementPresets;
+    if (presets.isEmpty) return const SizedBox.shrink();
+    final targetDate = _timestampOnDay(widget.day);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Dimens.spacing16),
+      child: AppCard(
+        padding: const EdgeInsets.all(Dimens.spacing12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '1-Tap Daily Stack',
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Semantics(
+                  identifier: 'tracking-log-all-presets',
+                  child: TextButton.icon(
+                    onPressed: () => _write(
+                      () => widget.repository.logAllPresets(at: targetDate),
+                    ),
+                    icon: const Icon(Icons.done_all_rounded, size: 18),
+                    label: const Text('Log stack'),
+                  ),
+                ),
+              ],
+            ),
+            Wrap(
+              spacing: Dimens.spacing8,
+              runSpacing: Dimens.spacing4,
+              children: [
+                for (final preset in presets)
+                  ActionChip(
+                    avatar: const Icon(Icons.add_rounded, size: 16),
+                    label: Text(
+                      '${trackingName(s, preset.name)} ${preset.value.toStringAsFixed(preset.value == preset.value.roundToDouble() ? 0 : 1)} ${trackingUnit(s, preset.unit)}',
+                    ),
+                    onPressed: () => _write(
+                      () => widget.repository.logPreset(preset, at: targetDate),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  DateTime _timestampOnDay(DateTime? target) {
+    final now = DateTime.now();
+    if (target == null) return now;
+    return DateTime(
+      target.year,
+      target.month,
+      target.day,
+      now.hour,
+      now.minute,
+    );
+  }
+
+  Widget _buildMeasurementChart(
+    BuildContext context,
+    AppPalette palette,
+    List<TrackingRecord> trend,
+    String unit,
+  ) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final spots = <FlSpot>[
+      for (var i = 0; i < trend.length; i++)
+        FlSpot(
+          i.toDouble(),
+          double.parse(
+            trend[i]
+                .displayValue(preferInches: _usesImperialLength)
+                .toStringAsFixed(1),
+          ),
+        ),
+    ];
+    return LineChart(
+      LineChartData(
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: false,
+          getDrawingHorizontalLine: (_) =>
+              FlLine(color: palette.border, strokeWidth: 0.8),
+        ),
+        borderData: FlBorderData(show: false),
+        lineTouchData: LineTouchData(
+          touchTooltipData: LineTouchTooltipData(
+            getTooltipItems: (touchedSpots) => [
+              for (final s in touchedSpots)
+                LineTooltipItem(
+                  '${DateFormat.yMMMd().format(trend[s.spotIndex].date)}\n'
+                  '${s.y.toStringAsFixed(1)} $unit',
+                  TextStyle(
+                    color: Theme.of(context).colorScheme.onInverseSurface,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        titlesData: FlTitlesData(
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 46,
+              getTitlesWidget: (v, _) => Text(
+                '${v.toStringAsFixed(0)} $unit',
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              interval: (trend.length / 4).ceilToDouble().clamp(1, 30),
+              getTitlesWidget: (v, _) {
+                final idx = v.round();
+                if (idx < 0 || idx >= trend.length) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    DateFormat.Md().format(trend[idx].date),
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: true,
+            color: primary,
+            barWidth: 2.5,
+            dotData: const FlDotData(show: true),
+            belowBarData: BarAreaData(
+              show: true,
+              color: primary.withValues(alpha: 0.12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _write(Future<void> Function() action) async {
     try {
       await action();
-    } catch (_) {
+    } catch (err, stackTrace) {
+      _log.warning('Body tracking write failed', err, stackTrace);
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -274,6 +525,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
         measurements: widget.measurements,
         existing: existing,
         day: widget.day,
+        preferInches: _usesImperialLength,
       ),
     );
     if (record != null && profile == widget.repository.db.activeProfileId) {
@@ -286,23 +538,46 @@ class _EntryDialog extends StatefulWidget {
   final bool measurements;
   final TrackingRecord? existing;
   final DateTime? day;
-  const _EntryDialog({required this.measurements, this.existing, this.day});
+  final bool preferInches;
+  const _EntryDialog({
+    required this.measurements,
+    required this.preferInches,
+    this.existing,
+    this.day,
+  });
   @override
   State<_EntryDialog> createState() => _EntryDialogState();
 }
 
 class _EntryDialogState extends State<_EntryDialog> {
-  late String name =
-      widget.existing?.name ?? (widget.measurements ? 'waist' : 'creatine');
+  late final bool _initialIsCustomSupplement =
+      !widget.measurements &&
+      widget.existing != null &&
+      !['creatine', 'caffeine'].contains(widget.existing!.name);
+  late String name = _initialIsCustomSupplement
+      ? 'custom'
+      : (widget.existing?.name ?? (widget.measurements ? 'waist' : 'creatine'));
   late String unit =
-      widget.existing?.unit ?? (widget.measurements ? 'cm' : 'g');
-  late DateTime date = widget.existing?.date ?? widget.day ?? DateTime.now();
+      widget.existing?.unit ??
+      (widget.measurements ? (widget.preferInches ? 'in' : 'cm') : 'g');
+  late DateTime date = _initialTimestamp();
   late final quantity = TextEditingController(
     text: widget.existing?.value.toString() ?? '',
   );
-  late final custom = TextEditingController(text: widget.existing?.name ?? '');
-  bool customMode = false;
+  late final custom = TextEditingController(
+    text: _initialIsCustomSupplement ? widget.existing!.name : '',
+  );
+  late bool customMode = _initialIsCustomSupplement;
   String? error;
+
+  DateTime _initialTimestamp() {
+    if (widget.existing != null) return widget.existing!.date;
+    final now = DateTime.now();
+    final d = widget.day;
+    if (d == null) return now;
+    return DateTime(d.year, d.month, d.day, now.hour, now.minute);
+  }
+
   @override
   void dispose() {
     quantity.dispose();
@@ -315,13 +590,7 @@ class _EntryDialogState extends State<_EntryDialog> {
     final s = S.of(context);
     final names = widget.measurements
         ? TrackingRecord.measurements
-        : [
-            'creatine',
-            'caffeine',
-            'custom',
-            if (!['creatine', 'caffeine'].contains(name) && name != 'custom')
-              name,
-          ];
+        : ['creatine', 'caffeine', 'custom'];
     final units = widget.measurements
         ? (name == 'bodyFat' ? ['%'] : ['cm', 'in'])
         : ['g', 'mg', 'mcg', 'mL', 'tablet', 'capsule', 'serving'];
@@ -354,11 +623,25 @@ class _EntryDialogState extends State<_EntryDialog> {
                     name = v!;
                     customMode = name == 'custom';
                     if (widget.measurements) {
-                      unit = name == 'bodyFat' ? '%' : 'cm';
+                      unit = name == 'bodyFat'
+                          ? '%'
+                          : (widget.preferInches ? 'in' : 'cm');
                     } else if (name == 'caffeine') {
                       unit = 'mg';
+                    } else if (name == 'creatine') {
+                      unit = 'g';
                     }
                   }),
+                ),
+              ),
+              Semantics(
+                identifier: 'tracking-quantity',
+                child: TextField(
+                  controller: quantity,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: InputDecoration(labelText: s.quantityLabel),
                 ),
               ),
               if (customMode)
@@ -371,16 +654,6 @@ class _EntryDialogState extends State<_EntryDialog> {
                   ),
                 ),
               Semantics(
-                identifier: 'tracking-quantity',
-                child: TextField(
-                  controller: quantity,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  decoration: InputDecoration(labelText: s.quantityLabel),
-                ),
-              ),
-              Semantics(
                 identifier: 'tracking-unit',
                 child: DropdownButtonFormField<String>(
                   key: ValueKey('$name:$unit'),
@@ -388,35 +661,71 @@ class _EntryDialogState extends State<_EntryDialog> {
                   isExpanded: true,
                   decoration: InputDecoration(labelText: s.unitLabel),
                   items: units
-                      .map((u) => DropdownMenuItem(value: u, child: Text(trackingUnit(s, u))))
+                      .map(
+                        (u) => DropdownMenuItem(
+                          value: u,
+                          child: Text(trackingUnit(s, u)),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) => setState(() => unit = v!),
                 ),
               ),
-              Semantics(
-                identifier: 'tracking-date',
-                child: TextButton(
-                  onPressed: () async {
-                    final selected = await showDatePicker(
-                      context: context,
-                      initialDate: date,
-                      firstDate: DateTime(1900),
-                      lastDate: DateTime.now(),
-                    );
-                    if (selected != null) {
-                      setState(
-                        () => date = DateTime(
-                          selected.year,
-                          selected.month,
-                          selected.day,
-                          date.hour,
-                          date.minute,
-                        ),
-                      );
-                    }
-                  },
-                  child: Text(DateFormat.yMd().format(date)),
-                ),
+              Wrap(
+                spacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  Semantics(
+                    identifier: 'tracking-date',
+                    child: TextButton.icon(
+                      onPressed: () async {
+                        final selected = await showDatePicker(
+                          context: context,
+                          initialDate: date,
+                          firstDate: DateTime(1900),
+                          lastDate: DateTime.now().add(const Duration(days: 1)),
+                        );
+                        if (selected != null) {
+                          setState(
+                            () => date = DateTime(
+                              selected.year,
+                              selected.month,
+                              selected.day,
+                              date.hour,
+                              date.minute,
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.calendar_today_rounded, size: 16),
+                      label: Text(DateFormat.yMd().format(date)),
+                    ),
+                  ),
+                  Semantics(
+                    identifier: 'tracking-time',
+                    child: TextButton.icon(
+                      onPressed: () async {
+                        final picked = await showTimePicker(
+                          context: context,
+                          initialTime: TimeOfDay.fromDateTime(date),
+                        );
+                        if (picked != null) {
+                          setState(
+                            () => date = DateTime(
+                              date.year,
+                              date.month,
+                              date.day,
+                              picked.hour,
+                              picked.minute,
+                            ),
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.access_time_rounded, size: 16),
+                      label: Text(DateFormat.Hm().format(date)),
+                    ),
+                  ),
+                ],
               ),
               if (error != null)
                 Text(

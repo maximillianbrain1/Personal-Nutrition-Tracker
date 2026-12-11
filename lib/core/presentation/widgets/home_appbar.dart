@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:opennutritracker/core/presentation/widgets/appbar_quick_actions.dart';
 import 'package:opennutritracker/core/presentation/widgets/dynamic_ont_logo.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
@@ -16,8 +17,8 @@ class HomeAppbar extends StatelessWidget implements PreferredSizeWidget {
               text: TextSpan(
                 text: S.of(context).appTitle,
                 style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurface,
-                    ),
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -25,6 +26,7 @@ class HomeAppbar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
+      actions: const [AppbarQuickActions()],
     );
   }
 

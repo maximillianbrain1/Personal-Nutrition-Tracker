@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 class NotificationService {
   static const int _dailyReminderId = 0;
   static const int _fastingCompleteId = 1;
+  static const int _restTimerCompleteId = 2;
   // Channel IDs are stable, locale-independent handles the OS keys each
   // channel by — they must never be translated. The user-facing channel
   // name and description are passed in localized by the caller (see
@@ -15,6 +16,7 @@ class NotificationService {
   // the system notification settings.
   static const String _channelId = 'daily_reminder';
   static const String _fastingChannelId = 'fasting_complete';
+  static const String _restTimerChannelId = 'workout_rest_timer';
 
   final _log = Logger('NotificationService');
   final FlutterLocalNotificationsPlugin _plugin =
@@ -166,6 +168,48 @@ class NotificationService {
     await _ensureInitialized();
     await _plugin.cancel(id: _fastingCompleteId);
     _log.fine('Fasting-complete notification cancelled');
+  }
+
+  /// Schedules a one-shot notification when an active workout rest timer ends.
+  Future<void> scheduleRestTimerComplete({
+    required DateTime when,
+    required String title,
+    required String body,
+  }) async {
+    if (!when.isAfter(DateTime.now())) return;
+    await _ensureInitialized();
+    await _plugin.cancel(id: _restTimerCompleteId);
+
+    final scheduled = tz.TZDateTime.from(when, tz.local);
+    const androidDetails = AndroidNotificationDetails(
+      _restTimerChannelId,
+      'Workout Rest Timer',
+      channelDescription: 'Alerts when a workout rest timer finishes',
+      importance: Importance.high,
+      priority: Priority.high,
+    );
+    const iosDetails = DarwinNotificationDetails();
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    await _plugin.zonedSchedule(
+      id: _restTimerCompleteId,
+      title: title,
+      body: body,
+      scheduledDate: scheduled,
+      notificationDetails: details,
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+    _log.fine('Rest-timer notification scheduled for $scheduled');
+  }
+
+  /// Cancels any pending workout rest-timer notification.
+  Future<void> cancelRestTimerComplete() async {
+    await _ensureInitialized();
+    await _plugin.cancel(id: _restTimerCompleteId);
+    _log.fine('Rest-timer notification cancelled');
   }
 
   /// Cancels every notification this app has scheduled.

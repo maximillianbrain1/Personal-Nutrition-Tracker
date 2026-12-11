@@ -1,34 +1,87 @@
-import 'package:opennutritracker/core/data/dbo/tracked_day_dbo.dart';
-import 'package:opennutritracker/core/utils/calc/macro_calc.dart';
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
-import 'package:opennutritracker/core/utils/hive_db_provider.dart';
+import 'package:opennutritracker/core/data/dbo/tracked_day_dbo.dart';
+import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
 import 'package:opennutritracker/core/domain/entity/user_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/get_weight_log_usecase.dart';
-import 'package:opennutritracker/core/data/repository/config_repository.dart';
-import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/calc/calorie_goal_calc.dart';
+import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
+import 'package:opennutritracker/core/utils/calc/macro_calc.dart';
+import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'adaptive_estimator.dart';
+
+class AdaptiveDayStatus {
+  final DateTime day;
+  final double? calories;
+  final double? weightKg;
+  final bool confirmed;
+  final bool editedSinceConfirm;
+  final bool canConfirm;
+
+  const AdaptiveDayStatus({
+    required this.day,
+    required this.calories,
+    required this.weightKg,
+    required this.confirmed,
+    required this.editedSinceConfirm,
+    required this.canConfirm,
+  });
+}
+
+class AdaptiveReadiness {
+  final List<AdaptiveDayStatus> days;
+  final int confirmedFoodDays;
+  final int confirmableUnconfirmedDays;
+  final int weightDays;
+  final bool autoIncludeLoggedDays;
+
+  const AdaptiveReadiness({
+    required this.days,
+    required this.confirmedFoodDays,
+    required this.confirmableUnconfirmedDays,
+    required this.weightDays,
+    required this.autoIncludeLoggedDays,
+  });
+
+  int get requiredFoodDays => AdaptiveEstimator.minCompleteDays;
+  int get requiredWeightDays => AdaptiveEstimator.minWeightDays;
+}
 
 /// Metadata shares the encrypted TrackingBox under a reserved key, excluded
 /// from measurement records. Every read resolves the current profile's box.
 class AdaptiveRepository extends ChangeNotifier {
+  static const double autoIncludeMinKcal = 600.0;
+
   final HiveDBProvider db;
   final ConfigRepository config;
   final GetWeightLogUsecase weights;
   AdaptiveRepository(this.db, this.config, this.weights) {
     db.addListener(notifyListeners);
   }
+
   Map<String, dynamic> get state => Map<String, dynamic>.from(
     jsonDecode(db.trackingBox.get('@adaptive', defaultValue: '{}')!) as Map,
   );
+
+  bool get autoIncludeLoggedDays => state['autoInclude'] == true;
+
   String key(DateTime d) => '${d.year}-${d.month}-${d.day}';
+
   Future<void> _save(Map<String, dynamic> data) async {
     final box = db.trackingBox;
     await box.put('@adaptive', jsonEncode(data));
     notifyListeners();
+  }
+
+  Future<void> setAutoIncludeLoggedDays(bool enabled) async {
+    final profile = db.activeProfileId;
+    final box = db.trackingBox;
+    if (profile != db.activeProfileId || !box.isOpen) return;
+    final data = state;
+    data['autoInclude'] = enabled;
+    await _save(data);
   }
 
   Future<List<IntakeEntity>> _foods(DateTime day) async {
@@ -46,6 +99,15 @@ class AdaptiveRepository extends ChangeNotifier {
         )
         .toList();
   }
+
+  bool _hasValidFoods(List<IntakeEntity> foods) =>
+      foods.isNotEmpty &&
+      !foods.any(
+        (e) =>
+            e.meal.nutriments.energyPerUnit == null ||
+            !e.totalKcal.isFinite ||
+            e.totalKcal < 0,
+      );
 
   String fingerprint(List<IntakeEntity> foods) {
     final items = foods.toList()..sort((a, b) => a.id.compareTo(b.id));
@@ -69,9 +131,31 @@ class AdaptiveRepository extends ChangeNotifier {
         .toString();
   }
 
-  Future<bool> isComplete(DateTime day) async =>
-      (state['complete'] as Map? ?? {})[key(day)] ==
-      fingerprint(await _foods(day));
+  Future<bool> isComplete(DateTime day) async {
+    final s = state;
+    final k = key(day);
+    final skipped = (s['skipped'] as Map? ?? {})[k] == true;
+    if (skipped) return false;
+    final foods = await _foods(day);
+    final storedHash = (s['complete'] as Map? ?? {})[k];
+    if (storedHash == fingerprint(foods)) return true;
+    if (s['autoInclude'] == true &&
+        storedHash == null &&
+        _hasValidFoods(foods)) {
+      final kcal = foods.fold<double>(0, (sum, e) => sum + e.totalKcal);
+      return kcal >= autoIncludeMinKcal;
+    }
+    return false;
+  }
+
+  Future<bool> wasEditedSinceConfirmation(DateTime day) async {
+    final s = state;
+    final storedHash = (s['complete'] as Map? ?? {})[key(day)];
+    if (storedHash == null) return false;
+    final foods = await _foods(day);
+    return foods.isNotEmpty && storedHash != fingerprint(foods);
+  }
+
   Future<void> confirm(DateTime day, bool complete) async {
     final profile = db.activeProfileId;
     final box = db.trackingBox;
@@ -79,22 +163,134 @@ class AdaptiveRepository extends ChangeNotifier {
     if (profile != db.activeProfileId || !box.isOpen) return;
     final data = state;
     final days = Map<String, dynamic>.from(data['complete'] as Map? ?? {});
+    final skipped = Map<String, dynamic>.from(data['skipped'] as Map? ?? {});
+    final k = key(day);
     if (complete) {
-      if (foods.isEmpty ||
-          foods.any(
-            (e) =>
-                e.meal.nutriments.energyPerUnit == null ||
-                !e.totalKcal.isFinite ||
-                e.totalKcal < 0,
-          )) {
+      if (!_hasValidFoods(foods)) {
         throw const FormatException('Incomplete nutrition');
       }
-      days[key(day)] = fingerprint(foods);
+      days[k] = fingerprint(foods);
+      skipped.remove(k);
     } else {
-      days.remove(key(day));
+      days.remove(k);
+      if (data['autoInclude'] == true) {
+        skipped[k] = true;
+      } else {
+        skipped.remove(k);
+      }
     }
     data['complete'] = days;
+    data['skipped'] = skipped;
     await _save(data);
+  }
+
+  /// Confirms all valid logged days in the last 14 days in a single tap.
+  Future<int> confirmAllValidRecentDays({DateTime? now}) async {
+    final profile = db.activeProfileId;
+    final box = db.trackingBox;
+    final c = await config.getConfig();
+    final today = DayBoundaryCalc.logicalDayOfMinutes(
+      now ?? DateTime.now(),
+      DayBoundaryCalc.totalMinutesOf(
+        c.dayStartOffsetHours,
+        c.dayStartOffsetMinutes,
+      ),
+    );
+    if (profile != db.activeProfileId || !box.isOpen) return 0;
+    final data = state;
+    final days = Map<String, dynamic>.from(data['complete'] as Map? ?? {});
+    final skipped = Map<String, dynamic>.from(data['skipped'] as Map? ?? {});
+    var added = 0;
+    for (var i = 14; i >= 1; i--) {
+      final day = DateTime(today.year, today.month, today.day - i);
+      final k = key(day);
+      if (skipped[k] == true) continue;
+      final foods = await _foods(day);
+      if (_hasValidFoods(foods)) {
+        final totalKcal = foods.fold<double>(0, (sum, e) => sum + e.totalKcal);
+        if (totalKcal > 0) {
+          final hash = fingerprint(foods);
+          if (days[k] != hash) {
+            days[k] = hash;
+            added++;
+          }
+        }
+      }
+    }
+    if (added > 0) {
+      data['complete'] = days;
+      await _save(data);
+    }
+    return added;
+  }
+
+  Future<AdaptiveReadiness> readiness({DateTime? now}) async {
+    final c = await config.getConfig();
+    final today = DayBoundaryCalc.logicalDayOfMinutes(
+      now ?? DateTime.now(),
+      DayBoundaryCalc.totalMinutesOf(
+        c.dayStartOffsetHours,
+        c.dayStartOffsetMinutes,
+      ),
+    );
+    final logs = await weights.getAllEntries();
+    final s = state;
+    final completeMap = s['complete'] as Map? ?? {};
+    final skippedMap = s['skipped'] as Map? ?? {};
+    final autoInc = s['autoInclude'] == true;
+    final statuses = <AdaptiveDayStatus>[];
+    var confirmedCount = 0;
+    var confirmableUnconfirmed = 0;
+    var weightCount = 0;
+
+    for (var i = 14; i >= 1; i--) {
+      final day = DateTime(today.year, today.month, today.day - i);
+      final k = key(day);
+      final foods = await _foods(day);
+      final valid = _hasValidFoods(foods);
+      final kcal = valid
+          ? foods.fold<double>(0, (sum, e) => sum + e.totalKcal)
+          : null;
+      final hash = fingerprint(foods);
+      final storedHash = completeMap[k];
+      final isSkipped = skippedMap[k] == true;
+      final isConfirmed =
+          !isSkipped &&
+          (storedHash == hash ||
+              (autoInc &&
+                  storedHash == null &&
+                  kcal != null &&
+                  kcal >= autoIncludeMinKcal));
+      final edited = storedHash != null && valid && storedHash != hash;
+      final canConfirm = !isConfirmed && valid && (kcal ?? 0) > 0;
+      final weight = logs
+          .where((e) => key(e.date) == k)
+          .firstOrNull
+          ?.weightKg;
+
+      if (isConfirmed) confirmedCount++;
+      if (canConfirm) confirmableUnconfirmed++;
+      if (weight != null) weightCount++;
+
+      statuses.add(
+        AdaptiveDayStatus(
+          day: day,
+          calories: kcal,
+          weightKg: weight,
+          confirmed: isConfirmed,
+          editedSinceConfirm: edited,
+          canConfirm: canConfirm,
+        ),
+      );
+    }
+
+    return AdaptiveReadiness(
+      days: statuses,
+      confirmedFoodDays: confirmedCount,
+      confirmableUnconfirmedDays: confirmableUnconfirmed,
+      weightDays: weightCount,
+      autoIncludeLoggedDays: autoInc,
+    );
   }
 
   static String goalSignature(UserEntity user, double? manual) => jsonEncode([
@@ -104,6 +300,7 @@ class AdaptiveRepository extends ChangeNotifier {
     user.caloriesTaperEnabled,
     manual,
   ]);
+
   double? activeTarget(UserEntity user, double? manual, {DateTime? now}) {
     final s = state;
     final at = DateTime.tryParse(s['appliedAt'] as String? ?? '');
@@ -135,28 +332,41 @@ class AdaptiveRepository extends ChangeNotifier {
       ),
     );
     final logs = await weights.getAllEntries();
+    final s = state;
+    final completeMap = s['complete'] as Map? ?? {};
+    final skippedMap = s['skipped'] as Map? ?? {};
+    final autoInc = s['autoInclude'] == true;
     final observations = <NutritionObservation>[];
     final evidence = <String>[];
     for (var i = 14; i >= 1; i--) {
       final day = DateTime(today.year, today.month, today.day - i);
+      final k = key(day);
       final foods = await _foods(day);
       final hash = fingerprint(foods);
-      evidence.add('${key(day)}:$hash');
+      evidence.add('$k:$hash');
       final weight = logs
-          .where((e) => key(e.date) == key(day))
+          .where((e) => key(e.date) == k)
           .firstOrNull
           ?.weightKg;
       evidence.add('weight:$weight');
+      final valid = _hasValidFoods(foods);
+      final kcal = valid
+          ? foods.fold<double>(0, (sum, e) => sum + e.totalKcal)
+          : null;
+      final storedHash = completeMap[k];
+      final complete =
+          skippedMap[k] != true &&
+          (storedHash == hash ||
+              (autoInc &&
+                  storedHash == null &&
+                  kcal != null &&
+                  kcal >= autoIncludeMinKcal));
       observations.add(
         NutritionObservation(
           day,
-          calories:
-              foods.isEmpty ||
-                  foods.any((e) => e.meal.nutriments.energyPerUnit == null)
-              ? null
-              : foods.fold<double>(0, (sum, e) => sum + e.totalKcal),
+          calories: kcal,
           weightKg: weight,
-          complete: (state['complete'] as Map? ?? {})[key(day)] == hash,
+          complete: complete,
         ),
       );
     }

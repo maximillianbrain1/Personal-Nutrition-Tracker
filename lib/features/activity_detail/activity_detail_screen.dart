@@ -44,6 +44,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
 
   late double totalQuantity;
   late double totalKcal;
+  bool _initialDefaultApplied = false;
 
   @override
   void initState() {
@@ -51,7 +52,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     quantityTextController = TextEditingController();
     quantityTextController.text = "0";
     quantityTextController.addListener(_onQuantityChanged);
-    totalQuantity = 0; // TODO change to 60
+    totalQuantity = 0;
     totalKcal = 0;
     super.initState();
   }
@@ -70,6 +71,7 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
   void dispose() {
     quantityTextController.removeListener(_onQuantityChanged);
     quantityTextController.dispose();
+    _activityDetailBloc.close();
     super.dispose();
   }
 
@@ -80,8 +82,27 @@ class _ActivityDetailScreenState extends State<ActivityDetailScreen> {
     return SafeArea(
       child: Scaffold(
         backgroundColor: palette.canvas,
-        body: BlocBuilder<ActivityDetailBloc, ActivityDetailState>(
+        body: BlocConsumer<ActivityDetailBloc, ActivityDetailState>(
           bloc: _activityDetailBloc,
+          listener: (context, state) {
+            if (state is ActivityDetailLoadedState && !_initialDefaultApplied) {
+              _initialDefaultApplied = true;
+              final defaultQty = state.quantityMin.toDouble();
+              setState(() {
+                totalQuantity = defaultQty;
+                totalKcal = state.totalKcalBurned;
+              });
+              final defaultText = activityEntity.isCustom
+                  ? ''
+                  : state.quantityMin.toString();
+              if (quantityTextController.text == '0' &&
+                  defaultText != quantityTextController.text) {
+                quantityTextController.removeListener(_onQuantityChanged);
+                quantityTextController.text = defaultText;
+                quantityTextController.addListener(_onQuantityChanged);
+              }
+            }
+          },
           builder: (context, state) {
             if (state is ActivityDetailInitial) {
               _activityDetailBloc.add(LoadActivityDetailEvent(activityEntity));

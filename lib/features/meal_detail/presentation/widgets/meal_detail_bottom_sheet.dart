@@ -13,11 +13,14 @@ import 'package:opennutritracker/core/utils/serving_label_localizer.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/navigation_predicates.dart';
 import 'package:opennutritracker/features/add_meal/domain/entity/meal_entity.dart';
+import 'package:opennutritracker/features/depth_capture/portion_size_screen.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/calendar_day_bloc.dart';
 import 'package:opennutritracker/features/diary/presentation/bloc/diary_bloc.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
+import 'package:opennutritracker/features/household/presentation/household_serving_screen.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/bloc/meal_detail_bloc.dart';
 import 'package:opennutritracker/features/meal_detail/util/meal_quantity_converter.dart';
+import 'package:opennutritracker/features/smart_scale/domain/scale_quantity_policy.dart';
 import 'package:opennutritracker/features/smart_scale/presentation/widgets/meal_scale_control.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
@@ -33,6 +36,9 @@ class MealDetailBottomSheet extends StatefulWidget {
   final Function(String?, String?) onQuantityOrUnitChanged;
   final bool useScale;
   final bool showScale;
+  final bool reverseScaleMode;
+  final ValueChanged<bool>? onReverseScaleModeChanged;
+  final void Function(ScaleCapturedQuantity)? onScaleCaptured;
   final ValueChanged<bool> onScaleActiveChanged;
 
   const MealDetailBottomSheet({
@@ -46,6 +52,9 @@ class MealDetailBottomSheet extends StatefulWidget {
     required this.selectedUnit,
     required this.useScale,
     this.showScale = true,
+    this.reverseScaleMode = false,
+    this.onReverseScaleModeChanged,
+    this.onScaleCaptured,
     required this.onScaleActiveChanged,
   });
 
@@ -264,6 +273,10 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                           if (widget.showScale)
                             MealScaleControl(
                               active: widget.useScale,
+                              reverseMode: widget.reverseScaleMode,
+                              onReverseModeChanged:
+                                  widget.onReverseScaleModeChanged,
+                              onCapture: widget.onScaleCaptured,
                               onActiveChanged: widget.onScaleActiveChanged,
                             ),
                           if (exceedsRecipeBatch)
@@ -312,6 +325,73 @@ class _MealDetailBottomSheetState extends State<MealDetailBottomSheet> {
                                         );
                                       },
                                     ),
+                                  Semantics(
+                                    identifier: 'meal-detail-estimate-portion',
+                                    child: ActionChip(
+                                      avatar: const Icon(
+                                        Icons.straighten_rounded,
+                                        size: 16,
+                                      ),
+                                      label: Text(
+                                        S.of(context).portionSizeTitle,
+                                      ),
+                                      onPressed: () async {
+                                        final grams =
+                                            await Navigator.of(
+                                              context,
+                                            ).push<double>(
+                                              MaterialPageRoute<double>(
+                                                builder: (_) =>
+                                                    const PortionSizeScreen(),
+                                              ),
+                                            );
+                                        if (grams == null || !context.mounted) {
+                                          return;
+                                        }
+                                        final text = grams
+                                            .toStringAsFixed(1)
+                                            .replaceFirst('.0', '');
+                                        final targetUnit =
+                                            widget.product.isLiquid
+                                            ? UnitDropdownItem.ml.toString()
+                                            : UnitDropdownItem.g.toString();
+                                        widget.quantityTextController.text =
+                                            text;
+                                        widget.onQuantityOrUnitChanged(
+                                          text,
+                                          targetUnit,
+                                        );
+                                      },
+                                    ),
+                                  ),
+                                  Semantics(
+                                    identifier: 'meal-detail-serve-household',
+                                    child: ActionChip(
+                                      avatar: const Icon(
+                                        Icons.groups_rounded,
+                                        size: 16,
+                                      ),
+                                      label: Text(
+                                        S.of(context).householdServingTitle,
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).pushNamed(
+                                          NavigationOptions
+                                              .householdServingRoute,
+                                          arguments: HouseholdServingArguments(
+                                            meal: widget.product,
+                                            mealType: widget.intakeTypeEntity,
+                                            dateTime: widget.day,
+                                            batchWeightGrams:
+                                                widget.product.source ==
+                                                    MealSourceEntity.recipe
+                                                ? batchWeight
+                                                : null,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),

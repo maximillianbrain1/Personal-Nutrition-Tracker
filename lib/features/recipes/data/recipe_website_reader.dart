@@ -29,7 +29,13 @@ class RecipeWebsiteReader {
         throw const FormatException('Use an HTTPS recipe link');
       }
       final request = http.Request('GET', uri)..followRedirects = false;
-      request.headers['Accept'] = 'text/html,application/xhtml+xml';
+      request.headers['Accept'] =
+          'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
+      request.headers['Accept-Language'] = 'en-US,en;q=0.9';
+      request.headers['User-Agent'] =
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) '
+          'AppleWebKit/605.1.15 (KHTML, like Gecko) '
+          'Version/17.0 Safari/605.1.15';
       final response = await client.send(request);
       if ([301, 302, 303, 307, 308].contains(response.statusCode)) {
         final location = response.headers['location'];

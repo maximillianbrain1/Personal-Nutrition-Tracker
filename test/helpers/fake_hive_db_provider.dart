@@ -32,6 +32,7 @@ class FakeHiveDBProvider extends HiveDBProvider {
   final Box<String>? _trainingBox;
   final Box<String>? _wellnessBox;
   final Box<String>? _trackingBox;
+  final Box<String>? _householdDraftBox;
 
   /// The profile the injected boxes belong to.
   ///
@@ -59,6 +60,7 @@ class FakeHiveDBProvider extends HiveDBProvider {
     Box<String>? trainingBox,
     Box<String>? wellnessBox,
     Box<String>? trackingBox,
+    Box<String>? householdDraftBox,
   }) : _configBox = configBox,
        _appConfigBox = appConfigBox ?? configBox,
        _intakeBox = intakeBox,
@@ -73,7 +75,8 @@ class FakeHiveDBProvider extends HiveDBProvider {
        _fastingBox = fastingBox,
        _trainingBox = trainingBox,
        _wellnessBox = wellnessBox,
-       _trackingBox = trackingBox;
+       _trackingBox = trackingBox,
+       _householdDraftBox = householdDraftBox;
 
   T _require<T>(T? box) {
     if (box == null) {
@@ -113,4 +116,6 @@ class FakeHiveDBProvider extends HiveDBProvider {
   Box<String> get trackingBox => _require(_trackingBox);
   @override
   Box<String> get trainingBox => _require(_trainingBox);
+  @override
+  Box<String> get householdDraftBox => _require(_householdDraftBox);
 }

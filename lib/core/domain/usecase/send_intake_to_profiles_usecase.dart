@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:opennutritracker/core/data/data_source/config_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/intake_data_source.dart';
 import 'package:opennutritracker/core/data/data_source/tracked_day_data_source.dart';
@@ -18,9 +19,11 @@ import 'package:opennutritracker/core/domain/entity/profile_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/add_tracked_day_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_kcal_goal_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_macro_goal_usecase.dart';
+import 'package:opennutritracker/core/utils/calc/day_boundary_calc.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
 import 'package:opennutritracker/core/utils/id_generator.dart';
 import 'package:opennutritracker/core/utils/scoped_hive_db_provider.dart';
+import 'package:opennutritracker/features/adaptive_nutrition/adaptive_repository.dart';
 
 class ProfileIntakeTarget {
   final ProfileEntity profile;
@@ -136,9 +139,20 @@ class SendIntakeToProfilesUsecase {
         await intakeRepository.getIntakeById(target.intake.id) != null;
     if (!existed) await intakeRepository.addIntake(target.intake);
 
-    final day = target.intake.dateTime;
+    final config = await configRepository.getConfig();
+    final offsetMinutes = config.dayStartOffsetTotalMinutes;
+    final day = DayBoundaryCalc.logicalDayOfMinutes(
+      target.intake.dateTime,
+      offsetMinutes,
+    );
     if (!await addTrackedDay.hasTrackedDay(day)) {
-      final kcalGoal = await getKcalGoal.getKcalGoal();
+      double kcalGoal = await getKcalGoal.getKcalGoal();
+      final learned = await _tryReadAdaptiveTarget(
+        provider: provider,
+        userRepository: userRepository,
+        manualAdjustment: config.userKcalAdjustment,
+      );
+      if (learned != null) kcalGoal = learned;
       await addTrackedDay.addNewTrackedDay(
         day,
         kcalGoal,
@@ -148,11 +162,16 @@ class SendIntakeToProfilesUsecase {
       );
     }
 
-    // Rebuild the summary from diary truth. This is safe to repeat and repairs
-    // the only meaningful partial-write boundary inside a profile.
+    // Rebuild the summary from diary truth, honouring the profile's logical
+    // day boundary. This is safe to repeat and repairs partial writes.
     final sameDay = (await intakeRepository.getAllIntakesDBO())
         .map(IntakeEntity.fromIntakeDBO)
-        .where((intake) => _sameCalendarDay(intake.dateTime, day));
+        .where(
+          (intake) => _sameCalendarDay(
+            DayBoundaryCalc.logicalDayOfMinutes(intake.dateTime, offsetMinutes),
+            day,
+          ),
+        );
     await trackedDayRepository.reconcileDayTracked(
       day,
       sameDay.fold(0, (sum, intake) => sum + intake.totalKcal),
@@ -171,6 +190,37 @@ class SendIntakeToProfilesUsecase {
 
   bool _sameCalendarDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+
+  Future<double?> _tryReadAdaptiveTarget({
+    required HiveDBProvider provider,
+    required UserRepository userRepository,
+    required double? manualAdjustment,
+  }) async {
+    try {
+      final raw = provider.trackingBox.get('@adaptive');
+      if (raw == null || raw.isEmpty) return null;
+      final s = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      final at = DateTime.tryParse(s['appliedAt'] as String? ?? '');
+      final target = s['target'];
+      final now = DateTime.now();
+      final user = await userRepository.getUserData();
+      if (s['enabled'] != true ||
+          at == null ||
+          now.isBefore(at) ||
+          now.difference(at) > const Duration(days: 14) ||
+          s['goal'] != AdaptiveRepository.goalSignature(user, manualAdjustment) ||
+          target is! num ||
+          !target.isFinite ||
+          target < 1000 ||
+          target > 6000) {
+        return null;
+      }
+      return target.toDouble();
+    } on Object {
+      // Scoped providers do not open TrackingBox unless running on active profile.
+      return null;
+    }
+  }
 
   Future<void> copyToProfiles(
     List<IntakeEntity> intakes,

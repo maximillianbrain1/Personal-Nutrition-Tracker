@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:opennutritracker/core/data/data_source/user_activity_data_source.dart';
@@ -38,8 +40,11 @@ void main() {
     registerHiveAdaptersOnce();
   });
 
+  late Directory tempHiveDir;
+
   setUp(() async {
-    Hive.init('.');
+    tempHiveDir = await Directory.systemTemp.createTemp('ont_update_activity_');
+    Hive.init(tempHiveDir.path);
     activityBox = await Hive.openBox<UserActivityDBO>(
       'update_activity_activity_test',
     );
@@ -66,6 +71,9 @@ void main() {
   tearDown(() async {
     await Hive.close();
     await Hive.deleteFromDisk();
+    if (await tempHiveDir.exists()) {
+      await tempHiveDir.delete(recursive: true);
+    }
   });
 
   Future<UserActivityEntity> storeActivity({

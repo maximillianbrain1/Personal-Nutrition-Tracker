@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_ce/hive.dart';
 import 'package:intl/intl.dart';
+import 'package:logging/logging.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:synchronized/synchronized.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/intake_entity.dart';
@@ -365,7 +368,8 @@ class NativeSurfaces extends ChangeNotifier with WidgetsBindingObserver {
       _lastPublish = now;
       error = null;
       notifyListeners();
-    } catch (_) {
+    } catch (e, stackTrace) {
+      Logger('NativeSurfaces').warning('Native surface publish failed', e, stackTrace);
       if (!_started) return;
       error = 'unavailable';
       notifyListeners();
@@ -396,13 +400,25 @@ class NativeSurfacesTile extends StatelessWidget {
   const NativeSurfacesTile({super.key});
   @override
   Widget build(BuildContext context) {
-    if (!locator.isRegistered<NativeSurfaces>()) return const SizedBox.shrink();
+    if (!Platform.isIOS || !locator.isRegistered<NativeSurfaces>()) {
+      return const SizedBox.shrink();
+    }
     final service = locator<NativeSurfaces>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final palette = isDark ? AppPalette.dark : AppPalette.light;
     return Semantics(
       identifier: 'profile-native-surfaces',
       child: ListTile(
-        leading: const Icon(Icons.widgets_outlined),
-        title: Text(S.of(context).nativeTitle),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: Dimens.spacing16,
+          vertical: Dimens.spacing4,
+        ),
+        leading: Icon(Icons.widgets_rounded, color: palette.textMuted),
+        title: Text(
+          S.of(context).nativeTitle,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        trailing: Icon(Icons.chevron_right_rounded, color: palette.textMuted),
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute<void>(

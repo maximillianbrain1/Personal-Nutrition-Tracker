@@ -46,6 +46,7 @@ class _Health extends Fake implements Health {
     required DateTime startTime,
     required DateTime endTime,
     List<RecordingMethod> recordingMethodsToFilter = const [],
+    Map<HealthDataType, HealthDataUnit>? preferredUnits,
   }) async {
     queried.addAll(types);
     return [];

@@ -8,6 +8,7 @@ import 'package:opennutritracker/features/add_meal/domain/usecase/run_ai_endpoin
 import 'package:opennutritracker/features/settings/presentation/widgets/ai_assist_dialog.dart';
 import 'package:opennutritracker/core/styles/accent_colors.dart';
 import 'package:opennutritracker/core/styles/dimens.dart';
+import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/core/utils/off_const.dart';
 import 'package:opennutritracker/core/utils/theme_mode_provider.dart';
 import 'package:opennutritracker/features/add_meal/data/dto/sp/sp_const.dart';
@@ -48,11 +49,8 @@ class OnboardingOtherOptionsPageBody extends StatefulWidget {
   /// would make the existing tests on this page need one registered, for a
   /// dependency none of them exercise.
   final AiCredentialStorage? aiCredentials;
-
-  /// Injected for the same reason and on the same terms as [aiCredentials]:
-  /// the dialog this row opens runs the setup check behind a save (#780), and
-  /// a test that does not exercise it should not have to register one.
   final AiEndpointProbeRunner? aiProbeRunner;
+  final bool showBreakscaleFeatures;
 
   const OnboardingOtherOptionsPageBody({
     super.key,
@@ -64,6 +62,7 @@ class OnboardingOtherOptionsPageBody extends StatefulWidget {
     required this.initialAccentColor,
     this.aiCredentials,
     this.aiProbeRunner,
+    this.showBreakscaleFeatures = false,
   });
 
   @override
@@ -333,11 +332,57 @@ class _OnboardingOtherOptionsPageBodyState
                 ),
               ],
             ),
+            ...?_buildBreakscaleFeaturesSection(context, s),
             ...?_buildAiAssistSection(context, s),
           ],
         ),
       ),
     );
+  }
+
+  List<Widget>? _buildBreakscaleFeaturesSection(BuildContext context, S s) {
+    if (!widget.showBreakscaleFeatures) return null;
+    return [
+      const SizedBox(height: Dimens.spacing24),
+      const SectionHeader(label: 'Kitchen Scale & Household'),
+      const SizedBox(height: Dimens.spacing12),
+      SectionGroup(
+        tiles: [
+          Semantics(
+            identifier: 'onboarding-smart-scale',
+            child: ListTile(
+              dense: true,
+              leading: const Icon(Icons.scale_rounded),
+              title: Text(
+                s.smartScaleTitle,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              subtitle: Text(s.settingsSmartScaleSubtitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(NavigationOptions.smartScaleRoute),
+            ),
+          ),
+          Semantics(
+            identifier: 'onboarding-household',
+            child: ListTile(
+              dense: true,
+              leading: const Icon(Icons.groups_rounded),
+              title: Text(
+                s.householdSettingsTitle,
+                style: Theme.of(context).textTheme.bodyLarge,
+              ),
+              subtitle: Text(s.householdSettingsSubtitle),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(NavigationOptions.householdSettingsRoute),
+            ),
+          ),
+        ],
+      ),
+    ];
   }
 
   /// Last on the page on purpose: it is the least likely of these to be

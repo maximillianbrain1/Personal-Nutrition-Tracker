@@ -88,4 +88,36 @@ class HouseholdNutrition {
       niacin: scale(nutrients.niacin100),
     );
   }
+
+  /// Computes how many grams of [nutrients] are needed to reach [targetKcal].
+  static double? gramsForTargetKcal(
+    MealNutrimentsEntity nutrients,
+    double targetKcal,
+  ) {
+    final per100 = nutrients.energyKcal100;
+    if (per100 == null ||
+        !per100.isFinite ||
+        per100 <= 0 ||
+        !targetKcal.isFinite ||
+        targetKcal <= 0) {
+      return null;
+    }
+    return double.parse((targetKcal * 100 / per100).toStringAsFixed(1));
+  }
+
+  /// Computes how many grams of [nutrients] are needed to reach [targetProteinG].
+  static double? gramsForTargetProtein(
+    MealNutrimentsEntity nutrients,
+    double targetProteinG,
+  ) {
+    final per100 = nutrients.proteins100;
+    if (per100 == null ||
+        !per100.isFinite ||
+        per100 <= 0 ||
+        !targetProteinG.isFinite ||
+        targetProteinG <= 0) {
+      return null;
+    }
+    return double.parse((targetProteinG * 100 / per100).toStringAsFixed(1));
+  }
 }

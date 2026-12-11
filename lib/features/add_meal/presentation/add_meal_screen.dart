@@ -40,6 +40,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
   late AddMealType _mealType;
   late DateTime _day;
 
+  late AddMealBloc _addMealBloc;
   late ProductsBloc _productsBloc;
   late FoodBloc _foodBloc;
   late RecentMealBloc _recentMealBloc;
@@ -51,6 +52,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
 
   @override
   void initState() {
+    _addMealBloc = locator<AddMealBloc>()..add(InitializeAddMealEvent());
     _productsBloc = locator<ProductsBloc>();
     _foodBloc = locator<FoodBloc>();
     _recentMealBloc = locator<RecentMealBloc>();
@@ -69,6 +71,10 @@ class _AddMealScreenState extends State<AddMealScreen> {
   @override
   void dispose() {
     _searchStringListener.dispose();
+    _addMealBloc.close();
+    _productsBloc.close();
+    _foodBloc.close();
+    _recentMealBloc.close();
     super.dispose();
   }
 
@@ -92,7 +98,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
             ),
           ),
           BlocBuilder<AddMealBloc, AddMealState>(
-            bloc: locator<AddMealBloc>()..add(InitializeAddMealEvent()),
+            bloc: _addMealBloc,
             builder: (BuildContext context, AddMealState state) {
               if (state is AddMealLoadedState) {
                 return Row(
@@ -375,6 +381,11 @@ class _AddMealScreenState extends State<AddMealScreen> {
                                 ? fs.usesImperialUnits
                                 : false);
                       return ListView.builder(
+                        padding: EdgeInsets.only(
+                          bottom:
+                              MediaQuery.viewInsetsOf(context).bottom +
+                              Dimens.spacing16,
+                        ),
                         itemCount: merged.length,
                         itemBuilder: (context, index) => MealItemCard(
                           day: _day,
@@ -411,6 +422,11 @@ class _AddMealScreenState extends State<AddMealScreen> {
                   }
                   return Flexible(
                     child: ListView.builder(
+                      padding: EdgeInsets.only(
+                        bottom:
+                            MediaQuery.viewInsetsOf(context).bottom +
+                            Dimens.spacing16,
+                      ),
                       itemCount:
                           state.products.length +
                           (state.remoteSourceEmpty ? 1 : 0),
@@ -459,6 +475,11 @@ class _AddMealScreenState extends State<AddMealScreen> {
                   }
                   return Flexible(
                     child: ListView.builder(
+                      padding: EdgeInsets.only(
+                        bottom:
+                            MediaQuery.viewInsetsOf(context).bottom +
+                            Dimens.spacing16,
+                      ),
                       itemCount:
                           state.food.length + (state.remoteSourceEmpty ? 1 : 0),
                       itemBuilder: (context, index) {
@@ -505,6 +526,11 @@ class _AddMealScreenState extends State<AddMealScreen> {
                 return const NoResultsWidget();
               }
               return ListView(
+                padding: EdgeInsets.only(
+                  bottom:
+                      MediaQuery.viewInsetsOf(context).bottom +
+                      Dimens.spacing16,
+                ),
                 children: [
                   ..._smartSection(
                     context,
@@ -619,7 +645,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
             TextButton(
               onPressed: () {
                 Navigator.of(context).pop();
-                _scanNutritionLabel();
+                _scanNutritionLabel(usesImperialUnits);
               },
               child: Text(S.of(context).nutritionLabelScanAction),
             ),
@@ -648,7 +674,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
     );
   }
 
-  Future<void> _scanNutritionLabel() async {
+  Future<void> _scanNutritionLabel(bool usesImperialUnits) async {
     final candidate = await Navigator.of(
       context,
     ).pushNamed(NavigationOptions.nutritionLabelScannerRoute);
@@ -659,7 +685,7 @@ class _AddMealScreenState extends State<AddMealScreen> {
         _day,
         buildNutritionLabelMealSeed(candidate),
         _mealType.getIntakeType(),
-        false,
+        usesImperialUnits,
         nutritionLabelCandidate: candidate,
       ),
     );

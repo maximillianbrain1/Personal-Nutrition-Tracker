@@ -1,6 +1,29 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/utils/hive_db_provider.dart';
+import 'package:uuid/uuid.dart';
+
+class SupplementPreset {
+  final String name;
+  final double value;
+  final String unit;
+
+  const SupplementPreset({
+    required this.name,
+    required this.value,
+    required this.unit,
+  });
+
+  Map<String, dynamic> toJson() => {'name': name, 'value': value, 'unit': unit};
+
+  factory SupplementPreset.fromJson(Map<String, dynamic> json) =>
+      SupplementPreset(
+        name: json['name'] as String,
+        value: (json['value'] as num).toDouble(),
+        unit: json['unit'] as String,
+      );
+}
 
 /// User-entered records, independent of imported weights and water intake.
 class TrackingRecord {
@@ -26,6 +49,15 @@ class TrackingRecord {
   });
   bool get isMeasurement => kind == 'measurement';
   double get canonicalValue => unit == 'in' ? value * 2.54 : value;
+
+  double displayValue({required bool preferInches}) {
+    if (!isMeasurement || name == 'bodyFat') return value;
+    if (preferInches) {
+      return unit == 'in' ? value : canonicalValue / 2.54;
+    }
+    return canonicalValue;
+  }
+
   void validate() {
     if (!RegExp(r'^[A-Za-z0-9_-]{1,100}$').hasMatch(id) ||
         id.length > 100 ||
@@ -86,10 +118,18 @@ class TrackingRecord {
 }
 
 class TrackingRepository extends ChangeNotifier {
+  static const presetsKey = '@supplementPresets';
+  static const defaultSupplementPresets = <SupplementPreset>[
+    SupplementPreset(name: 'creatine', value: 5, unit: 'g'),
+    SupplementPreset(name: 'caffeine', value: 100, unit: 'mg'),
+  ];
+
+  final _log = Logger('TrackingRepository');
   final HiveDBProvider db;
   TrackingRepository(this.db) {
     db.addListener(notifyListeners);
   }
+
   List<TrackingRecord> get records =>
       db.trackingBox.keys
           .where((key) => !key.toString().startsWith('@'))
@@ -101,6 +141,61 @@ class TrackingRepository extends ChangeNotifier {
           )
           .toList()
         ..sort((a, b) => b.date.compareTo(a.date));
+
+  List<SupplementPreset> get supplementPresets {
+    try {
+      final raw = db.trackingBox.get(presetsKey);
+      if (raw == null || raw.isEmpty) return defaultSupplementPresets;
+      final list = jsonDecode(raw) as List<dynamic>;
+      return list
+          .map(
+            (e) =>
+                SupplementPreset.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
+          .toList();
+    } catch (err, stackTrace) {
+      _log.fine('Using default supplement presets', err, stackTrace);
+      return defaultSupplementPresets;
+    }
+  }
+
+  Future<void> addSupplementPreset(SupplementPreset preset) async {
+    try {
+      final current = List<SupplementPreset>.of(supplementPresets);
+      current.removeWhere(
+        (p) => p.name == preset.name && p.unit == preset.unit,
+      );
+      current.insert(0, preset);
+      await db.trackingBox.put(
+        presetsKey,
+        jsonEncode(current.map((p) => p.toJson()).toList()),
+      );
+      notifyListeners();
+    } catch (err, stackTrace) {
+      _log.warning('Could not persist supplement preset', err, stackTrace);
+    }
+  }
+
+  Future<void> logPreset(SupplementPreset preset, {DateTime? at}) async {
+    await save(
+      TrackingRecord(
+        id: const Uuid().v4(),
+        kind: 'supplement',
+        name: preset.name,
+        unit: preset.unit,
+        value: preset.value,
+        date: at ?? DateTime.now(),
+      ),
+    );
+  }
+
+  Future<void> logAllPresets({DateTime? at}) async {
+    final timestamp = at ?? DateTime.now();
+    for (final preset in supplementPresets) {
+      await logPreset(preset, at: timestamp);
+    }
+  }
+
   Future<void> save(TrackingRecord record) async {
     record.validate();
     final box = db.trackingBox;

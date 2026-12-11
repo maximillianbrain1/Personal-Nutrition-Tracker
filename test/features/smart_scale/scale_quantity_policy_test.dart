@@ -28,4 +28,32 @@ void main() {
       isNull,
     );
   });
+
+  test('extractScaleQuantity supports ml, fl oz, container tare, and reverse weighing', () {
+    final ml = extractScaleQuantity(
+      _reading(250, unit: ScaleUnit.millilitres),
+    );
+    expect(ml?.value, 250);
+    expect(ml?.unit, ScaleUnit.millilitres);
+
+    final flOz = extractScaleQuantity(
+      _reading(6.5, unit: ScaleUnit.fluidOunces),
+    );
+    expect(flOz?.value, 6.5);
+    expect(flOz?.unitSymbol, 'fl oz');
+
+    final potNet = extractScaleQuantity(
+      _reading(3050),
+      containerTareGrams: 2410,
+    );
+    expect(potNet?.value, 640);
+    expect(potNet?.isReverseDelta, isFalse);
+
+    final scooped = extractScaleQuantity(
+      _reading(-32.5),
+      reverseMode: true,
+    );
+    expect(scooped?.value, 32.5);
+    expect(scooped?.isReverseDelta, isTrue);
+  });
 }

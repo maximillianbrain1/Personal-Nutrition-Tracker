@@ -3,15 +3,19 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/data/repository/config_repository.dart';
 import 'package:opennutritracker/core/domain/entity/body_weight_unit_entity.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/features/health_sync/wellness_analysis.dart';
+import 'package:opennutritracker/features/health_sync/wellness_models.dart';
 import 'package:opennutritracker/features/health_sync/wellness_repository.dart';
 import 'package:opennutritracker/features/health_sync/wellness_screen.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_format.dart';
 import 'package:opennutritracker/features/profile/presentation/weight_history_screen.dart';
 import 'package:opennutritracker/generated/l10n.dart';
+
+export 'package:opennutritracker/features/health_sync/wellness_models.dart';
 
 List<Map<String, dynamic>> healthMaps(dynamic value) => (value as List? ?? [])
     .map((e) => Map<String, dynamic>.from(e as Map))
@@ -100,13 +104,15 @@ String healthTitle(S s, WellnessMetric metric) => switch (metric) {
   WellnessMetric.pulse => s.wellnessHeart,
   WellnessMetric.weight => s.wellnessWeight,
 };
-num? healthValue(Map<String, dynamic> day, WellnessMetric metric) =>
-    switch (metric) {
-      WellnessMetric.steps => day['steps'] as num?,
-      WellnessMetric.sleep => (day['sleep'] as Map?)?['minutes'] as num?,
-      WellnessMetric.pulse => day['heartRate'] as num?,
-      WellnessMetric.weight => day['weightKg'] as num?,
-    };
+num? healthValue(Map<String, dynamic> day, WellnessMetric metric) {
+  final snap = WellnessDaySnapshot.fromMap(day);
+  return switch (metric) {
+    WellnessMetric.steps => snap.steps,
+    WellnessMetric.sleep => snap.sleep?.minutes,
+    WellnessMetric.pulse => snap.heartRate,
+    WellnessMetric.weight => snap.weightKg,
+  };
+}
 
 String healthFormat(
   BuildContext context,
@@ -350,7 +356,8 @@ class _WellnessDashboardScreenState extends State<WellnessDashboardScreen> {
       } else {
         await repo.syncHistory(selected, range);
       }
-    } catch (_) {
+    } catch (err, stackTrace) {
+      Logger('WellnessDashboard').warning('Wellness sync failed', err, stackTrace);
       if (mounted && profile == repo.db.activeProfileId) {
         setState(() => error = true);
       }

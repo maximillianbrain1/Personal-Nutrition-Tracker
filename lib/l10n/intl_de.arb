@@ -149,29 +149,101 @@
   "foodSourcesHelpText": "Suchergebnisse stammen aus diesen Lebensmitteldatenbanken. Open Food Facts liefert die Produkt- und Barcode-Suche und ist immer aktiviert.",
   "machineTranslatedNameHint": "Name automatisch übersetzt",
   "measureUnitBar": "{count, plural, one{Riegel} other{Riegel}}",
-  "@measureUnitBar": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitBottle": "{count, plural, one{Flasche} other{Flaschen}}",
-  "@measureUnitBottle": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCan": "{count, plural, one{Dose} other{Dosen}}",
-  "@measureUnitCan": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCup": "{count, plural, one{Tasse} other{Tassen}}",
-  "@measureUnitCup": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCup": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitEgg": "{count, plural, one{Ei} other{Eier}}",
-  "@measureUnitEgg": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitEgg": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPackage": "{count, plural, one{Packung} other{Packungen}}",
-  "@measureUnitPackage": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPackage": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPiece": "{count, plural, one{Stück} other{Stück}}",
-  "@measureUnitPiece": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPortion": "{count, plural, one{Portion} other{Portionen}}",
-  "@measureUnitPortion": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPortion": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitServing": "{count, plural, one{Portion} other{Portionen}}",
-  "@measureUnitServing": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitServing": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitSlice": "{count, plural, one{Scheibe} other{Scheiben}}",
-  "@measureUnitSlice": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitSlice": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTablespoon": "{count, plural, one{Esslöffel} other{Esslöffel}}",
-  "@measureUnitTablespoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTablespoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTeaspoon": "{count, plural, one{Teelöffel} other{Teelöffel}}",
-  "@measureUnitTeaspoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTeaspoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "settingsFoodSourcesLabel": "Lebensmitteldatenbanken",
   "settingsFoodSourcesSubtitle": "Wähle, woher die Suchergebnisse stammen",
   "onboardingOtherOptionsLabel": "Weitere Optionen",
@@ -182,9 +254,9 @@
   "ageLabel": "Alter",
   "allItemsLabel": "Alle",
   "alphaVersionName": "[Alpha]",
-  "appDescription": "OpenNutriTracker ist ein kostenloser und  quelloffener Kalorien- und Nährstofftracker, der Ihre Privatsphäre respektiert.",
+  "appDescription": "Breakscale ist ein kostenloser Open-Source-Tracker für Ernährung, Küchenwaage und Training, der deine Privatsphäre respektiert.",
   "appLicenseLabel": "GPL-3.0 Lizenz",
-  "appTitle": "OpenNutriTracker",
+  "appTitle": "Breakscale",
   "appVersionName": "Version {versionNumber}",
   "barcodeInvalidEan13CheckDigit": "Dieser 13-stellige Barcode scheint einen Tippfehler zu haben: die letzte Ziffer passt nicht zu den übrigen",
   "baseQuantityLabel": "Nährwerte pro",
@@ -488,7 +560,7 @@
   "notificationsDailyReminderBody": "Vergiss nicht, heute deine Mahlzeiten zu protokollieren!",
   "notificationsDailyReminderChannelName": "Tägliche Erinnerungen",
   "notificationsDailyReminderChannelDescription": "Tägliche Erinnerung zum Erfassen deiner Mahlzeiten",
-  "notificationsDailyReminderTitle": "OpenNutriTracker",
+  "notificationsDailyReminderTitle": "Breakscale",
   "notificationsPermissionDeniedSnack": "Benachrichtigungsberechtigung verweigert.",
   "nutrientPanelAllHiddenLabel": "Alle Nährstoffe ausgeblendet — schalte einige unter Einstellungen → Nährstoffe ein.",
   "nutrientPanelLimitLabel": "Limit",
@@ -1102,26 +1174,40 @@
   "customMealsMergeConfirmContent": "Dadurch werden alle Einträge, die mit {loser} protokolliert wurden, ersetzt, sodass sie {winner} anzeigen. Außerdem wird {loser} aus deinen eigenen Mahlzeiten entfernt. Das kann nicht rückgängig gemacht werden.",
   "@customMealsMergeConfirmContent": {
     "placeholders": {
-      "loser": { "type": "String" },
-      "winner": { "type": "String" }
+      "loser": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "customMealsMergeConfirmAction": "Zusammenführen",
   "customMealsMergeSuccessSnackbarOne": "Zusammengeführt — {winner} hat jetzt 1 Eintrag.",
   "@customMealsMergeSuccessSnackbarOne": {
-    "placeholders": { "winner": { "type": "String" } }
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      }
+    }
   },
   "customMealsMergeSuccessSnackbarOther": "Zusammengeführt — {winner} hat jetzt {count} Einträge.",
   "@customMealsMergeSuccessSnackbarOther": {
     "placeholders": {
-      "count": { "type": "int" },
-      "winner": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "fastingHomeChipBody": "Fasten · noch {remaining}",
   "@fastingHomeChipBody": {
     "placeholders": {
-      "remaining": { "type": "String" }
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "fastingNotificationChannelName": "Fasten-Timer",
@@ -1192,9 +1278,21 @@
   "aiAssistEndpointFieldLabel": "Serveradresse",
   "aiAssistModelFieldLabel": "Modellname",
   "aiAssistDisclosureOwnServerSecure": "Mit gespeicherter Adresse wird der Text, den du auf dem Mehrfach-Hinzufügen-Bildschirm eingibst, und jedes Foto, das du dort auslesen lässt, an {host} gesendet — einen Server, den du selbst betreibst. Niemand Drittes erhält ihn, und das Projekt hat keine Beziehung zu dieser Maschine und kann nichts darüber zusagen, was sie aufbewahrt. Die Verbindung ist verschlüsselt.",
-  "@aiAssistDisclosureOwnServerSecure": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerSecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistDisclosureOwnServerPlaintext": "Mit gespeicherter Adresse wird der Text, den du auf dem Mehrfach-Hinzufügen-Bildschirm eingibst, und jedes Foto, das du dort auslesen lässt, an {host} gesendet — einen Server, den du selbst betreibst. Niemand Drittes erhält ihn, und das Projekt hat keine Beziehung zu dieser Maschine und kann nichts darüber zusagen, was sie aufbewahrt. Diese Adresse ist einfaches HTTP, die Verbindung ist also nicht verschlüsselt: Alles im Netzwerk zwischen diesem Telefon und dem Server kann mitlesen, was gesendet wird.",
-  "@aiAssistDisclosureOwnServerPlaintext": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerPlaintext": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistEndpointInvalidLabel": "Gib eine Adresse ein, die mit http:// oder https:// beginnt.",
   "aiAssistModelRequiredLabel": "Gib den Namen des Modells an, das dieser Server verwenden soll.",
   "aiAssistEndpointPublicPlaintextLabel": "Diese Adresse ist öffentlich und unverschlüsselt, deshalb werden Anfragen dorthin abgelehnt. Nimm https oder eine private Adresse.",
@@ -1268,7 +1366,7 @@
   "smartScaleScanAction": "Nach Waage suchen",
   "smartScaleReconnectAction": "Erneut verbinden",
   "smartScaleForgetAction": "Waage vergessen",
-  "smartScaleWakeHint": "Wecke die Waage auf und halte sie während der Suche in der Nähe.",
+  "smartScaleWakeHint": "Wecke die Waage auf und halte sie in der Nähe, während Breakscale sucht.",
   "smartScaleConnected": "Verbunden",
   "smartScaleConnecting": "Verbindung wird hergestellt…",
   "smartScaleScanning": "Suche läuft…",
@@ -1279,7 +1377,7 @@
   "smartScaleWaiting": "Waage: wartet auf Gewicht",
   "smartScaleUseGrams": "Stelle die Waage auf Gramm",
   "smartScaleReading": "Waage: {value} g",
-  "settingsSmartScaleSubtitle": "Eine COSORI-Nährwertwaage verbinden",
+  "settingsSmartScaleSubtitle": "COSORI- oder Bluetooth-Küchenwaage verbinden",
   "copyYesterdayLabel": "Gestern kopieren",
   "allMealsLabel": "Alle Mahlzeiten",
   "logAgainLabel": "Erneut eintragen",
@@ -1327,8 +1425,31 @@
   "analyticsEnergyBalance": "Ernährungsprotokoll + Gewichtsverlauf",
   "analyticsEnergyDisclaimer": "Geschätzt aus der erfassten Aufnahme und einem ungefähren Energieäquivalent der Gewichtsänderung. Ernährungsprotokolle und Körpergewicht sind ungenaue Näherungswerte; dies ist keine Messung des Stoffwechsels.",
   "analyticsNoTarget": "Kein Ziel festgelegt",
-  "analyticsGoalSummary": "Ziel: {target} {unit} · Erreicht: {hit}/{total} Tage ({percent} %)"
-  ,"householdSettingsTitle":"Haushalt","householdSettingsSubtitle":"Profile für gemeinsame Mahlzeiten auswählen","householdSettingsDescription":"Wähle die Profile aus, die normalerweise zubereitete Mahlzeiten teilen. Ihre Tagebücher bleiben getrennt.","householdMemberIncluded":"Bei Haushaltsportionen dabei","householdMemberExcluded":"Nicht enthalten","householdServingTitle":"Haushaltsportionen","householdServeAction":"Haushalt bedienen","householdEmptyMessage":"Wähle zuerst mindestens ein Haushaltsmitglied unter Einstellungen → Haushalt aus.","householdBatchWeight":"Fertige Menge: {weight} g","householdServeMember":"Portion für {name}","householdUseWeight":"{weight} g verwenden","householdManualEntry":"Oder Portion manuell eingeben","householdReviewAction":"Portionen prüfen","householdNextMember":"Nächste Person","householdMembersLabel":"Haushaltsmitglieder","householdTareHint":"Drücke zwischen den Portionen die Tarataste an der Waage.","householdAddMember":"Weiteres Profil hinzufügen","householdTotalPortioned":"Insgesamt portioniert: {weight} g","householdRemaining":"Verbleibend: {weight} g","householdLogAction":"Für Haushalt protokollieren","householdBackToWeighing":"Zurück zum Wiegen","householdLoggedSuccess":"Haushaltsportionen protokolliert","householdPartialFailure":"Einige Portionen wurden nicht protokolliert: {names}. Erneutes Versuchen ist sicher.","householdNotWeighed":"Noch nicht gewogen",
+  "analyticsGoalSummary": "Ziel: {target} {unit} · Erreicht: {hit}/{total} Tage ({percent} %)",
+  "householdSettingsTitle": "Haushalt",
+  "householdSettingsSubtitle": "Profile für gemeinsame Mahlzeiten auswählen",
+  "householdSettingsDescription": "Wähle die Profile aus, die normalerweise zubereitete Mahlzeiten teilen. Ihre Tagebücher bleiben getrennt.",
+  "householdMemberIncluded": "Bei Haushaltsportionen dabei",
+  "householdMemberExcluded": "Nicht enthalten",
+  "householdServingTitle": "Haushaltsportionen",
+  "householdServeAction": "Haushalt bedienen",
+  "householdEmptyMessage": "Wähle zuerst mindestens ein Haushaltsmitglied unter Einstellungen → Haushalt aus.",
+  "householdBatchWeight": "Fertige Menge: {weight} g",
+  "householdServeMember": "Portion für {name}",
+  "householdUseWeight": "{weight} g verwenden",
+  "householdManualEntry": "Oder Portion manuell eingeben",
+  "householdReviewAction": "Portionen prüfen",
+  "householdNextMember": "Nächste Person",
+  "householdMembersLabel": "Haushaltsmitglieder",
+  "householdTareHint": "Drücke zwischen den Portionen die Tarataste an der Waage.",
+  "householdAddMember": "Weiteres Profil hinzufügen",
+  "householdTotalPortioned": "Insgesamt portioniert: {weight} g",
+  "householdRemaining": "Verbleibend: {weight} g",
+  "householdLogAction": "Für Haushalt protokollieren",
+  "householdBackToWeighing": "Zurück zum Wiegen",
+  "householdLoggedSuccess": "Haushaltsportionen protokolliert",
+  "householdPartialFailure": "Einige Portionen wurden nicht protokolliert: {names}. Erneutes Versuchen ist sicher.",
+  "householdNotWeighed": "Noch nicht gewogen",
   "recipeImportTitle": "Rezept importieren oder scannen",
   "recipeImportIntro": "Rezeptlink oder Text einfügen oder Kochbuchseiten und Screenshots scannen. Zutaten vor dem Speichern prüfen.",
   "recipeImportInput": "Rezeptlink oder Text",

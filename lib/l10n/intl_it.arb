@@ -118,29 +118,101 @@
   "foodSourcesHelpText": "I risultati di ricerca provengono da questi database alimentari. Open Food Facts alimenta la ricerca di prodotti e codici a barre ed è sempre attivo.",
   "machineTranslatedNameHint": "Nome tradotto automaticamente",
   "measureUnitBar": "{count, plural, one{barretta} other{barrette}}",
-  "@measureUnitBar": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitBottle": "{count, plural, one{bottiglia} other{bottiglie}}",
-  "@measureUnitBottle": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCan": "{count, plural, one{lattina} other{lattine}}",
-  "@measureUnitCan": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCup": "{count, plural, one{tazza} other{tazze}}",
-  "@measureUnitCup": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCup": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitEgg": "{count, plural, one{uovo} other{uova}}",
-  "@measureUnitEgg": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitEgg": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPackage": "{count, plural, one{confezione} other{confezioni}}",
-  "@measureUnitPackage": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPackage": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPiece": "{count, plural, one{pezzo} other{pezzi}}",
-  "@measureUnitPiece": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPortion": "{count, plural, one{porzione} other{porzioni}}",
-  "@measureUnitPortion": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPortion": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitServing": "{count, plural, one{porzione} other{porzioni}}",
-  "@measureUnitServing": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitServing": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitSlice": "{count, plural, one{fetta} other{fette}}",
-  "@measureUnitSlice": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitSlice": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTablespoon": "{count, plural, one{cucchiaio} other{cucchiai}}",
-  "@measureUnitTablespoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTablespoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTeaspoon": "{count, plural, one{cucchiaino} other{cucchiaini}}",
-  "@measureUnitTeaspoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTeaspoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "settingsFoodSourcesLabel": "Database alimentari",
   "settingsFoodSourcesSubtitle": "Scegli da dove provengono i risultati di ricerca",
   "onboardingOtherOptionsLabel": "Altre opzioni",
@@ -151,9 +223,9 @@
   "ageLabel": "Età",
   "allItemsLabel": "Tutti",
   "alphaVersionName": "[Alpha]",
-  "appDescription": "OpenNutriTracker è un tracker di calorie e nutrienti gratuito e open-source che rispetta la tua privacy.",
+  "appDescription": "Breakscale è un tracker gratuito e open-source per nutrizione, bilancia da cucina e allenamento che rispetta la tua privacy.",
   "appLicenseLabel": "Licenza GPL-3.0",
-  "appTitle": "OpenNutriTracker",
+  "appTitle": "Breakscale",
   "appVersionName": "Versione {versionNumber}",
   "barcodeInvalidEan13CheckDigit": "Questo codice a barre a 13 cifre sembra digitato male, l'ultima cifra non corrisponde alle altre",
   "baseQuantityLabel": "Valori nutrizionali per",
@@ -457,7 +529,7 @@
   "notificationsDailyReminderBody": "Non dimenticare di registrare i tuoi pasti oggi!",
   "notificationsDailyReminderChannelName": "Promemoria giornalieri",
   "notificationsDailyReminderChannelDescription": "Promemoria giornaliero per registrare i pasti",
-  "notificationsDailyReminderTitle": "OpenNutriTracker",
+  "notificationsDailyReminderTitle": "Breakscale",
   "notificationsPermissionDeniedSnack": "Autorizzazione alle notifiche negata.",
   "nutrientPanelAllHiddenLabel": "Tutti i nutrienti nascosti — attivane alcuni in Impostazioni → Nutrienti.",
   "nutrientPanelLimitLabel": "limite",
@@ -1071,26 +1143,40 @@
   "customMealsMergeConfirmContent": "Tutte le voci registrate con {loser} verranno sostituite e mostrate come {winner}, e {loser} sarà rimosso dai tuoi alimenti personalizzati. Questa operazione non può essere annullata.",
   "@customMealsMergeConfirmContent": {
     "placeholders": {
-      "loser": { "type": "String" },
-      "winner": { "type": "String" }
+      "loser": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "customMealsMergeConfirmAction": "Unisci",
   "customMealsMergeSuccessSnackbarOne": "Unito — {winner} ora ha 1 voce registrata.",
   "@customMealsMergeSuccessSnackbarOne": {
-    "placeholders": { "winner": { "type": "String" } }
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      }
+    }
   },
   "customMealsMergeSuccessSnackbarOther": "Unito — {winner} ora ha {count} voci registrate.",
   "@customMealsMergeSuccessSnackbarOther": {
     "placeholders": {
-      "count": { "type": "int" },
-      "winner": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "fastingHomeChipBody": "Digiuno · {remaining} rimanenti",
   "@fastingHomeChipBody": {
     "placeholders": {
-      "remaining": { "type": "String" }
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "fastingNotificationChannelName": "Timer del digiuno",
@@ -1161,9 +1247,21 @@
   "aiAssistEndpointFieldLabel": "Indirizzo del server",
   "aiAssistModelFieldLabel": "Nome del modello",
   "aiAssistDisclosureOwnServerSecure": "Con un indirizzo salvato, il testo che digiti nella schermata di aggiunta multipla, e ogni foto che scegli di far leggere lì, viene inviato a {host} — un server gestito da te. Nessuna terza parte lo riceve, e il progetto non ha alcun rapporto con quella macchina e non può promettere nulla su ciò che conserva. La connessione è cifrata.",
-  "@aiAssistDisclosureOwnServerSecure": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerSecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistDisclosureOwnServerPlaintext": "Con un indirizzo salvato, il testo che digiti nella schermata di aggiunta multipla, e ogni foto che scegli di far leggere lì, viene inviato a {host} — un server gestito da te. Nessuna terza parte lo riceve, e il progetto non ha alcun rapporto con quella macchina e non può promettere nulla su ciò che conserva. Questo indirizzo è HTTP in chiaro, quindi la connessione non è cifrata: qualsiasi cosa sulla rete fra questo telefono e quel server può leggere ciò che viene inviato.",
-  "@aiAssistDisclosureOwnServerPlaintext": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerPlaintext": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistEndpointInvalidLabel": "Inserisci un indirizzo che inizi con http:// o https://",
   "aiAssistModelRequiredLabel": "Indica il nome del modello che questo server deve usare.",
   "aiAssistEndpointPublicPlaintextLabel": "Questo indirizzo è pubblico e non cifrato, quindi le richieste verso di esso vengono rifiutate. Usa https o un indirizzo privato.",
@@ -1237,7 +1335,7 @@
   "smartScaleScanAction": "Cerca bilancia",
   "smartScaleReconnectAction": "Riconnetti",
   "smartScaleForgetAction": "Dimentica bilancia",
-  "smartScaleWakeHint": "Riattiva la bilancia e tienila vicina durante la ricerca.",
+  "smartScaleWakeHint": "Attiva la bilancia e tienila vicina mentre Breakscale esegue la scansione.",
   "smartScaleConnected": "Connessa",
   "smartScaleConnecting": "Connessione…",
   "smartScaleScanning": "Ricerca…",
@@ -1248,7 +1346,7 @@
   "smartScaleWaiting": "Bilancia: in attesa del peso",
   "smartScaleUseGrams": "Imposta la bilancia sui grammi",
   "smartScaleReading": "Bilancia: {value} g",
-  "settingsSmartScaleSubtitle": "Collega una bilancia nutrizionale COSORI",
+  "settingsSmartScaleSubtitle": "Collega una bilancia da cucina COSORI o Bluetooth",
   "copyYesterdayLabel": "Copia ieri",
   "allMealsLabel": "Tutti i pasti",
   "logAgainLabel": "Registra di nuovo",
@@ -1296,8 +1394,31 @@
   "analyticsEnergyBalance": "Diario alimentare + andamento del peso",
   "analyticsEnergyDisclaimer": "Stima basata sulle assunzioni registrate e sull'equivalente energetico approssimativo del peso corporeo. Diario e peso sono stime imperfette; non è una misurazione del metabolismo.",
   "analyticsNoTarget": "Nessun obiettivo configurato",
-  "analyticsGoalSummary": "Obiettivo: {target} {unit} · Raggiunto: {hit}/{total} giorni ({percent}%)"
-  ,"householdSettingsTitle":"Famiglia","householdSettingsSubtitle":"Scegli i profili per le porzioni condivise","householdSettingsDescription":"Scegli i profili che di solito condividono i pasti preparati. I diari restano separati.","householdMemberIncluded":"Incluso nelle porzioni familiari","householdMemberExcluded":"Non incluso","householdServingTitle":"Porzioni familiari","householdServeAction":"Servi la famiglia","householdEmptyMessage":"Scegli prima almeno un membro in Impostazioni → Famiglia.","householdBatchWeight":"Quantità cotta: {weight} g","householdServeMember":"Servi {name}","householdUseWeight":"Usa {weight} g","householdManualEntry":"Oppure inserisci la porzione manualmente","householdReviewAction":"Rivedi le porzioni","householdNextMember":"Persona successiva","householdMembersLabel":"Membri della famiglia","householdTareHint":"Tra una porzione e l'altra, premi il pulsante tara sulla bilancia.","householdAddMember":"Aggiungi un altro profilo","householdTotalPortioned":"Totale porzionato: {weight} g","householdRemaining":"Rimanente: {weight} g","householdLogAction":"Registra per la famiglia","householdBackToWeighing":"Torna alla pesatura","householdLoggedSuccess":"Porzioni familiari registrate","householdPartialFailure":"Alcune porzioni non sono state registrate: {names}. Riprovare è sicuro.","householdNotWeighed":"Non ancora pesato",
+  "analyticsGoalSummary": "Obiettivo: {target} {unit} · Raggiunto: {hit}/{total} giorni ({percent}%)",
+  "householdSettingsTitle": "Famiglia",
+  "householdSettingsSubtitle": "Scegli i profili per le porzioni condivise",
+  "householdSettingsDescription": "Scegli i profili che di solito condividono i pasti preparati. I diari restano separati.",
+  "householdMemberIncluded": "Incluso nelle porzioni familiari",
+  "householdMemberExcluded": "Non incluso",
+  "householdServingTitle": "Porzioni familiari",
+  "householdServeAction": "Servi la famiglia",
+  "householdEmptyMessage": "Scegli prima almeno un membro in Impostazioni → Famiglia.",
+  "householdBatchWeight": "Quantità cotta: {weight} g",
+  "householdServeMember": "Servi {name}",
+  "householdUseWeight": "Usa {weight} g",
+  "householdManualEntry": "Oppure inserisci la porzione manualmente",
+  "householdReviewAction": "Rivedi le porzioni",
+  "householdNextMember": "Persona successiva",
+  "householdMembersLabel": "Membri della famiglia",
+  "householdTareHint": "Tra una porzione e l'altra, premi il pulsante tara sulla bilancia.",
+  "householdAddMember": "Aggiungi un altro profilo",
+  "householdTotalPortioned": "Totale porzionato: {weight} g",
+  "householdRemaining": "Rimanente: {weight} g",
+  "householdLogAction": "Registra per la famiglia",
+  "householdBackToWeighing": "Torna alla pesatura",
+  "householdLoggedSuccess": "Porzioni familiari registrate",
+  "householdPartialFailure": "Alcune porzioni non sono state registrate: {names}. Riprovare è sicuro.",
+  "householdNotWeighed": "Non ancora pesato",
   "recipeImportTitle": "Importa o scansiona ricetta",
   "recipeImportIntro": "Incolla un link o il testo di una ricetta, oppure scansiona pagine e schermate. Controlla gli ingredienti prima di salvare.",
   "recipeImportInput": "Link o testo della ricetta",

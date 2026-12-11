@@ -295,6 +295,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             // through onboarding's save. #728.
             aiCredentials: locator<AiCredentialStorage>(),
             aiProbeRunner: locator<AiEndpointProbeRunner>(),
+            showBreakscaleFeatures: true,
           ),
           // Everything on this page is optional and pre-filled with
           // defaults, so the button is always active.

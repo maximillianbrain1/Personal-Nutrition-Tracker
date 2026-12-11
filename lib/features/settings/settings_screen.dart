@@ -1,6 +1,7 @@
 import 'package:opennutritracker/core/ai/apple_intelligence_service.dart';
 import 'package:opennutritracker/core/ai/apple_intelligence_settings_screen.dart';
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -487,18 +488,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => _openFoodSourcesScreen(context),
                   ),
                   _SettingsTile(
-                    identifier: 'settings-apple-intelligence',
-                    palette: palette,
-                    icon: Icons.auto_awesome,
-                    title: 'Apple Intelligence',
-                    subtitle: S.of(context).appleAssistUse,
-                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                      builder: (_) => AppleIntelligenceSettingsScreen(
-                        service: locator<AppleIntelligenceService>(),
-                      ),
-                    )),
-                  ),
-                  _SettingsTile(
                     identifier: 'settings-smart-scale',
                     palette: palette,
                     icon: Icons.scale_rounded,
@@ -526,7 +515,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     title: S.of(context).settingsAiAssistLabel,
                     subtitle: _aiAssistSubtitle(context),
                     badge: S.of(context).aiAssistExperimentalLabel,
-                    onTap: () => _openAiAssistDialog(context),
+                    onTap: () => _openUnifiedAiHub(context),
                   ),
                   _SettingsTile(
                     identifier: 'settings-import-custom-food',
@@ -1090,6 +1079,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
     enabled: _aiEnabled,
     provider: _aiProvider,
   );
+
+  Future<void> _openUnifiedAiHub(BuildContext context) async {
+    if (!Platform.isIOS ||
+        !locator.isRegistered<AppleIntelligenceService>()) {
+      await _openAiAssistDialog(context);
+      return;
+    }
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.phone_iphone_rounded),
+              title: const Text('Apple Intelligence (On-Device)'),
+              subtitle: Text(S.of(sheetContext).appleAssistUse),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(sheetContext).pop('apple'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.cloud_outlined),
+              title: Text(S.of(sheetContext).settingsAiAssistLabel),
+              subtitle: Text(
+                _aiAssistSubtitle(sheetContext) ??
+                    'OpenAI, Anthropic, OpenRouter, or self-hosted endpoint',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(sheetContext).pop('provider'),
+            ),
+            const SizedBox(height: Dimens.spacing8),
+          ],
+        ),
+      ),
+    );
+    if (!context.mounted || choice == null) return;
+    if (choice == 'apple') {
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => AppleIntelligenceSettingsScreen(
+            service: locator<AppleIntelligenceService>(),
+          ),
+        ),
+      );
+    } else if (choice == 'provider') {
+      await _openAiAssistDialog(context);
+    }
+  }
 
   Future<void> _openAiAssistDialog(BuildContext context) async {
     await AiAssistDialog.show(

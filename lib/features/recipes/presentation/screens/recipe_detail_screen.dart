@@ -9,6 +9,7 @@ import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/core/utils/locator.dart';
 import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/meal_detail/meal_detail_screen.dart';
+import 'package:opennutritracker/features/household/data/fridge_batch_store.dart';
 import 'package:opennutritracker/features/household/presentation/household_serving_screen.dart';
 import 'package:opennutritracker/features/recipes/domain/entity/shared_recipe_payload.dart';
 import 'package:opennutritracker/features/recipes/presentation/bloc/recipe_detail_bloc.dart';
@@ -223,6 +224,42 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ),
           ),
+          if (!recipe.hasPendingIngredients &&
+              recipe.totalWeightG > 0 &&
+              locator.isRegistered<FridgeBatchStore>()) ...[
+            const SizedBox(height: Dimens.spacing12),
+            SizedBox(
+              width: double.infinity,
+              child: Semantics(
+                identifier: 'recipe-save-to-fridge',
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: Dimens.spacing16,
+                    ),
+                    shape: Dimens.shapeM,
+                  ),
+                  onPressed: () async {
+                    await locator<FridgeBatchStore>().saveBatch(
+                      meal: recipe.toMealEntity(),
+                      remainingGrams: recipe.totalWeightG,
+                      initialGrams: recipe.totalWeightG,
+                    );
+                    if (!context.mounted) return;
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Saved ${recipe.totalWeightG.toStringAsFixed(0)} g of ${recipe.name} to In the Fridge',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.kitchen_rounded),
+                  label: const Text('Save Batch to Fridge'),
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: Dimens.spacing32),
         ],
       ),

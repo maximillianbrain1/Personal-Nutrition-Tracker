@@ -119,29 +119,101 @@
   "foodSourcesHelpText": "搜索结果来自这些食品数据库。Open Food Facts 提供产品和条形码搜索，始终处于启用状态。",
   "machineTranslatedNameHint": "名称为自动翻译",
   "measureUnitBar": "{count, plural, other{条}}",
-  "@measureUnitBar": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitBottle": "{count, plural, other{瓶}}",
-  "@measureUnitBottle": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCan": "{count, plural, other{罐}}",
-  "@measureUnitCan": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCup": "{count, plural, other{杯}}",
-  "@measureUnitCup": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCup": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitEgg": "{count, plural, other{个}}",
-  "@measureUnitEgg": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitEgg": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPackage": "{count, plural, other{包}}",
-  "@measureUnitPackage": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPackage": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPiece": "{count, plural, other{块}}",
-  "@measureUnitPiece": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPortion": "{count, plural, other{份}}",
-  "@measureUnitPortion": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPortion": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitServing": "{count, plural, other{份}}",
-  "@measureUnitServing": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitServing": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitSlice": "{count, plural, other{片}}",
-  "@measureUnitSlice": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitSlice": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTablespoon": "{count, plural, other{汤匙}}",
-  "@measureUnitTablespoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTablespoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTeaspoon": "{count, plural, other{茶匙}}",
-  "@measureUnitTeaspoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTeaspoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "settingsFoodSourcesLabel": "食品数据库",
   "settingsFoodSourcesSubtitle": "选择食品搜索结果的来源",
   "onboardingOtherOptionsLabel": "其他选项",
@@ -152,9 +224,9 @@
   "ageLabel": "年龄",
   "allItemsLabel": "全部",
   "alphaVersionName": "[Alpha]",
-  "appDescription": "OpenNutriTracker是一款免费开源的卡路里和营养追踪应用，尊重您的隐私。",
+  "appDescription": "Breakscale 是一款尊重隐私的免费开源营养、厨房秤与训练记录应用。",
   "appLicenseLabel": "GPL-3.0 许可证",
-  "appTitle": "OpenNutriTracker",
+  "appTitle": "Breakscale",
   "appVersionName": "版本 {versionNumber}",
   "barcodeInvalidEan13CheckDigit": "这个 13 位条形码看起来输入有误：最后一位与前面的数字不匹配",
   "baseQuantityLabel": "营养基准",
@@ -458,7 +530,7 @@
   "notificationsDailyReminderBody": "别忘了记录您今天的饮食！",
   "notificationsDailyReminderChannelName": "每日提醒",
   "notificationsDailyReminderChannelDescription": "每日记录餐食的提醒",
-  "notificationsDailyReminderTitle": "OpenNutriTracker",
+  "notificationsDailyReminderTitle": "Breakscale",
   "notificationsPermissionDeniedSnack": "通知权限被拒绝。",
   "nutrientPanelAllHiddenLabel": "所有营养素都已隐藏 — 请到设置 → 营养素中打开。",
   "nutrientPanelLimitLabel": "上限",
@@ -1072,26 +1144,40 @@
   "customMealsMergeConfirmContent": "这会把所有用 {loser} 记录的条目改为显示 {winner},并把 {loser} 从你的自定义食物中移除。此操作无法撤销。",
   "@customMealsMergeConfirmContent": {
     "placeholders": {
-      "loser": { "type": "String" },
-      "winner": { "type": "String" }
+      "loser": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "customMealsMergeConfirmAction": "合并",
   "customMealsMergeSuccessSnackbarOne": "已合并 — {winner} 现在有 1 条记录。",
   "@customMealsMergeSuccessSnackbarOne": {
-    "placeholders": { "winner": { "type": "String" } }
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      }
+    }
   },
   "customMealsMergeSuccessSnackbarOther": "已合并 — {winner} 现在有 {count} 条记录。",
   "@customMealsMergeSuccessSnackbarOther": {
     "placeholders": {
-      "count": { "type": "int" },
-      "winner": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "fastingHomeChipBody": "禁食中 · 剩余 {remaining}",
   "@fastingHomeChipBody": {
     "placeholders": {
-      "remaining": { "type": "String" }
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "fastingNotificationChannelName": "断食计时器",
@@ -1162,9 +1248,21 @@
   "aiAssistEndpointFieldLabel": "服务器地址",
   "aiAssistModelFieldLabel": "模型名称",
   "aiAssistDisclosureOwnServerSecure": "保存地址后，您在多项添加界面输入的文本，以及您选择在那里读取的任何照片，会发送到 {host}——由您自己运行的服务器。没有第三方会收到它，本项目与该机器没有任何关系，也无法就其保留内容做出任何承诺。连接是加密的。",
-  "@aiAssistDisclosureOwnServerSecure": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerSecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistDisclosureOwnServerPlaintext": "保存地址后，您在多项添加界面输入的文本，以及您选择在那里读取的任何照片，会发送到 {host}——由您自己运行的服务器。没有第三方会收到它，本项目与该机器没有任何关系，也无法就其保留内容做出任何承诺。该地址为明文 HTTP，因此连接未加密：本手机与该服务器之间网络上的任何设备都能读取所发送的内容。",
-  "@aiAssistDisclosureOwnServerPlaintext": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerPlaintext": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistEndpointInvalidLabel": "请输入以 http:// 或 https:// 开头的地址。",
   "aiAssistModelRequiredLabel": "请填写该服务器要使用的模型名称。",
   "aiAssistEndpointPublicPlaintextLabel": "该地址是公网地址且未加密，因此发往它的请求会被拒绝。请使用 https 或私有地址。",
@@ -1238,7 +1336,7 @@
   "smartScaleScanAction": "扫描体重秤",
   "smartScaleReconnectAction": "重新连接",
   "smartScaleForgetAction": "忘记体重秤",
-  "smartScaleWakeHint": "唤醒体重秤，并在扫描时将其放在附近。",
+  "smartScaleWakeHint": "请唤醒电子秤并保持在附近，以便 Breakscale 扫描。",
   "smartScaleConnected": "已连接",
   "smartScaleConnecting": "正在连接…",
   "smartScaleScanning": "正在扫描…",
@@ -1249,7 +1347,7 @@
   "smartScaleWaiting": "体重秤：等待重量",
   "smartScaleUseGrams": "请将体重秤设置为克",
   "smartScaleReading": "体重秤：{value} 克",
-  "settingsSmartScaleSubtitle": "连接 COSORI 营养秤",
+  "settingsSmartScaleSubtitle": "连接 COSORI 或蓝牙厨房秤",
   "copyYesterdayLabel": "复制昨天",
   "allMealsLabel": "所有餐次",
   "logAgainLabel": "再次记录",
@@ -1297,8 +1395,31 @@
   "analyticsEnergyBalance": "饮食记录与体重趋势",
   "analyticsEnergyDisclaimer": "根据饮食记录和体重变化的近似能量当量估算。饮食记录和体重都是不精确的替代指标；这并非对新陈代谢的测量。",
   "analyticsNoTarget": "未设置目标",
-  "analyticsGoalSummary": "目标：{target} {unit} · 达标：{hit}/{total} 天（{percent}%）"
-  ,"householdSettingsTitle":"家庭","householdSettingsSubtitle":"选择共享餐食分装的档案","householdSettingsDescription":"选择通常共享餐食的档案。每个档案的日记仍保持独立。","householdMemberIncluded":"包含在家庭分装中","householdMemberExcluded":"未包含","householdServingTitle":"家庭分装","householdServeAction":"为家庭分装","householdEmptyMessage":"请先在“设置 → 家庭”中选择至少一位成员。","householdBatchWeight":"成品总重：{weight} 克","householdServeMember":"为{name}分装","householdUseWeight":"使用 {weight} 克","householdManualEntry":"或手动输入份量","householdReviewAction":"检查各份","householdNextMember":"下一位","householdMembersLabel":"家庭成员","householdTareHint":"每份之间请按秤上的实体去皮按钮。","householdAddMember":"添加其他档案","householdTotalPortioned":"已分装总重：{weight} 克","householdRemaining":"剩余：{weight} 克","householdLogAction":"记录家庭餐食","householdBackToWeighing":"返回称重","householdLoggedSuccess":"家庭餐食已记录","householdPartialFailure":"部分餐食未记录：{names}。可以安全重试。","householdNotWeighed":"尚未称重",
+  "analyticsGoalSummary": "目标：{target} {unit} · 达标：{hit}/{total} 天（{percent}%）",
+  "householdSettingsTitle": "家庭",
+  "householdSettingsSubtitle": "选择共享餐食分装的档案",
+  "householdSettingsDescription": "选择通常共享餐食的档案。每个档案的日记仍保持独立。",
+  "householdMemberIncluded": "包含在家庭分装中",
+  "householdMemberExcluded": "未包含",
+  "householdServingTitle": "家庭分装",
+  "householdServeAction": "为家庭分装",
+  "householdEmptyMessage": "请先在“设置 → 家庭”中选择至少一位成员。",
+  "householdBatchWeight": "成品总重：{weight} 克",
+  "householdServeMember": "为{name}分装",
+  "householdUseWeight": "使用 {weight} 克",
+  "householdManualEntry": "或手动输入份量",
+  "householdReviewAction": "检查各份",
+  "householdNextMember": "下一位",
+  "householdMembersLabel": "家庭成员",
+  "householdTareHint": "每份之间请按秤上的实体去皮按钮。",
+  "householdAddMember": "添加其他档案",
+  "householdTotalPortioned": "已分装总重：{weight} 克",
+  "householdRemaining": "剩余：{weight} 克",
+  "householdLogAction": "记录家庭餐食",
+  "householdBackToWeighing": "返回称重",
+  "householdLoggedSuccess": "家庭餐食已记录",
+  "householdPartialFailure": "部分餐食未记录：{names}。可以安全重试。",
+  "householdNotWeighed": "尚未称重",
   "recipeImportTitle": "导入或扫描食谱",
   "recipeImportIntro": "粘贴食谱链接或文字，或扫描食谱书页和截图。保存前请核对食材。",
   "recipeImportInput": "食谱链接或文字",

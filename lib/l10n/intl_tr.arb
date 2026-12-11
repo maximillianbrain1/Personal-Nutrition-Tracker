@@ -149,29 +149,101 @@
   "foodSourcesHelpText": "Arama sonuçları bu gıda veritabanlarından gelir. Open Food Facts, ürün ve barkod aramasını sağlar ve her zaman etkindir.",
   "machineTranslatedNameHint": "Ad otomatik olarak çevrildi",
   "measureUnitBar": "{count, plural, other{bar}}",
-  "@measureUnitBar": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBar": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitBottle": "{count, plural, other{şişe}}",
-  "@measureUnitBottle": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitBottle": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCan": "{count, plural, other{kutu}}",
-  "@measureUnitCan": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCan": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitCup": "{count, plural, other{fincan}}",
-  "@measureUnitCup": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitCup": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitEgg": "{count, plural, other{yumurta}}",
-  "@measureUnitEgg": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitEgg": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPackage": "{count, plural, other{paket}}",
-  "@measureUnitPackage": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPackage": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPiece": "{count, plural, other{parça}}",
-  "@measureUnitPiece": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPiece": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitPortion": "{count, plural, other{porsiyon}}",
-  "@measureUnitPortion": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitPortion": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitServing": "{count, plural, other{porsiyon}}",
-  "@measureUnitServing": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitServing": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitSlice": "{count, plural, other{dilim}}",
-  "@measureUnitSlice": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitSlice": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTablespoon": "{count, plural, other{yemek kaşığı}}",
-  "@measureUnitTablespoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTablespoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "measureUnitTeaspoon": "{count, plural, other{çay kaşığı}}",
-  "@measureUnitTeaspoon": {"placeholders": {"count": {"type": "num"}}},
+  "@measureUnitTeaspoon": {
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
   "settingsFoodSourcesLabel": "Gıda veritabanları",
   "settingsFoodSourcesSubtitle": "Arama sonuçlarının kaynağını seçin",
   "onboardingOtherOptionsLabel": "Diğer seçenekler",
@@ -182,9 +254,9 @@
   "ageLabel": "Yaş",
   "allItemsLabel": "Tümü",
   "alphaVersionName": "[Alpha]",
-  "appDescription": "OpenNutriTracker, gizliliğinize saygı duyan ücretsiz ve açık kaynaklı bir kalori ve besin takipçisidir.",
+  "appDescription": "Breakscale, gizliliğinize saygı duyan ücretsiz ve açık kaynaklı bir beslenme, mutfak tartısı ve antrenman takipçisidir.",
   "appLicenseLabel": "GPL-3.0 lisansı",
-  "appTitle": "OpenNutriTracker",
+  "appTitle": "Breakscale",
   "appVersionName": "Versiyon {versionNumber}",
   "barcodeInvalidEan13CheckDigit": "Bu 13 haneli barkod yanlış girilmiş gibi: son hane diğerleriyle uyuşmuyor",
   "baseQuantityLabel": "Besin değeri başına",
@@ -488,7 +560,7 @@
   "notificationsDailyReminderBody": "Bugün öğünlerinizi kaydetmeyi unutmayın!",
   "notificationsDailyReminderChannelName": "Günlük hatırlatıcılar",
   "notificationsDailyReminderChannelDescription": "Öğünlerinizi kaydetmeniz için günlük hatırlatma",
-  "notificationsDailyReminderTitle": "OpenNutriTracker",
+  "notificationsDailyReminderTitle": "Breakscale",
   "notificationsPermissionDeniedSnack": "Bildirim izni reddedildi.",
   "nutrientPanelAllHiddenLabel": "Tüm besinler gizli — bazılarını Ayarlar → Besinler bölümünden aç.",
   "nutrientPanelLimitLabel": "sınır",
@@ -1102,26 +1174,40 @@
   "customMealsMergeConfirmContent": "Bu işlem, {loser} ile kaydedilen tüm girdileri değiştirip {winner} olarak gösterir ve {loser} özel yiyeceklerinden kaldırılır. Bu işlem geri alınamaz.",
   "@customMealsMergeConfirmContent": {
     "placeholders": {
-      "loser": { "type": "String" },
-      "winner": { "type": "String" }
+      "loser": {
+        "type": "String"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "customMealsMergeConfirmAction": "Birleştir",
   "customMealsMergeSuccessSnackbarOne": "Birleştirildi — {winner} artık 1 kayda sahip.",
   "@customMealsMergeSuccessSnackbarOne": {
-    "placeholders": { "winner": { "type": "String" } }
+    "placeholders": {
+      "winner": {
+        "type": "String"
+      }
+    }
   },
   "customMealsMergeSuccessSnackbarOther": "Birleştirildi — {winner} artık {count} kayda sahip.",
   "@customMealsMergeSuccessSnackbarOther": {
     "placeholders": {
-      "count": { "type": "int" },
-      "winner": { "type": "String" }
+      "count": {
+        "type": "int"
+      },
+      "winner": {
+        "type": "String"
+      }
     }
   },
   "fastingHomeChipBody": "Oruç · {remaining} kaldı",
   "@fastingHomeChipBody": {
     "placeholders": {
-      "remaining": { "type": "String" }
+      "remaining": {
+        "type": "String"
+      }
     }
   },
   "fastingNotificationChannelName": "Oruç zamanlayıcısı",
@@ -1192,9 +1278,21 @@
   "aiAssistEndpointFieldLabel": "Sunucu adresi",
   "aiAssistModelFieldLabel": "Model adı",
   "aiAssistDisclosureOwnServerSecure": "Adres kaydedildiğinde, çoklu ekleme ekranında yazdığınız metin ve orada okutmayı seçtiğiniz her fotoğraf {host} adresine — kendi işlettiğiniz bir sunucuya — gönderilir. Bunu hiçbir üçüncü taraf almaz; projenin o makineyle bir ilişkisi yoktur ve neyi sakladığı konusunda hiçbir söz veremez. Bağlantı şifrelidir.",
-  "@aiAssistDisclosureOwnServerSecure": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerSecure": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistDisclosureOwnServerPlaintext": "Adres kaydedildiğinde, çoklu ekleme ekranında yazdığınız metin ve orada okutmayı seçtiğiniz her fotoğraf {host} adresine — kendi işlettiğiniz bir sunucuya — gönderilir. Bunu hiçbir üçüncü taraf almaz; projenin o makineyle bir ilişkisi yoktur ve neyi sakladığı konusunda hiçbir söz veremez. Bu adres düz HTTP olduğundan bağlantı şifreli değildir: bu telefonla o sunucu arasındaki ağda bulunan her şey gönderilenleri okuyabilir.",
-  "@aiAssistDisclosureOwnServerPlaintext": {"placeholders": {"host": {"type": "String"}}},
+  "@aiAssistDisclosureOwnServerPlaintext": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "aiAssistEndpointInvalidLabel": "http:// veya https:// ile başlayan bir adres girin.",
   "aiAssistModelRequiredLabel": "Bu sunucunun kullanacağı model adını girin.",
   "aiAssistEndpointPublicPlaintextLabel": "Bu adres herkese açık ve şifresiz olduğundan oraya giden istekler reddedilir. https veya özel bir adres kullanın.",
@@ -1268,7 +1366,7 @@
   "smartScaleScanAction": "Tartı ara",
   "smartScaleReconnectAction": "Yeniden bağlan",
   "smartScaleForgetAction": "Tartıyı unut",
-  "smartScaleWakeHint": "Tartıyı uyandırın ve arama sırasında yakında tutun.",
+  "smartScaleWakeHint": "Breakscale tarama yaparken tartıyı uyandırın ve yakında tutun.",
   "smartScaleConnected": "Bağlandı",
   "smartScaleConnecting": "Bağlanıyor…",
   "smartScaleScanning": "Aranıyor…",
@@ -1279,7 +1377,7 @@
   "smartScaleWaiting": "Tartı: ağırlık bekleniyor",
   "smartScaleUseGrams": "Tartıyı gram birimine ayarlayın",
   "smartScaleReading": "Tartı: {value} g",
-  "settingsSmartScaleSubtitle": "COSORI besin tartısı bağlayın",
+  "settingsSmartScaleSubtitle": "COSORI veya Bluetooth mutfak tartısı bağlayın",
   "copyYesterdayLabel": "Dünü kopyala",
   "allMealsLabel": "Tüm öğünler",
   "logAgainLabel": "Tekrar kaydet",
@@ -1327,8 +1425,31 @@
   "analyticsEnergyBalance": "Beslenme kaydı + kilo eğilimi",
   "analyticsEnergyDisclaimer": "Kaydedilen alımdan ve yaklaşık vücut ağırlığı enerji eşdeğerinden tahmin edilmiştir. Beslenme kayıtları ve vücut ağırlığı kusurlu göstergelerdir; bu bir metabolizma ölçümü değildir.",
   "analyticsNoTarget": "Yapılandırılmış hedef yok",
-  "analyticsGoalSummary": "Hedef: {target} {unit} · Ulaşılan: {hit}/{total} gün (%{percent})"
-  ,"householdSettingsTitle":"Hane","householdSettingsSubtitle":"Paylaşılan porsiyonlar için profilleri seçin","householdSettingsDescription":"Hazırlanan yemekleri genellikle paylaşan profilleri seçin. Günlükleri ayrı kalır.","householdMemberIncluded":"Hane porsiyonlarına dahil","householdMemberExcluded":"Dahil değil","householdServingTitle":"Hane porsiyonları","householdServeAction":"Haneye servis et","householdEmptyMessage":"Önce Ayarlar → Hane bölümünde en az bir üye seçin.","householdBatchWeight":"Pişmiş miktar: {weight} g","householdServeMember":"{name} için servis","householdUseWeight":"{weight} g kullan","householdManualEntry":"Veya porsiyonu elle girin","householdReviewAction":"Porsiyonları incele","householdNextMember":"Sonraki kişi","householdMembersLabel":"Hane üyeleri","householdTareHint":"Porsiyonlar arasında terazideki fiziksel dara düğmesine basın.","householdAddMember":"Başka profil ekle","householdTotalPortioned":"Toplam porsiyon: {weight} g","householdRemaining":"Kalan: {weight} g","householdLogAction":"Hane için kaydet","householdBackToWeighing":"Tartmaya dön","householdLoggedSuccess":"Hane porsiyonları kaydedildi","householdPartialFailure":"Bazı porsiyonlar kaydedilmedi: {names}. Yeniden denemek güvenlidir.","householdNotWeighed":"Henüz tartılmadı",
+  "analyticsGoalSummary": "Hedef: {target} {unit} · Ulaşılan: {hit}/{total} gün (%{percent})",
+  "householdSettingsTitle": "Hane",
+  "householdSettingsSubtitle": "Paylaşılan porsiyonlar için profilleri seçin",
+  "householdSettingsDescription": "Hazırlanan yemekleri genellikle paylaşan profilleri seçin. Günlükleri ayrı kalır.",
+  "householdMemberIncluded": "Hane porsiyonlarına dahil",
+  "householdMemberExcluded": "Dahil değil",
+  "householdServingTitle": "Hane porsiyonları",
+  "householdServeAction": "Haneye servis et",
+  "householdEmptyMessage": "Önce Ayarlar → Hane bölümünde en az bir üye seçin.",
+  "householdBatchWeight": "Pişmiş miktar: {weight} g",
+  "householdServeMember": "{name} için servis",
+  "householdUseWeight": "{weight} g kullan",
+  "householdManualEntry": "Veya porsiyonu elle girin",
+  "householdReviewAction": "Porsiyonları incele",
+  "householdNextMember": "Sonraki kişi",
+  "householdMembersLabel": "Hane üyeleri",
+  "householdTareHint": "Porsiyonlar arasında terazideki fiziksel dara düğmesine basın.",
+  "householdAddMember": "Başka profil ekle",
+  "householdTotalPortioned": "Toplam porsiyon: {weight} g",
+  "householdRemaining": "Kalan: {weight} g",
+  "householdLogAction": "Hane için kaydet",
+  "householdBackToWeighing": "Tartmaya dön",
+  "householdLoggedSuccess": "Hane porsiyonları kaydedildi",
+  "householdPartialFailure": "Bazı porsiyonlar kaydedilmedi: {names}. Yeniden denemek güvenlidir.",
+  "householdNotWeighed": "Henüz tartılmadı",
   "recipeImportTitle": "Tarif içe aktar veya tara",
   "recipeImportIntro": "Tarif bağlantısı veya metni yapıştırın ya da kitap sayfaları ve ekran görüntülerini tarayın. Kaydetmeden önce malzemeleri kontrol edin.",
   "recipeImportInput": "Tarif bağlantısı veya metni",

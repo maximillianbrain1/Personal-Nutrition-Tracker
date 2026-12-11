@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:equatable/equatable.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/features/smart_scale/domain/entity/scale_reading.dart';
 import 'package:opennutritracker/features/smart_scale/domain/entity/smart_scale_device.dart';
 import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
@@ -11,6 +13,7 @@ part 'smart_scale_state.dart';
 
 class SmartScaleBloc extends Bloc<SmartScaleEvent, SmartScaleState> {
   final ScaleRepository _repository;
+  final _log = Logger('SmartScaleBloc');
   late final StreamSubscription<ScaleConnectionStatus> _statusSubscription;
   late final StreamSubscription<List<SmartScaleDevice>> _devicesSubscription;
   late final StreamSubscription<ScaleReading> _readingSubscription;
@@ -20,6 +23,7 @@ class SmartScaleBloc extends Bloc<SmartScaleEvent, SmartScaleState> {
         SmartScaleState(
           status: _repository.currentStatus,
           selectedDevice: _repository.selectedDevice,
+          reading: _repository.latestReading,
         ),
       ) {
     on<InitializeSmartScaleEvent>(_initialize);
@@ -68,7 +72,12 @@ class SmartScaleBloc extends Bloc<SmartScaleEvent, SmartScaleState> {
     Emitter<SmartScaleState> emit,
   ) async {
     await _repository.loadSelection();
-    emit(state.copyWith(selectedDevice: _repository.selectedDevice));
+    emit(
+      state.copyWith(
+        selectedDevice: _repository.selectedDevice,
+        reading: _repository.latestReading,
+      ),
+    );
     if (event.connect && _repository.selectedDevice != null) {
       await _run(emit, _repository.connectSelected);
     }
@@ -87,9 +96,34 @@ class SmartScaleBloc extends Bloc<SmartScaleEvent, SmartScaleState> {
           clearError: true,
         ),
       );
-    } on Object catch (error) {
-      emit(state.copyWith(error: error.toString()));
+    } on Object catch (error, stackTrace) {
+      _log.warning('SmartScale action failed', error, stackTrace);
+      emit(state.copyWith(error: _friendlyErrorMessage(error)));
     }
+  }
+
+  static String _friendlyErrorMessage(Object error) {
+    if (error is TimeoutException) {
+      return 'Scale timed out. Wake the scale and keep your phone nearby.';
+    }
+    if (error is FormatException) {
+      return error.message.isNotEmpty
+          ? error.message
+          : 'Could not verify the Bluetooth scale connection.';
+    }
+    if (error is PlatformException) {
+      final msg = (error.message ?? '').trim();
+      if (msg.toLowerCase().contains('permission') ||
+          msg.toLowerCase().contains('denied')) {
+        return 'Bluetooth permission was not granted.';
+      }
+      if (msg.toLowerCase().contains('timeout') ||
+          msg.toLowerCase().contains('disconnected')) {
+        return 'Scale disconnected. Tap Reconnect after waking the scale.';
+      }
+      return 'Could not connect to the Bluetooth scale.';
+    }
+    return 'Could not complete the Bluetooth scale request.';
   }
 
   @override

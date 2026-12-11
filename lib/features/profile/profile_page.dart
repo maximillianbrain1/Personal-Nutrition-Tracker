@@ -1,5 +1,8 @@
+import 'dart:io' show Platform;
 import 'package:opennutritracker/features/native_surfaces/native_surfaces.dart';
+import 'package:opennutritracker/features/adaptive_nutrition/adaptive_repository.dart';
 import 'package:opennutritracker/features/adaptive_nutrition/adaptive_screen.dart';
+import 'package:opennutritracker/features/body_tracking/tracking_repository.dart';
 import 'package:opennutritracker/features/body_tracking/tracking_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -13,7 +16,6 @@ import 'package:opennutritracker/core/domain/entity/user_weight_goal_entity.dart
 import 'package:opennutritracker/core/domain/entity/weight_log_entity.dart';
 import 'package:opennutritracker/core/domain/usecase/add_weight_log_usecase.dart';
 import 'package:opennutritracker/core/domain/usecase/get_user_usecase.dart';
-import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
 import 'package:opennutritracker/core/presentation/widgets/section_group.dart';
 import 'package:opennutritracker/core/presentation/widgets/calories_profile_info_dialog.dart';
 import 'package:opennutritracker/core/styles/app_palette.dart';
@@ -35,7 +37,6 @@ import 'package:opennutritracker/features/profile/presentation/widgets/set_targe
 import 'package:opennutritracker/features/profile/presentation/widgets/set_weight_dialog.dart';
 import 'package:opennutritracker/features/home/presentation/bloc/home_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
-import 'package:opennutritracker/features/settings/settings_screen.dart';
 import 'package:opennutritracker/features/settings/presentation/widgets/water_goal_dialog.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
@@ -104,10 +105,7 @@ class _ProfilePageState extends State<ProfilePage> {
       ),
       children: [
         const ProfileSwitcherHeader(),
-        const TrackingTile(measurements: true),
-        const AdaptiveTile(),
-        const NativeSurfacesTile(),
-        const SizedBox(height: Dimens.spacing24),
+        const SizedBox(height: Dimens.spacing16),
         BMIOverview(
           bmiValue: userBMIEntity.bmiValue,
           nutritionalStatus: userBMIEntity.nutritionalStatus,
@@ -323,7 +321,7 @@ class _ProfilePageState extends State<ProfilePage> {
           ],
         ),
         const SizedBox(height: Dimens.spacing24),
-        SectionHeader(label: S.of(context).recipesLabel, palette: palette),
+        SectionHeader(label: 'Kitchen, Coaching & Tools', palette: palette),
         const SizedBox(height: Dimens.spacing12),
         SectionGroup(
           palette: palette,
@@ -334,36 +332,55 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: Icons.menu_book_rounded,
               title: S.of(context).recipesLabel,
               showChevron: true,
-              onTap: () =>
-                  Navigator.of(context).pushNamed(NavigationOptions.recipesRoute),
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(NavigationOptions.recipesRoute),
             ),
+            _ProfileTile(
+              identifier: 'profile-household',
+              palette: palette,
+              icon: Icons.groups_rounded,
+              title: S.of(context).householdSettingsTitle,
+              subtitle: S.of(context).householdSettingsSubtitle,
+              showChevron: true,
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(NavigationOptions.householdSettingsRoute),
+            ),
+            _ProfileTile(
+              identifier: 'profile-smart-scale',
+              palette: palette,
+              icon: Icons.scale_rounded,
+              title: S.of(context).smartScaleTitle,
+              subtitle: S.of(context).settingsSmartScaleSubtitle,
+              showChevron: true,
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(NavigationOptions.smartScaleRoute),
+            ),
+            if (locator.isRegistered<AdaptiveRepository>())
+              const AdaptiveTile(),
+            if (locator.isRegistered<TrackingRepository>())
+              const TrackingTile(measurements: true),
+            if (Platform.isIOS && locator.isRegistered<NativeSurfaces>())
+              const NativeSurfacesTile(),
           ],
         ),
         const SizedBox(height: Dimens.spacing24),
-        // The full settings surface lives inline so You is the single home for
-        // identity, goals and app preferences — but collapsed by default so the
-        // tab stays scannable. Reuses SettingsScreen unchanged; the pushed route
-        // still works for any other caller.
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              shape: const Border(),
-              collapsedShape: const Border(),
-              tilePadding: const EdgeInsets.symmetric(
-                horizontal: Dimens.spacing16,
-                vertical: Dimens.spacing4,
-              ),
-              leading: Icon(Icons.settings_rounded, color: palette.textMuted),
-              title: Text(
-                S.of(context).settingsLabel,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              childrenPadding: const EdgeInsets.only(bottom: Dimens.spacing8),
-              children: const [SettingsScreen(embedded: true)],
+        SectionGroup(
+          palette: palette,
+          tiles: [
+            _ProfileTile(
+              identifier: 'profile-open-settings',
+              palette: palette,
+              icon: Icons.settings_rounded,
+              title: S.of(context).settingsLabel,
+              showChevron: true,
+              onTap: () => Navigator.of(
+                context,
+              ).pushNamed(NavigationOptions.settingsRoute),
             ),
-          ),
+          ],
         ),
       ],
     );

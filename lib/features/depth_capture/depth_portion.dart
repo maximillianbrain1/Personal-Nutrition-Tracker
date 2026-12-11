@@ -5,6 +5,61 @@ import 'dart:math' as math;
 
 enum PortionShape { box, ellipsoid }
 
+class FoodDensityPreset {
+  final String id;
+  final String label;
+  final double densityGPerMl;
+
+  const FoodDensityPreset({
+    required this.id,
+    required this.label,
+    required this.densityGPerMl,
+  });
+
+  static const presets = <FoodDensityPreset>[
+    FoodDensityPreset(
+      id: 'leafy',
+      label: 'Leafy greens (0.20)',
+      densityGPerMl: 0.20,
+    ),
+    FoodDensityPreset(
+      id: 'bread',
+      label: 'Bread / baked (0.35)',
+      densityGPerMl: 0.35,
+    ),
+    FoodDensityPreset(
+      id: 'produce',
+      label: 'Chopped veg / berries (0.55)',
+      densityGPerMl: 0.55,
+    ),
+    FoodDensityPreset(
+      id: 'nuts',
+      label: 'Nuts / cereal (0.65)',
+      densityGPerMl: 0.65,
+    ),
+    FoodDensityPreset(
+      id: 'grains',
+      label: 'Cooked rice / pasta (0.80)',
+      densityGPerMl: 0.80,
+    ),
+    FoodDensityPreset(
+      id: 'cheese',
+      label: 'Cheese / butter (0.95)',
+      densityGPerMl: 0.95,
+    ),
+    FoodDensityPreset(
+      id: 'stew',
+      label: 'Soup / stew / sauce (1.02)',
+      densityGPerMl: 1.02,
+    ),
+    FoodDensityPreset(
+      id: 'protein',
+      label: 'Meat / fish / tofu (1.05)',
+      densityGPerMl: 1.05,
+    ),
+  ];
+}
+
 class DepthReference {
   final double frameWidthCm, frameHeightCm, distanceCm, validFraction;
   final double? suggestedHeightCm;

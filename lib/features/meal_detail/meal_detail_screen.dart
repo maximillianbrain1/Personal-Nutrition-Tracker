@@ -27,6 +27,7 @@ import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_placeholder.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/meal_title_expanded.dart';
 import 'package:opennutritracker/features/meal_detail/presentation/widgets/off_disclaimer.dart';
+import 'package:opennutritracker/features/smart_scale/data/scale_container_preset_store.dart';
 import 'package:opennutritracker/features/smart_scale/domain/entity/scale_reading.dart';
 import 'package:opennutritracker/features/smart_scale/domain/entity/scale_food_profile.dart';
 import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
@@ -68,7 +69,8 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
   bool _hydrationRequested = false;
   bool _argumentsLoaded = false;
   bool _userChangedSelection = false;
-  bool _useScale = true;
+  bool _useScale = false;
+  bool _reverseScaleMode = false;
 
   // Scroll distance from expandedHeight down to the collapsed SliverAppBar
   // (toolbar + bottom bar): 268-124 with the DailyKcalOverview bottom bar,
@@ -82,7 +84,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     _mealDetailBloc = locator<MealDetailBloc>();
     if (locator.isRegistered<ScaleRepository>() &&
         locator.isRegistered<SmartScaleBloc>()) {
-      _scaleRepository = locator<ScaleRepository>();
+      _scaleRepository = locator<ScaleRepository>()..acquireSession();
       _smartScaleBloc = locator<SmartScaleBloc>()
         ..add(const InitializeSmartScaleEvent(connect: true));
     }
@@ -98,7 +100,7 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
     quantityTextController.dispose();
     final scaleRepository = _scaleRepository;
     final smartScaleBloc = _smartScaleBloc;
-    if (scaleRepository != null) unawaited(scaleRepository.disconnect());
+    if (scaleRepository != null) unawaited(scaleRepository.releaseSession());
     if (smartScaleBloc != null) unawaited(smartScaleBloc.close());
     super.dispose();
   }
@@ -326,6 +328,10 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
                   onQuantityOrUnitChanged: onQuantityOrUnitChanged,
                   useScale: _useScale,
                   showScale: _smartScaleBloc != null,
+                  reverseScaleMode: _reverseScaleMode,
+                  onReverseScaleModeChanged: (v) =>
+                      setState(() => _reverseScaleMode = v),
+                  onScaleCaptured: _applyCapturedScaleQuantity,
                   onScaleActiveChanged: (active) {
                     setState(() => _useScale = active);
                     if (active) {
@@ -343,18 +349,41 @@ class _MealDetailScreenState extends State<MealDetailScreen> {
 
   void _applyScaleReading(ScaleReading? reading) {
     if (!_useScale || reading == null) return;
-    final grams = mealQuantityFromScale(reading);
-    if (grams == null) return;
+    final tare = locator.isRegistered<ScaleContainerPresetStore>()
+        ? locator<ScaleContainerPresetStore>().activeTareGrams
+        : 0.0;
+    final captured = extractScaleQuantity(
+      reading,
+      reverseMode: _reverseScaleMode,
+      containerTareGrams: tare,
+    );
+    if (captured == null) return;
+    _applyCapturedScaleQuantity(captured);
+  }
+
+  void _applyCapturedScaleQuantity(ScaleCapturedQuantity captured) {
     _userChangedSelection = true;
+    final text = captured.formattedValue;
+    final unit = switch (captured.unit) {
+      ScaleUnit.grams => UnitDropdownItem.g.toString(),
+      ScaleUnit.millilitres =>
+        meal.isLiquid
+            ? UnitDropdownItem.ml.toString()
+            : UnitDropdownItem.g.toString(),
+      ScaleUnit.fluidOunces =>
+        meal.isLiquid
+            ? UnitDropdownItem.flOz.toString()
+            : UnitDropdownItem.oz.toString(),
+    };
     quantityTextController.value = TextEditingValue(
-      text: grams,
-      selection: TextSelection.collapsed(offset: grams.length),
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
     );
     _mealDetailBloc.add(
       UpdateKcalEvent(
         meal: meal,
-        totalQuantity: grams,
-        selectedUnit: UnitDropdownItem.g.toString(),
+        totalQuantity: text,
+        selectedUnit: unit,
       ),
     );
   }

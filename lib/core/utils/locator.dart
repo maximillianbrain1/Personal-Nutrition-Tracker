@@ -144,7 +144,9 @@ import 'package:opennutritracker/features/settings/domain/usecase/import_recipes
 import 'package:opennutritracker/features/settings/presentation/bloc/custom_meals_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/export_import_bloc.dart';
 import 'package:opennutritracker/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:opennutritracker/features/household/data/fridge_batch_store.dart';
 import 'package:opennutritracker/features/smart_scale/data/cosori_ble_scale_repository.dart';
+import 'package:opennutritracker/features/smart_scale/data/scale_container_preset_store.dart';
 import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
 import 'package:opennutritracker/features/smart_scale/presentation/bloc/smart_scale_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -250,6 +252,12 @@ Future<void> initLocator() async {
   );
   locator.registerLazySingleton<ScaleRepository>(
     () => CosoriBleScaleRepository(),
+  );
+  locator.registerLazySingleton<ScaleContainerPresetStore>(
+    () => ScaleContainerPresetStore(),
+  );
+  locator.registerLazySingleton<FridgeBatchStore>(
+    () => FridgeBatchStore(hiveDBProvider),
   );
 
   // Cache manager
@@ -566,6 +574,7 @@ Future<void> initLocator() async {
       locator(),
       trainingRepository: locator<TrainingRepository>(),
       trackingRepository: locator<TrackingRepository>(),
+      hiveDBProvider: hiveDBProvider,
     ),
   );
   locator.registerLazySingleton(
@@ -578,6 +587,8 @@ Future<void> initLocator() async {
       locator(),
       trainingRepository: locator<TrainingRepository>(),
       trackingRepository: locator<TrackingRepository>(),
+      hiveDBProvider: hiveDBProvider,
+      customMealDataSource: locator(),
     ),
   );
   locator.registerLazySingleton(() => ImportMealsCsvUsecase(locator()));

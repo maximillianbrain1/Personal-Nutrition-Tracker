@@ -23,6 +23,15 @@ class _FakeScaleRepository implements ScaleRepository {
   SmartScaleDevice? selectedDevice;
 
   @override
+  ScaleReading? latestReading;
+
+  @override
+  void acquireSession() {}
+
+  @override
+  Future<void> releaseSession({bool clearFoodDisplay = true}) async {}
+
+  @override
   Stream<ScaleReading> get readings => readingController.stream;
 
   @override

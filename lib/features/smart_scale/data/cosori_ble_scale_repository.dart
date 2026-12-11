@@ -4,12 +4,14 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
+import 'package:logging/logging.dart';
 import 'package:opennutritracker/core/utils/secure_app_storage_provider.dart';
 import 'package:opennutritracker/features/smart_scale/data/cosori_crypto.dart';
 import 'package:opennutritracker/features/smart_scale/data/cosori_food_codec.dart';
 import 'package:opennutritracker/features/smart_scale/data/cosori_packet_decoder.dart';
-import 'package:opennutritracker/features/smart_scale/domain/entity/scale_reading.dart';
+import 'package:opennutritracker/features/smart_scale/data/generic_scale_packet_decoder.dart';
 import 'package:opennutritracker/features/smart_scale/domain/entity/scale_food_profile.dart';
+import 'package:opennutritracker/features/smart_scale/domain/entity/scale_reading.dart';
 import 'package:opennutritracker/features/smart_scale/domain/entity/smart_scale_device.dart';
 import 'package:opennutritracker/features/smart_scale/domain/repository/scale_repository.dart';
 import 'package:universal_ble/universal_ble.dart';
@@ -26,6 +28,12 @@ class CosoriBleScaleRepository implements ScaleRepository {
   static const _companyId = 0x06d0;
   static const _selectionKey = 'CosoriSmartScaleSelection';
 
+  static const maxReconnectAttempts = 5;
+  static const _reconnectDelaysSeconds = [2, 4, 8, 15, 30];
+
+  final Duration idleDisconnectTimeout;
+  final _log = Logger('CosoriBleScaleRepository');
+
   final _readingController = StreamController<ScaleReading>.broadcast();
   final _statusController = StreamController<ScaleConnectionStatus>.broadcast();
   final _devicesController =
@@ -40,20 +48,29 @@ class CosoriBleScaleRepository implements ScaleRepository {
   StreamSubscription<bool>? _connectionSubscription;
   Timer? _scanTimer;
   Timer? _reconnectTimer;
+  Timer? _idleDisconnectTimer;
   Uint8List? _sessionKey;
   Uint8List? _sessionIv;
   String? _connectedDeviceId;
+  ScaleProtocol _connectedProtocol = ScaleProtocol.cosori;
   int _sequence = 0;
   int? _batteryPercent;
   bool? _tared;
+  ScaleReading? _latestReading;
   ScaleConnectionStatus _status = ScaleConnectionStatus.idle;
   SmartScaleDevice? _selectedDevice;
   bool _shouldReconnect = false;
+  int _reconnectAttempts = 0;
+  int _activeSessionLeases = 0;
   ScaleFoodProfile? _foodProfile;
   ScaleReading? _pendingFoodReading;
   bool _foodWriteActive = false;
   bool _foodModeEnabled = false;
   int _foodRefreshCount = 0;
+
+  CosoriBleScaleRepository({
+    this.idleDisconnectTimeout = const Duration(minutes: 3),
+  });
 
   @override
   Stream<ScaleReading> get readings => _readingController.stream;
@@ -72,10 +89,48 @@ class CosoriBleScaleRepository implements ScaleRepository {
   @override
   SmartScaleDevice? get selectedDevice => _selectedDevice;
 
+  @override
+  ScaleReading? get latestReading => _latestReading;
+
+  int get activeSessionLeases => _activeSessionLeases;
+  int get reconnectAttempts => _reconnectAttempts;
+
   void _setStatus(ScaleConnectionStatus value) {
     if (_status == value) return;
     _status = value;
     _statusController.add(value);
+  }
+
+  void _emitReading(ScaleReading reading) {
+    _latestReading = reading;
+    _readingController.add(reading);
+  }
+
+  @override
+  void acquireSession() {
+    _activeSessionLeases++;
+    _idleDisconnectTimer?.cancel();
+    _idleDisconnectTimer = null;
+  }
+
+  @override
+  Future<void> releaseSession({bool clearFoodDisplay = true}) async {
+    if (_activeSessionLeases > 0) {
+      _activeSessionLeases--;
+    }
+    if (clearFoodDisplay) {
+      await clearFoodProfile();
+    }
+    if (_activeSessionLeases == 0 &&
+        (_status == ScaleConnectionStatus.connected ||
+            _status == ScaleConnectionStatus.connecting)) {
+      _idleDisconnectTimer?.cancel();
+      _idleDisconnectTimer = Timer(idleDisconnectTimeout, () {
+        if (_activeSessionLeases == 0) {
+          unawaited(disconnect());
+        }
+      });
+    }
   }
 
   @override
@@ -87,11 +142,17 @@ class CosoriBleScaleRepository implements ScaleRepository {
     try {
       final json = jsonDecode(encoded) as Map<String, dynamic>;
       final address = base64Decode(json['address'] as String);
-      if (address.length != 6) return;
+      final protocolName = json['protocol'] as String?;
+      final protocol = ScaleProtocol.values.firstWhere(
+        (p) => p.name == protocolName,
+        orElse: () => ScaleProtocol.cosori,
+      );
+      if (protocol == ScaleProtocol.cosori && address.length != 6) return;
       _selectedDevice = SmartScaleDevice(
         id: json['id'] as String,
         name: json['name'] as String,
         addressBytes: address,
+        protocol: protocol,
       );
     } on Object {
       await SecureAppStorageProvider.secureAppStorage.delete(
@@ -103,6 +164,7 @@ class CosoriBleScaleRepository implements ScaleRepository {
   @override
   Future<void> startScanning() async {
     _shouldReconnect = false;
+    _reconnectAttempts = 0;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     await stopScanning();
@@ -122,13 +184,15 @@ class CosoriBleScaleRepository implements ScaleRepository {
         const Duration(seconds: 15),
         () => unawaited(stopScanning()),
       );
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stackTrace) {
+      _log.warning('BLE scan failed', error, stackTrace);
       _setStatus(
         _isPermissionError(error)
             ? ScaleConnectionStatus.permissionDenied
             : ScaleConnectionStatus.error,
       );
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      _log.warning('BLE scan failed', error, stackTrace);
       _setStatus(ScaleConnectionStatus.error);
     }
   }
@@ -139,23 +203,95 @@ class CosoriBleScaleRepository implements ScaleRepository {
   }
 
   void _handleScanResult(BleDevice device) {
-    final manufacturer = device.manufacturerDataList
-        .where((data) => data.companyId == _companyId)
-        .firstOrNull;
-    if (manufacturer == null ||
-        manufacturer.payload.length != 9 ||
-        manufacturer.payload.first != 0x32) {
-      return;
-    }
-    if (device.name != 'COSORI Nutrition Scale') return;
-    final candidate = SmartScaleDevice(
-      id: device.deviceId,
-      name: device.name!,
-      rssi: device.rssi,
-      addressBytes: Uint8List.fromList(manufacturer.payload.sublist(1, 7)),
-    );
+    final candidate = _classifyDiscoveredDevice(device);
+    if (candidate == null) return;
     _devices[device.deviceId] = candidate;
     _devicesController.add(_devices.values.toList(growable: false));
+  }
+
+  SmartScaleDevice? _classifyDiscoveredDevice(BleDevice device) {
+    final name = (device.name ?? '').trim();
+    final lowerName = name.toLowerCase();
+    final services = device.services.map((s) => s.toLowerCase()).toSet();
+
+    // 1. COSORI Nutrition Scale (encrypted DH/AES protocol).
+    final cosoriMfg = device.manufacturerDataList
+        .where((data) => data.companyId == _companyId)
+        .firstOrNull;
+    if (cosoriMfg != null &&
+        cosoriMfg.payload.length == 9 &&
+        cosoriMfg.payload.first == 0x32 &&
+        name == 'COSORI Nutrition Scale') {
+      return SmartScaleDevice(
+        id: device.deviceId,
+        name: name,
+        rssi: device.rssi,
+        addressBytes: Uint8List.fromList(cosoriMfg.payload.sublist(1, 7)),
+        protocol: ScaleProtocol.cosori,
+      );
+    }
+
+    // 2. Standard Bluetooth GATT Weight Scale (`0x181D`).
+    if (services.contains(GenericScalePacketDecoder.gattWeightServiceUuid) ||
+        services.contains('181d')) {
+      return SmartScaleDevice(
+        id: device.deviceId,
+        name: name.isEmpty ? 'Bluetooth Weight Scale' : name,
+        rssi: device.rssi,
+        addressBytes: Uint8List(6),
+        protocol: ScaleProtocol.gattWeightScale,
+      );
+    }
+
+    // 3. Decent Scale.
+    if (lowerName.contains('decent scale') || lowerName == 'decent') {
+      return SmartScaleDevice(
+        id: device.deviceId,
+        name: name,
+        rssi: device.rssi,
+        addressBytes: Uint8List(6),
+        protocol: ScaleProtocol.decent,
+      );
+    }
+
+    // 4. Acaia Scale (Lunar / Pearl / Pyxis).
+    if (lowerName.contains('acaia') ||
+        lowerName.contains('pyxis') ||
+        lowerName.contains('lunar') ||
+        services.contains(GenericScalePacketDecoder.acaiaServiceUuid)) {
+      return SmartScaleDevice(
+        id: device.deviceId,
+        name: name.isEmpty ? 'Acaia Scale' : name,
+        rssi: device.rssi,
+        addressBytes: Uint8List(6),
+        protocol: ScaleProtocol.acaia,
+      );
+    }
+
+    // 5. Generic / Etekcity / Renpho BLE kitchen scales.
+    if (name.isNotEmpty &&
+        (lowerName.contains('kitchen scale') ||
+            lowerName.contains('nutrition scale') ||
+            lowerName.contains('etekcity') ||
+            lowerName.contains('renpho') ||
+            lowerName.contains('coffee scale') ||
+            (lowerName.contains('scale') &&
+                (services.contains('ffe0') ||
+                    services.contains('fff0') ||
+                    services.contains(
+                      GenericScalePacketDecoder.genericBleServiceUuid,
+                    ) ||
+                    services.contains(_serviceUuid))))) {
+      return SmartScaleDevice(
+        id: device.deviceId,
+        name: name,
+        rssi: device.rssi,
+        addressBytes: Uint8List(6),
+        protocol: ScaleProtocol.genericBle,
+      );
+    }
+
+    return null;
   }
 
   @override
@@ -183,6 +319,7 @@ class CosoriBleScaleRepository implements ScaleRepository {
     if (_selectedDevice == null) await loadSelection();
     final selected = _selectedDevice;
     if (selected == null) return;
+    _reconnectAttempts = 0;
     _shouldReconnect = true;
     await connect(selected);
   }
@@ -193,6 +330,8 @@ class CosoriBleScaleRepository implements ScaleRepository {
         _connectedDeviceId == device.id) {
       return;
     }
+    _idleDisconnectTimer?.cancel();
+    _idleDisconnectTimer = null;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     await stopScanning();
@@ -215,6 +354,7 @@ class CosoriBleScaleRepository implements ScaleRepository {
         timeout: const Duration(seconds: 15),
       );
       _connectedDeviceId = device.id;
+      _connectedProtocol = device.protocol;
       _connectionSubscription = UniversalBle.connectionStream(device.id).listen(
         (connected) {
           if (!connected && _connectedDeviceId == device.id) {
@@ -227,46 +367,15 @@ class CosoriBleScaleRepository implements ScaleRepository {
         },
       );
       final services = await UniversalBle.discoverServices(device.id);
-      _verifyGattTopology(services);
-      final manufacturer = utf8.decode(
-        await UniversalBle.read(
-          device.id,
-          _deviceInfoServiceUuid,
-          _manufacturerUuid,
-        ),
-      );
-      final model = utf8.decode(
-        await UniversalBle.read(device.id, _deviceInfoServiceUuid, _modelUuid),
-      );
-      if (manufacturer != 'lefu' || model != 'COSORI Nutrition Scale') {
-        throw const FormatException(
-          'Connected device is not a supported COSORI nutrition scale',
-        );
+      await _readBatteryIfAvailable(device.id);
+
+      if (device.protocol == ScaleProtocol.cosori) {
+        await _connectCosoriTransport(device, services);
+      } else {
+        await _connectGenericTransport(device, services);
       }
-      try {
-        final battery = await UniversalBle.read(
-          device.id,
-          _batteryServiceUuid,
-          _batteryUuid,
-        );
-        if (battery.length == 1 && battery.first <= 100) {
-          _batteryPercent = battery.first;
-        }
-      } on Object {
-        _batteryPercent = null;
-      }
-      _notificationSubscription =
-          UniversalBle.characteristicValueStream(device.id, _notifyUuid).listen(
-            _handleNotification,
-            onError: (_) => _setStatus(ScaleConnectionStatus.error),
-          );
-      await UniversalBle.subscribeNotifications(
-        device.id,
-        _serviceUuid,
-        _notifyUuid,
-      );
-      await _establishSession(device);
-      if (_foodProfile != null) await _enterFoodMode();
+
+      _reconnectAttempts = 0;
       _selectedDevice = device;
       await SecureAppStorageProvider.secureAppStorage.write(
         key: _selectionKey,
@@ -274,26 +383,175 @@ class CosoriBleScaleRepository implements ScaleRepository {
           'id': device.id,
           'name': device.name,
           'address': base64Encode(device.addressBytes),
+          'protocol': device.protocol.name,
         }),
       );
       _setStatus(ScaleConnectionStatus.connected);
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stackTrace) {
+      _log.warning('Scale connection failed', error, stackTrace);
+      final denied = _isPermissionError(error);
+      if (denied) _shouldReconnect = false;
       _setStatus(
-        _isPermissionError(error)
+        denied
             ? ScaleConnectionStatus.permissionDenied
             : ScaleConnectionStatus.error,
       );
       await _cleanupConnection();
       await _disconnectAfterFailedConnect(device.id);
-      _scheduleReconnect();
+      if (!denied) _scheduleReconnect();
       rethrow;
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      _log.warning('Scale connection failed', error, stackTrace);
       _setStatus(ScaleConnectionStatus.error);
       await _cleanupConnection();
       await _disconnectAfterFailedConnect(device.id);
       _scheduleReconnect();
       rethrow;
     }
+  }
+
+  Future<void> _readBatteryIfAvailable(String deviceId) async {
+    try {
+      final battery = await UniversalBle.read(
+        deviceId,
+        _batteryServiceUuid,
+        _batteryUuid,
+      );
+      if (battery.length == 1 && battery.first <= 100) {
+        _batteryPercent = battery.first;
+      }
+    } on Object {
+      _batteryPercent = null;
+    }
+  }
+
+  Future<void> _connectCosoriTransport(
+    SmartScaleDevice device,
+    List<BleService> services,
+  ) async {
+    _verifyCosoriGattTopology(services);
+    final manufacturer = utf8.decode(
+      await UniversalBle.read(
+        device.id,
+        _deviceInfoServiceUuid,
+        _manufacturerUuid,
+      ),
+    );
+    final model = utf8.decode(
+      await UniversalBle.read(device.id, _deviceInfoServiceUuid, _modelUuid),
+    );
+    if (manufacturer != 'lefu' || model != 'COSORI Nutrition Scale') {
+      throw const FormatException(
+        'Connected device is not a supported COSORI nutrition scale',
+      );
+    }
+    _notificationSubscription =
+        UniversalBle.characteristicValueStream(device.id, _notifyUuid).listen(
+          _handleCosoriNotification,
+          onError: (_) => _setStatus(ScaleConnectionStatus.error),
+        );
+    await UniversalBle.subscribeNotifications(
+      device.id,
+      _serviceUuid,
+      _notifyUuid,
+    );
+    await _establishSession(device);
+    if (_foodProfile != null) await _enterFoodMode();
+  }
+
+  Future<void> _connectGenericTransport(
+    SmartScaleDevice device,
+    List<BleService> services,
+  ) async {
+    (String serviceUuid, String charUuid)? target;
+
+    if (device.protocol == ScaleProtocol.gattWeightScale) {
+      target = _findNotifyPair(
+        services,
+        GenericScalePacketDecoder.gattWeightServiceUuid,
+        GenericScalePacketDecoder.gattWeightCharUuid,
+      );
+    } else if (device.protocol == ScaleProtocol.decent) {
+      target = _findNotifyPair(
+        services,
+        GenericScalePacketDecoder.decentServiceUuid,
+        GenericScalePacketDecoder.decentNotifyUuid,
+      );
+    } else if (device.protocol == ScaleProtocol.acaia) {
+      target = _findNotifyPair(
+        services,
+        GenericScalePacketDecoder.acaiaServiceUuid,
+        GenericScalePacketDecoder.acaiaNotifyUuid,
+      );
+    }
+
+    target ??=
+        _findNotifyPair(
+          services,
+          GenericScalePacketDecoder.gattWeightServiceUuid,
+          GenericScalePacketDecoder.gattWeightCharUuid,
+        ) ??
+        _findNotifyPair(
+          services,
+          GenericScalePacketDecoder.decentServiceUuid,
+          GenericScalePacketDecoder.decentNotifyUuid,
+        ) ??
+        _findNotifyPair(
+          services,
+          GenericScalePacketDecoder.genericBleServiceUuid,
+          GenericScalePacketDecoder.genericBleNotifyUuid,
+        ) ??
+        _findNotifyPair(services, _serviceUuid, _notifyUuid) ??
+        _findFirstNotifiableCharacteristic(services);
+
+    if (target == null) {
+      throw const FormatException(
+        'Scale did not expose a readable BLE weight notification characteristic',
+      );
+    }
+
+    final (svc, chr) = target;
+    _notificationSubscription =
+        UniversalBle.characteristicValueStream(device.id, chr).listen(
+          _handleGenericNotification,
+          onError: (_) => _setStatus(ScaleConnectionStatus.error),
+        );
+    await UniversalBle.subscribeNotifications(device.id, svc, chr);
+  }
+
+  (String, String)? _findNotifyPair(
+    List<BleService> services,
+    String serviceUuid,
+    String charUuid,
+  ) {
+    for (final svc in services) {
+      if (svc.uuid.toLowerCase() == serviceUuid.toLowerCase()) {
+        for (final c in svc.characteristics) {
+          if (c.uuid.toLowerCase() == charUuid.toLowerCase()) {
+            return (svc.uuid, c.uuid);
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  (String, String)? _findFirstNotifiableCharacteristic(
+    List<BleService> services,
+  ) {
+    for (final svc in services) {
+      final lower = svc.uuid.toLowerCase();
+      if (lower == _deviceInfoServiceUuid || lower == _batteryServiceUuid) {
+        continue;
+      }
+      for (final c in svc.characteristics) {
+        if (c.properties.contains(CharacteristicProperty.notify) ||
+            c.properties.contains(CharacteristicProperty.indicate)) {
+          return (svc.uuid, c.uuid);
+        }
+      }
+    }
+    return null;
   }
 
   Future<void> _disconnectAfterFailedConnect(String deviceId) async {
@@ -312,18 +570,29 @@ class CosoriBleScaleRepository implements ScaleRepository {
     if (!_shouldReconnect || selected == null || _reconnectTimer != null) {
       return;
     }
-    _reconnectTimer = Timer(const Duration(seconds: 3), () async {
+    if (_reconnectAttempts >= maxReconnectAttempts) {
+      _shouldReconnect = false;
+      _setStatus(ScaleConnectionStatus.disconnected);
+      return;
+    }
+    final delayIndex = min(
+      _reconnectAttempts,
+      _reconnectDelaysSeconds.length - 1,
+    );
+    final delaySeconds = _reconnectDelaysSeconds[delayIndex];
+    _reconnectAttempts++;
+    _reconnectTimer = Timer(Duration(seconds: delaySeconds), () async {
       _reconnectTimer = null;
       if (!_shouldReconnect) return;
       try {
         await connect(selected);
       } on Object {
-        // connect schedules the next bounded attempt after failures.
+        // connect schedules the next bounded attempt up to maxReconnectAttempts.
       }
     });
   }
 
-  void _verifyGattTopology(List<BleService> services) {
+  void _verifyCosoriGattTopology(List<BleService> services) {
     final service = services
         .where((item) => item.uuid == _serviceUuid)
         .firstOrNull;
@@ -336,7 +605,7 @@ class CosoriBleScaleRepository implements ScaleRepository {
     }
   }
 
-  void _handleNotification(Uint8List fragment) {
+  void _handleCosoriNotification(Uint8List fragment) {
     try {
       for (final frame in _reassembler.add(fragment)) {
         _frameController.add(frame);
@@ -355,12 +624,38 @@ class CosoriBleScaleRepository implements ScaleRepository {
             batteryPercent: _batteryPercent,
             tared: _tared,
           );
-          _readingController.add(reading);
+          _emitReading(reading);
           _queueFoodDisplay(reading);
         }
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      _log.warning('Failed to decode COSORI frame', error, stackTrace);
       _setStatus(ScaleConnectionStatus.error);
+    }
+  }
+
+  void _handleGenericNotification(Uint8List payload) {
+    final reading = switch (_connectedProtocol) {
+      ScaleProtocol.gattWeightScale =>
+        GenericScalePacketDecoder.decodeGattWeightMeasurement(
+          payload,
+          batteryPercent: _batteryPercent,
+        ),
+      ScaleProtocol.decent => GenericScalePacketDecoder.decodeDecentFrame(
+        payload,
+        batteryPercent: _batteryPercent,
+      ),
+      ScaleProtocol.acaia => GenericScalePacketDecoder.decodeAcaiaFrame(
+        payload,
+        batteryPercent: _batteryPercent,
+      ),
+      _ => GenericScalePacketDecoder.decodeGenericKitchenFrame(
+        payload,
+        batteryPercent: _batteryPercent,
+      ),
+    };
+    if (reading != null) {
+      _emitReading(reading);
     }
   }
 
@@ -474,6 +769,7 @@ class CosoriBleScaleRepository implements ScaleRepository {
   }
 
   Future<void> _enterFoodMode() async {
+    if (_connectedProtocol != ScaleProtocol.cosori) return;
     await _sendEncrypted(0x444c, Uint8List.fromList([1]));
     _foodModeEnabled = true;
     _foodRefreshCount = 0;
@@ -484,7 +780,10 @@ class CosoriBleScaleRepository implements ScaleRepository {
     if (_foodProfile == profile && _foodModeEnabled) return;
     _foodProfile = profile;
     _foodRefreshCount = 0;
-    if (_status == ScaleConnectionStatus.connected) await _enterFoodMode();
+    if (_status == ScaleConnectionStatus.connected &&
+        _connectedProtocol == ScaleProtocol.cosori) {
+      await _enterFoodMode();
+    }
   }
 
   @override
@@ -504,7 +803,8 @@ class CosoriBleScaleRepository implements ScaleRepository {
   void _queueFoodDisplay(ScaleReading reading) {
     if (_foodProfile == null ||
         reading.unit != ScaleUnit.grams ||
-        !_foodModeEnabled) {
+        !_foodModeEnabled ||
+        _connectedProtocol != ScaleProtocol.cosori) {
       return;
     }
     _pendingFoodReading = reading;
@@ -527,11 +827,14 @@ class CosoriBleScaleRepository implements ScaleRepository {
           flags: 0x03,
         );
         _foodRefreshCount++;
-        if (_foodRefreshCount == 7) {
+        // Periodic keepalive every 7 updates so long plating sessions never
+        // fall out of custom-food display mode on COSORI firmware.
+        if (_foodRefreshCount % 7 == 0) {
           await _sendEncrypted(0x444c, Uint8List.fromList([1]));
         }
       }
-    } on Object {
+    } on Object catch (error, stackTrace) {
+      _log.warning('COSORI food display write failed', error, stackTrace);
       _setStatus(ScaleConnectionStatus.error);
     } finally {
       _foodWriteActive = false;
@@ -550,6 +853,9 @@ class CosoriBleScaleRepository implements ScaleRepository {
   @override
   Future<void> disconnect() async {
     _shouldReconnect = false;
+    _reconnectAttempts = 0;
+    _idleDisconnectTimer?.cancel();
+    _idleDisconnectTimer = null;
     _reconnectTimer?.cancel();
     _reconnectTimer = null;
     await clearFoodProfile();
@@ -575,8 +881,10 @@ class CosoriBleScaleRepository implements ScaleRepository {
 
   @override
   Future<void> forget() async {
+    _activeSessionLeases = 0;
     await disconnect();
     _selectedDevice = null;
+    _latestReading = null;
     await SecureAppStorageProvider.secureAppStorage.delete(key: _selectionKey);
     _setStatus(ScaleConnectionStatus.idle);
   }
