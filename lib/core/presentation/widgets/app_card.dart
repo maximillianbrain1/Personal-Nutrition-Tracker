@@ -41,9 +41,15 @@ class AppCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? palette.surface,
         borderRadius: radius,
-        border: bordered ? Border.all(color: palette.border, width: Dimens.hairline) : null,
+        border: bordered
+            ? Border.all(color: palette.border, width: Dimens.hairline)
+            : null,
         boxShadow: [
-          BoxShadow(color: palette.shadow, blurRadius: 18, offset: const Offset(0, 6)),
+          BoxShadow(
+            color: palette.shadow,
+            blurRadius: 0,
+            offset: const Offset(Dimens.shadowOffset, Dimens.shadowOffset),
+          ),
         ],
       ),
       // A transparent Material directly below the colored decoration so any

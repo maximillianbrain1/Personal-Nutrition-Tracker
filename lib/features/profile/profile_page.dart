@@ -27,6 +27,7 @@ import 'package:opennutritracker/core/utils/navigation_options.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:opennutritracker/features/profile/presentation/utils/profile_display_format.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/bmi_overview.dart';
+import 'package:opennutritracker/features/training/presentation/widgets/training_progress_dashboard.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/profile_switcher_header.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/set_gender_dialog.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/set_goal_dialog.dart';
@@ -110,7 +111,9 @@ class _ProfilePageState extends State<ProfilePage> {
           bmiValue: userBMIEntity.bmiValue,
           nutritionalStatus: userBMIEntity.nutritionalStatus,
         ),
-        const SizedBox(height: Dimens.spacing32),
+        const SizedBox(height: Dimens.spacing16),
+        BodyHealthMetricsCard(injectedUser: user),
+        const SizedBox(height: Dimens.spacing24),
         SectionHeader(label: S.of(context).goalLabel, palette: palette),
         const SizedBox(height: Dimens.spacing12),
         SectionGroup(

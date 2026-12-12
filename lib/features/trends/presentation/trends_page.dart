@@ -16,6 +16,11 @@ import 'package:opennutritracker/core/utils/calc/unit_calc.dart';
 import 'package:opennutritracker/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/set_weight_dialog.dart';
 import 'package:opennutritracker/features/profile/presentation/widgets/weight_trend_chart.dart';
+import 'package:opennutritracker/features/training/data/training_repository.dart';
+import 'package:opennutritracker/features/training/domain/training_analytics.dart';
+import 'package:opennutritracker/features/training/domain/training_models.dart';
+import 'package:opennutritracker/features/training/presentation/training_page.dart';
+import 'package:opennutritracker/features/training/presentation/widgets/training_progress_dashboard.dart';
 import 'package:opennutritracker/features/trends/presentation/bloc/trends_bloc.dart';
 import 'package:opennutritracker/features/trends/domain/entity/nutrition_analytics.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_calc.dart';
@@ -125,6 +130,17 @@ class _TrendsView extends StatelessWidget {
               endDate: state.periodEnd,
               palette: palette,
             ),
+            if (locator.isRegistered<TrainingRepository>()) ...[
+              const SizedBox(height: Dimens.spacing16),
+              _TrendsTrainingSummaryCard(
+                endDate: state.periodEnd,
+                palette: palette,
+              ),
+            ],
+            if (locator.isRegistered<GetUserUsecase>()) ...[
+              const SizedBox(height: Dimens.spacing16),
+              const BodyHealthMetricsCard(),
+            ],
           ],
         );
       },
@@ -1246,5 +1262,112 @@ class _WeightCard extends StatelessWidget {
               ),
       );
     }
+  }
+}
+
+class _TrendsTrainingSummaryCard extends StatelessWidget {
+  final DateTime? endDate;
+  final AppPalette palette;
+
+  const _TrendsTrainingSummaryCard({
+    required this.endDate,
+    required this.palette,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final repo = locator<TrainingRepository>();
+    return AnimatedBuilder(
+      animation: repo,
+      builder: (context, _) {
+        final s = S.of(context);
+        final lb = repo.preferences.weightUnit == TrainingWeightUnit.lb;
+        final unit = lb ? 'lb' : 'kg';
+        final mult = lb ? 2.2046226218 : 1.0;
+        final summary = TrainingAnalytics.workloadSummary(
+          repo.sessions,
+          now: endDate ?? DateTime.now(),
+          useLbForPills: lb,
+          maxRecentSessions: 3,
+        );
+        return AppCard(
+          padding: const EdgeInsets.all(Dimens.spacing16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: palette.accent,
+                      border: Border.all(color: palette.border, width: 1.5),
+                    ),
+                  ),
+                  const SizedBox(width: Dimens.spacing8),
+                  Expanded(
+                    child: AutoSizeText(
+                      s.trainingWorkloadSummary,
+                      maxLines: 1,
+                      minFontSize: 13,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Dimens.spacing12),
+              Text(
+                '7d: ${summary.sessions7d} ${s.trainingWorkouts} · '
+                '${summary.workingSets7d} ${s.trainingSets} (${summary.hardSets7d} hard) · '
+                '${(summary.tonnage7dKg * mult).round()} $unit'
+                '${summary.acwr != null ? ' · ACWR ${summary.acwr!.toStringAsFixed(2)}' : ''}',
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              if (summary.recentSessions.isNotEmpty) ...[
+                const SizedBox(height: Dimens.spacing8),
+                for (final sess in summary.recentSessions)
+                  ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      sess.sessionName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    subtitle: Text(
+                      sess.exercises
+                          .map(
+                            (e) =>
+                                '${e.exerciseName} (${e.workingSets}×${e.setPills.firstOrNull ?? ''})',
+                          )
+                          .join(' · '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => TrainingSessionScreen(
+                          sessionId: sess.sessionId,
+                          repository: repo,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
   }
 }

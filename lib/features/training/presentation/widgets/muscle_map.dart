@@ -1,6 +1,10 @@
 import 'package:auto_size_text/auto_size_text.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:opennutritracker/core/presentation/widgets/app_card.dart';
+import 'package:opennutritracker/core/styles/app_palette.dart';
+import 'package:opennutritracker/core/styles/dimens.dart';
 import 'package:opennutritracker/features/training/domain/training_analytics.dart';
 import 'package:opennutritracker/features/training/domain/training_models.dart';
 import 'package:opennutritracker/generated/l10n.dart';
@@ -32,24 +36,42 @@ class TrainingMuscleMap extends StatelessWidget {
     };
     final preview = targetedExercises != null;
     final colors = Theme.of(context).colorScheme;
+    final palette = Theme.of(context).brightness == Brightness.dark
+        ? AppPalette.dark
+        : AppPalette.light;
     void select(MuscleGroup muscle) =>
         _showDetails(context, muscle, loads[muscle], clock, targetedExercises);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AutoSizeText(
-              preview
-                  ? strings.trainingTargetedMuscles
-                  : strings.trainingMuscleMap,
-              style: Theme.of(context).textTheme.titleMedium,
-              maxLines: 1,
-              minFontSize: 13,
-              overflow: TextOverflow.ellipsis,
-            ),
+    return AppCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: colors.primary,
+                  border: Border.all(color: palette.border, width: 1.5),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: AutoSizeText(
+                  preview
+                      ? strings.trainingTargetedMuscles
+                      : strings.trainingMuscleMap,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                  maxLines: 1,
+                  minFontSize: 13,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
             const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +201,6 @@ class TrainingMuscleMap extends StatelessWidget {
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -191,77 +212,168 @@ class TrainingMuscleMap extends StatelessWidget {
     List<TrainingExercise>? targets,
   ) {
     final strings = S.of(context);
+    final palette = Theme.of(context).brightness == Brightness.dark
+        ? AppPalette.dark
+        : AppPalette.light;
     final targetContributors = targets
         ?.where((exercise) => (exercise.muscles[muscle] ?? 0) > 0)
         .toList();
+    final etaHours = load?.estimatedHoursToLowLoad() ?? 0;
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                trainingMuscleLabel(strings, muscle),
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              const SizedBox(height: 16),
-              if (targetContributors == null) ...[
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  '${strings.trainingWeeklyVolume}: '
-                  '${_number(load?.workingSets ?? 0)} '
-                  '${strings.trainingWorkingSets}',
+                  trainingMuscleLabel(strings, muscle),
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  '${strings.trainingRecoveryEstimate}: '
-                  '${_levelLabel(strings, load?.level ?? 0)}',
-                ),
-                Text(
-                  '${strings.trainingLoadPoints}: '
-                  '${_number(load?.recentLoad ?? 0)}',
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  load?.lastTrainedAt == null
-                      ? strings.trainingNoRecentTraining
-                      : '${strings.trainingLastTrained}: '
-                            '${_number(clock.difference(load!.lastTrainedAt!).inMinutes.clamp(0, 10000000) / 60)} '
-                            '${strings.trainingHoursAgo}',
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  strings.trainingRecoveryExplanation,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-              const SizedBox(height: 20),
-              Text(
-                strings.trainingContributingExercises,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 8),
-              if (targetContributors != null)
-                for (final exercise in targetContributors)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(exercise.name),
-                  )
-              else
-                for (final contribution
-                    in load?.contributions ?? <MuscleContribution>[])
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
+                const SizedBox(height: 16),
+                if (targetContributors == null) ...[
+                  Text(
+                    '${strings.trainingWeeklyVolume}: '
+                    '${_number(load?.workingSets ?? 0)} '
+                    '${strings.trainingWorkingSets}'
+                    '${(load?.reps ?? 0) > 0 ? ' (${load!.reps} ${strings.trainingReps})' : ''}',
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '${strings.trainingRecoveryEstimate}: '
+                    '${_levelLabel(strings, load?.level ?? 0)}',
+                  ),
+                  Text(
+                    '${strings.trainingLoadPoints}: '
+                    '${_number(load?.recentLoad ?? 0)}',
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '${strings.trainingRecoveryEta}: '
+                    '${etaHours <= 0 ? strings.trainingRecoveredNow : '~${_number(etaHours)} ${strings.wellnessHours}'}',
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    load?.lastTrainedAt == null
+                        ? strings.trainingNoRecentTraining
+                        : '${strings.trainingLastTrained}: '
+                              '${_number(clock.difference(load!.lastTrainedAt!).inMinutes.clamp(0, 10000000) / 60)} '
+                              '${strings.trainingHoursAgo}',
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(Dimens.spacing12),
+                    decoration: BoxDecoration(
+                      color: palette.surfaceMuted,
+                      borderRadius: Dimens.borderRadiusS,
+                      border: Border.all(color: palette.border, width: 1.5),
+                    ),
                     child: Text(
-                      '${contribution.exerciseName} · '
-                      '${_number(contribution.sets)} '
-                      '${strings.trainingWorkingSets}',
+                      'Load = Σ (activation × effort × 0.5^(Δt / 48h)) = ${_number(load?.recentLoad ?? 0)}\n'
+                      'effort = clamp(1 − 0.1×RIR, 0.5, 1.0) or RPE÷10\n'
+                      'ETA (< 2.0 pts) = 48h × log₂(Load ÷ 2.0)',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        fontFamily: 'monospace',
+                        color: palette.textStrong,
+                      ),
                     ),
                   ),
-            ],
+                  const SizedBox(height: 10),
+                  Text(
+                    strings.trainingRecoveryExplanation,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                const SizedBox(height: 20),
+                Text(
+                  strings.trainingContributingExercises,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (targetContributors != null)
+                  for (final exercise in targetContributors)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Text(exercise.name),
+                    )
+                else
+                  for (final contribution
+                      in load?.contributions ?? <MuscleContribution>[])
+                    Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(Dimens.spacing12),
+                      decoration: BoxDecoration(
+                        color: palette.surface,
+                        borderRadius: Dimens.borderRadiusS,
+                        border: Border.all(color: palette.border, width: 1.5),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${contribution.exerciseName} · '
+                            '${_number(contribution.sets)} '
+                            '${strings.trainingWorkingSets}',
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${contribution.sessionName.isEmpty ? '' : '${contribution.sessionName} · '}'
+                            '${DateFormat.MMMd().add_Hm().format(contribution.lastTrainedAt.toLocal())} · '
+                            '${(contribution.coefficient * 100).round()}% activation'
+                            '${contribution.tonnageKg > 0 ? ' · ${_number(contribution.tonnageKg)} kg vol' : ''}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          if (contribution.setSummaries.isNotEmpty) ...[
+                            const SizedBox(height: 6),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: [
+                                for (final pill in contribution.setSummaries)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: palette.surfaceMuted,
+                                      borderRadius: Dimens.borderRadiusS,
+                                      border: Border.all(
+                                        color: palette.border,
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      pill,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(color: palette.textStrong),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+              ],
+            ),
           ),
         ),
       ),
@@ -535,9 +647,9 @@ class _MusclePainter extends CustomPainter {
     canvas.scale(size.width / 180, size.height / 400);
     final base = Paint()..color = colors.surfaceContainerHighest;
     final border = Paint()
-      ..color = colors.outlineVariant
+      ..color = colors.onSurface
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
+      ..strokeWidth = 1.6;
     canvas.drawPath(_bodyOutline(), base);
     canvas.drawPath(_bodyOutline(), border);
     canvas.drawPath(_oval(71, 6, 38, 45), base);

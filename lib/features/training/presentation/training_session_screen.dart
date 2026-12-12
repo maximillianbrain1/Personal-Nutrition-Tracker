@@ -268,9 +268,29 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
     }
   }
 
+  Future<void> _startNewFromSession() async {
+    await _flushRows();
+    if (!mounted) return;
+    await showTrainingQuickAddSheet(
+      context,
+      repository: widget.repository,
+      replaceCurrentRoute: true,
+      currentSessionId: session?.id,
+    );
+  }
+
   Future<void> _menu(String action) async {
     await _flushRows();
     if (!mounted) return;
+    if (action == 'new') {
+      await showTrainingQuickAddSheet(
+        context,
+        repository: widget.repository,
+        replaceCurrentRoute: true,
+        currentSessionId: session?.id,
+      );
+      return;
+    }
     if (action == 'edit') {
       await _editDetails();
     } else if (action == 'share') {
@@ -377,6 +397,14 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
               overflow: TextOverflow.ellipsis,
             ),
             actions: [
+              _sem(
+                'training-session-new-workout',
+                IconButton(
+                  tooltip: s.trainingNewWorkout,
+                  onPressed: saving ? null : _startNewFromSession,
+                  icon: const Icon(Icons.add_box_outlined),
+                ),
+              ),
               if (isLive)
                 _sem(
                   'training-session-finish',
@@ -394,6 +422,10 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                   enabled: !saving,
                   onSelected: (v) => _menu(v),
                   itemBuilder: (_) => [
+                    PopupMenuItem(
+                      value: 'new',
+                      child: Text(s.trainingNewWorkout),
+                    ),
                     PopupMenuItem(value: 'share', child: Text(s.shareTrainingTitle)),
                     PopupMenuItem(value: 'edit', child: Text(s.trainingEdit)),
                     PopupMenuItem(
@@ -507,10 +539,10 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                 top: false,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: isLive
-                        ? _sem(
+                  child: isLive
+                      ? SizedBox(
+                          width: double.infinity,
+                          child: _sem(
                             'training-session-add-exercise',
                             OutlinedButton.icon(
                               onPressed:
@@ -520,16 +552,44 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
                               icon: const Icon(Icons.add),
                               label: Text(s.trainingAddExercise),
                             ),
-                          )
-                        : _sem(
-                            'training-session-repeat',
-                            FilledButton.icon(
-                              onPressed: _repeat,
-                              icon: const Icon(Icons.replay),
-                              label: Text(s.trainingRepeat),
-                            ),
                           ),
-                  ),
+                        )
+                      : Row(
+                          children: [
+                            Expanded(
+                              child: _sem(
+                                'training-session-repeat',
+                                FilledButton.icon(
+                                  onPressed: _repeat,
+                                  icon: const Icon(Icons.replay),
+                                  label: Text(
+                                    s.trainingRepeat,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: _sem(
+                                'training-session-bottom-new-workout',
+                                OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(64, 52),
+                                  ),
+                                  onPressed: _startNewFromSession,
+                                  icon: const Icon(Icons.add_rounded),
+                                  label: Text(
+                                    s.trainingNewWorkout,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                 ),
               ),
             ],
@@ -885,22 +945,18 @@ class _TrainingSessionScreenState extends State<TrainingSessionScreen> {
           )
           .toList(),
     );
-    final existing = widget.repository.sessions
-        .where(
-          (s) =>
-              s.status == TrainingSessionStatus.inProgress ||
-              s.status == TrainingSessionStatus.paused,
-        )
-        .firstOrNull;
-    final next =
-        existing ??
-        TrainingSession.fromRoutine(
-          id: _id(),
-          routine: routine,
-          startedAt: DateTime.now(),
-          newId: _id,
-        );
-    if (existing == null) await widget.repository.saveSession(next);
+    final resolved = await resolveAndCloseActiveWorkout(
+      context,
+      repository: widget.repository,
+    );
+    if (!resolved || !mounted) return;
+    final next = TrainingSession.fromRoutine(
+      id: _id(),
+      routine: routine,
+      startedAt: DateTime.now(),
+      newId: _id,
+    );
+    await widget.repository.saveSession(next);
     if (mounted) {
       await Navigator.of(context).pushReplacement(
         MaterialPageRoute<void>(

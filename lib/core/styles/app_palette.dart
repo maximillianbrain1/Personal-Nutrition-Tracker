@@ -45,37 +45,35 @@ class AppPalette {
 
   static const light = AppPalette(
     brightness: Brightness.light,
-    canvas: Color(0xFFF7F4EF),
+    canvas: Color(0xFFF3EFE6),
     surface: Color(0xFFFFFFFF),
-    surfaceMuted: Color(0xFFEFEAE1),
-    border: Color(0xFFE7E1D6),
-    shadow: Color(0x14403A2E),
-    // Deepened from #1FA971 so white-on-accent and accent-as-text both clear
-    // WCAG AA (~4.6:1) on the light surface — buttons, nav labels and the ring.
-    accent: Color(0xFF0E7A4D),
+    surfaceMuted: Color(0xFFE5DFD2),
+    border: Color(0xFF121210),
+    shadow: Color(0xFF121210),
+    // Industrial signal emerald — clears WCAG AA against white and light ink.
+    accent: Color(0xFF00874C),
     onAccent: Color(0xFFFFFFFF),
-    carbsColor: Color(0xFFB87410),
-    fatColor: Color(0xFFD05536),
-    proteinColor: Color(0xFF1F8E80),
-    textStrong: Color(0xFF2B2A27),
-    // Darkened from #8A857C (~3.5:1) to ~4.6:1 so secondary text passes AA.
-    textMuted: Color(0xFF6E685E),
+    carbsColor: Color(0xFFD97700),
+    fatColor: Color(0xFFD9381E),
+    proteinColor: Color(0xFF007A70),
+    textStrong: Color(0xFF11110F),
+    textMuted: Color(0xFF4F4C45),
   );
 
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    canvas: Color(0xFF1B1A18),
-    surface: Color(0xFF252320),
-    surfaceMuted: Color(0xFF302D28),
-    border: Color(0xFF38352F),
-    shadow: Color(0x33000000),
-    accent: Color(0xFF34D08A),
-    onAccent: Color(0xFF06281A),
-    carbsColor: Color(0xFFF2B45A),
-    fatColor: Color(0xFFFF937B),
-    proteinColor: Color(0xFF49C9B8),
-    textStrong: Color(0xFFECE8E1),
-    textMuted: Color(0xFFA39E94),
+    canvas: Color(0xFF111110),
+    surface: Color(0xFF1B1B19),
+    surfaceMuted: Color(0xFF272723),
+    border: Color(0xFFD6D1C4),
+    shadow: Color(0xFF000000),
+    accent: Color(0xFF2EFF9B),
+    onAccent: Color(0xFF052214),
+    carbsColor: Color(0xFFFFB830),
+    fatColor: Color(0xFFFF6B4A),
+    proteinColor: Color(0xFF3CE0D0),
+    textStrong: Color(0xFFF4F0E8),
+    textMuted: Color(0xFFB3AEA2),
   );
 
   /// Returns a copy with the accent swapped for [newAccent] (accent picker or a
@@ -128,6 +126,8 @@ class AppPalette {
         onSurfaceVariant: textMuted,
         outline: border,
         outlineVariant: border,
+        inverseSurface: textStrong,
+        onInverseSurface: surface,
         surfaceTint: Colors.transparent,
         shadow: shadow,
       );

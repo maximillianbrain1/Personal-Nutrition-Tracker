@@ -78,59 +78,93 @@ class _ActiveWorkoutMiniBarState extends State<ActiveWorkoutMiniBar> {
         : 'Elapsed ${_fmtClock(elapsedSeconds)} · ${session.completedSets} ${s.trainingSets}';
     final scheme = Theme.of(context).colorScheme;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor = isDark
+        ? const Color(0xFFD6D1C4)
+        : const Color(0xFF121210);
+
     return Semantics(
       identifier: 'active-workout-mini-bar',
-      child: Material(
-        color: scheme.primaryContainer,
-        child: InkWell(
-          onTap: () => widget.onResume(session),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Dimens.spacing16,
-              vertical: Dimens.spacing8,
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  restSeconds > 0
-                      ? Icons.timer_rounded
-                      : Icons.fitness_center_rounded,
-                  size: 20,
-                  color: scheme.onPrimaryContainer,
-                ),
-                const SizedBox(width: Dimens.spacing12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        session.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: scheme.onPrimaryContainer,
-                          fontWeight: FontWeight.w800,
-                        ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          border: Border(
+            top: BorderSide(color: borderColor, width: Dimens.hairline),
+          ),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => widget.onResume(session),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Dimens.spacing16,
+                vertical: Dimens.spacing8,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: scheme.onPrimaryContainer.withValues(alpha: 0.14),
+                      borderRadius: Dimens.borderRadiusS,
+                      border: Border.all(
+                        color: scheme.onPrimaryContainer,
+                        width: 1.5,
                       ),
-                      Text(
-                        statusText,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: scheme.onPrimaryContainer.withValues(
-                            alpha: 0.85,
-                          ),
-                        ),
-                      ),
-                    ],
+                    ),
+                    child: Icon(
+                      restSeconds > 0
+                          ? Icons.timer_rounded
+                          : Icons.fitness_center_rounded,
+                      size: 18,
+                      color: scheme.onPrimaryContainer,
+                    ),
                   ),
-                ),
-                FilledButton.tonal(
-                  onPressed: () => widget.onResume(session),
-                  child: Text(s.trainingResume),
-                ),
-              ],
+                  const SizedBox(width: Dimens.spacing12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          session.name.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: scheme.onPrimaryContainer,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.6,
+                              ),
+                        ),
+                        Text(
+                          statusText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: scheme.onPrimaryContainer.withValues(
+                                  alpha: 0.9,
+                                ),
+                              ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: scheme.surface,
+                      foregroundColor: scheme.onSurface,
+                      minimumSize: const Size(56, 38),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      side: BorderSide(color: borderColor, width: 1.5),
+                    ),
+                    onPressed: () => widget.onResume(session),
+                    child: Text(s.trainingResume),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

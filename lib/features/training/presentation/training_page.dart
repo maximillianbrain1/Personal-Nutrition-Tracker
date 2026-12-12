@@ -20,6 +20,8 @@ import 'package:opennutritracker/features/training/data/training_repository.dart
 import 'package:opennutritracker/features/training/domain/training_analytics.dart';
 import 'package:opennutritracker/features/training/domain/training_models.dart';
 import 'package:opennutritracker/features/training/presentation/widgets/muscle_map.dart';
+import 'package:opennutritracker/features/training/presentation/widgets/training_progress_dashboard.dart';
+import 'package:opennutritracker/features/training/presentation/widgets/training_quick_add_sheet.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 part 'training_session_screen.dart';
@@ -66,6 +68,21 @@ Future<T?> _showTrainingDialog<T>({
   final result = await navigator.push(route);
   await route.completed;
   return result;
+}
+
+Future<void> openTrainingRoutineEditor(
+  BuildContext context,
+  TrainingRepository repository, [
+  TrainingRoutine? initial,
+]) async {
+  final result = await Navigator.of(context).push<TrainingRoutine>(
+    MaterialPageRoute(
+      builder: (_) => _RoutineEditor(repository: repository, initial: initial),
+    ),
+  );
+  if (result != null) {
+    await repository.saveRoutine(result);
+  }
 }
 
 class TrainingPage extends StatefulWidget {
@@ -128,9 +145,20 @@ class _TrainingPageState extends State<TrainingPage> {
           s.status == TrainingSessionStatus.inProgress ||
           s.status == TrainingSessionStatus.paused,
     );
-    if (active.isNotEmpty) {
-      await _openSession(active.first);
+    if (routine == null && scheduled == null) {
+      if (active.isNotEmpty) {
+        await _openSession(active.first);
+      } else {
+        await showTrainingQuickAddSheet(context, repository: repository);
+      }
       return;
+    }
+    if (active.isNotEmpty) {
+      final resolved = await resolveAndCloseActiveWorkout(
+        context,
+        repository: repository,
+      );
+      if (!resolved || !mounted) return;
     }
     List<TrainingExercise>? chosen;
     if (routine == null) {
@@ -197,7 +225,7 @@ class _TrainingPageState extends State<TrainingPage> {
       return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 8, 0),
+            padding: const EdgeInsets.fromLTRB(16, 10, 8, 2),
             child: Row(
               children: [
                 Expanded(
@@ -208,10 +236,34 @@ class _TrainingPageState extends State<TrainingPage> {
                       icon: Icon(active.isEmpty ? Icons.add : Icons.play_arrow),
                       label: Text(
                         active.isEmpty ? s.trainingStart : s.trainingResume,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ),
                 ),
+                if (active.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  _sem(
+                    'training-new-workout',
+                    OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(52, 52),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                      ),
+                      onPressed: () => showTrainingQuickAddSheet(
+                        context,
+                        repository: repository,
+                      ),
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: Text(
+                        s.trainingNewWorkout,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                ],
                 _sem(
                   'training-preferences',
                   IconButton(
@@ -813,32 +865,10 @@ class _TrainingPageState extends State<TrainingPage> {
     }
   }
 
-  Widget _progress() {
-    final s = S.of(context);
-    final records = TrainingAnalytics.records(repository.sessions);
-    final lb = repository.preferences.weightUnit == TrainingWeightUnit.lb;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        TrainingMuscleMap(sessions: repository.sessions),
-        Text(s.trainingRecords, style: Theme.of(context).textTheme.titleLarge),
-        if (records.isEmpty)
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(s.trainingEmpty),
-          ),
-        for (final record in records.values)
-          Card(
-            child: ListTile(
-              title: Text(record.exerciseName),
-              subtitle: Text(
-                '${record.completedSets} ${s.trainingSets} · ${record.bestReps} ${s.trainingReps}\n${s.trainingLoad}: ${_number(record.bestLoadKg == null ? null : record.bestLoadKg! * (lb ? 2.2046226218 : 1))} ${lb ? 'lb' : 'kg'}${record.estimatedOneRepMaxKg == null ? '' : '\n≈ 1RM: ${_number(record.estimatedOneRepMaxKg! * (lb ? 2.2046226218 : 1))} ${lb ? 'lb' : 'kg'}'}',
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget _progress() => TrainingProgressDashboard(
+    repository: repository,
+    onOpenSession: _openSession,
+  );
 
   Future<void> _preferences() async {
     final s = S.of(context);

@@ -24,103 +24,121 @@ class BMIOverview extends StatelessWidget {
     final palette = isDark ? AppPalette.dark : AppPalette.light;
     final ringColor = _ringColor(context, palette);
     final text = Theme.of(context).textTheme;
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(Dimens.spacing32),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: ringColor.withValues(alpha: isDark ? 0.22 : 0.16),
-            border: Border.all(
-              color: ringColor.withValues(alpha: 0.45),
-              width: 2,
-            ),
+    return Container(
+      padding: const EdgeInsets.all(Dimens.spacing20),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: Dimens.borderRadiusL,
+        border: Border.all(color: palette.border, width: Dimens.hairline),
+        boxShadow: [
+          BoxShadow(
+            color: palette.shadow,
+            blurRadius: 0,
+            offset: const Offset(Dimens.shadowOffset, Dimens.shadowOffset),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '${bmiValue.roundToPrecision(1)}',
-                style: text.displaySmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: palette.textStrong,
-                ),
-              ),
-              Text(
-                S.of(context).bmiLabel,
-                style: text.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: palette.textMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: Dimens.spacing16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(
-              child: AutoSizeText(
-                nutritionalStatus.getName(context),
-                maxLines: 1,
-                minFontSize: 14,
-                overflow: TextOverflow.ellipsis,
-                style: text.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: palette.textStrong,
-                ),
-                textAlign: TextAlign.center,
-              ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: Dimens.spacing20,
+              vertical: Dimens.spacing16,
             ),
-            const SizedBox(width: Dimens.spacing4),
-            InkWell(
-              borderRadius: Dimens.borderRadiusS,
-              // Opens the transparency screen showing the BMI formula with
-              // the user's own numbers and the full WHO classification —
-              // richer than the static dialog this icon used to show.
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const BmiInfoScreen(),
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(Dimens.spacing4),
-                child: Icon(
-                  Icons.help_outline_rounded,
-                  size: 22,
-                  color: palette.textMuted,
-                ),
-              ),
+            decoration: BoxDecoration(
+              color: ringColor.withValues(alpha: isDark ? 0.24 : 0.18),
+              borderRadius: Dimens.borderRadiusM,
+              border: Border.all(color: palette.border, width: Dimens.hairline),
             ),
-            InkWell(
-              borderRadius: Dimens.borderRadiusS,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => const SourcesScreen(),
-                ),
-              ),
-              child: Tooltip(
-                message: S.of(context).sourcesIconTooltip,
-                child: Padding(
-                  padding: const EdgeInsets.all(Dimens.spacing4),
-                  child: Icon(
-                    Icons.info_outline_rounded,
-                    size: 22,
-                    color: palette.textMuted,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${bmiValue.roundToPrecision(1)}',
+                  style: text.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    color: palette.textStrong,
                   ),
                 ),
-              ),
+                Text(
+                  S.of(context).bmiLabel.toUpperCase(),
+                  style: text.labelMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.0,
+                    color: palette.textStrong,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-        Text(
-          S.of(context).nutritionalStatusRiskLabel(
-                nutritionalStatus.getRiskStatus(context),
-              ),
-          style: text.titleMedium?.copyWith(color: palette.textMuted),
-        ),
-      ],
+          ),
+          const SizedBox(width: Dimens.spacing16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: AutoSizeText(
+                        nutritionalStatus.getName(context),
+                        maxLines: 1,
+                        minFontSize: 13,
+                        overflow: TextOverflow.ellipsis,
+                        style: text.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: palette.textStrong,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      borderRadius: Dimens.borderRadiusS,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const BmiInfoScreen(),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(Dimens.spacing4),
+                        child: Icon(
+                          Icons.help_outline_rounded,
+                          size: 20,
+                          color: palette.textStrong,
+                        ),
+                      ),
+                    ),
+                    InkWell(
+                      borderRadius: Dimens.borderRadiusS,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const SourcesScreen(),
+                        ),
+                      ),
+                      child: Tooltip(
+                        message: S.of(context).sourcesIconTooltip,
+                        child: Padding(
+                          padding: const EdgeInsets.all(Dimens.spacing4),
+                          child: Icon(
+                            Icons.info_outline_rounded,
+                            size: 20,
+                            color: palette.textStrong,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Dimens.spacing4),
+                Text(
+                  S.of(context).nutritionalStatusRiskLabel(
+                        nutritionalStatus.getRiskStatus(context),
+                      ),
+                  style: text.bodyMedium?.copyWith(color: palette.textMuted),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 

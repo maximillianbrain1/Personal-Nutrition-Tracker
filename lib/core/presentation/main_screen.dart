@@ -20,6 +20,7 @@ import 'package:opennutritracker/features/profile/profile_page.dart';
 import 'package:opennutritracker/features/training/data/training_repository.dart';
 import 'package:opennutritracker/features/training/presentation/training_page.dart';
 import 'package:opennutritracker/features/training/presentation/widgets/active_workout_mini_bar.dart';
+import 'package:opennutritracker/features/training/presentation/widgets/training_quick_add_sheet.dart';
 import 'package:opennutritracker/features/training_sharing/training_share.dart';
 import 'package:opennutritracker/features/training_sharing/training_share_screen.dart';
 import 'package:opennutritracker/features/trends/presentation/trends_page.dart';
@@ -146,7 +147,9 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
       selectedIndex: _selectedPageIndex,
       onDestinationSelected: _setPage,
       onAdd: () => _onFabPressed(context),
-      addLabel: S.of(context).addLabel,
+      addLabel: _selectedPageIndex == 2
+          ? S.of(context).trainingNewWorkout
+          : S.of(context).addLabel,
       destinations: [
         AppNavigationDestination(
           id: 'nav-home',
@@ -275,6 +278,19 @@ class _MainScreenState extends State<MainScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _onFabPressed(BuildContext context) async {
+    final trainingRepo = _training;
+    if (_selectedPageIndex == 2 && trainingRepo != null) {
+      await showTrainingQuickAddSheet(
+        context,
+        repository: trainingRepo,
+        onOpenFoodSheet: () => _showFoodAddSheet(context),
+      );
+      return;
+    }
+    await _showFoodAddSheet(context);
+  }
+
+  Future<void> _showFoodAddSheet(BuildContext context) async {
     final config = await locator<GetConfigUsecase>().getConfig();
     if (!context.mounted) return;
     showModalBottomSheet(

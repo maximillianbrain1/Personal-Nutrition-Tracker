@@ -25,16 +25,31 @@ class SectionHeader extends StatelessWidget {
         (Theme.of(context).brightness == Brightness.dark
             ? AppPalette.dark
             : AppPalette.light);
-    return Padding(
-      padding: const EdgeInsets.only(left: Dimens.spacing4),
-      child: Text(
-        label,
-        style: Theme.of(context).textTheme.labelLarge?.copyWith(
-          color: resolved.textMuted,
-          fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
+    final accent = Theme.of(context).colorScheme.primary;
+    return Row(
+      children: [
+        Container(
+          width: 10,
+          height: 10,
+          decoration: BoxDecoration(
+            color: accent,
+            border: Border.all(color: resolved.border, width: 1.5),
+          ),
         ),
-      ),
+        const SizedBox(width: Dimens.spacing8),
+        Expanded(
+          child: Text(
+            label.toUpperCase(),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: resolved.textStrong,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 1.1,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

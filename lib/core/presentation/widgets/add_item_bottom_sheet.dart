@@ -9,6 +9,8 @@ import 'package:opennutritracker/features/add_activity/presentation/add_activity
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_screen.dart';
 import 'package:opennutritracker/features/add_meal/presentation/add_meal_type.dart';
 import 'package:opennutritracker/features/add_meal/presentation/widgets/meal_item_card.dart';
+import 'package:opennutritracker/features/training/data/training_repository.dart';
+import 'package:opennutritracker/features/training/presentation/widgets/training_quick_add_sheet.dart';
 import 'package:opennutritracker/generated/l10n.dart';
 
 class AddItemBottomSheet extends StatelessWidget {
@@ -50,6 +52,42 @@ class AddItemBottomSheet extends StatelessWidget {
             ),
             _buildRecentSection(context),
           if (showActivityTracking) ...[
+            if (locator.isRegistered<TrainingRepository>())
+              Semantics(
+                identifier: 'add-item-training-workout',
+                child: ListTile(
+                  title: Text(
+                    S.of(context).trainingNewWorkout,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  subtitle: Text(
+                    S.of(context).trainingTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.7),
+                    ),
+                  ),
+                  leading: SizedBox(
+                    height: double.infinity,
+                    child: Icon(
+                      Icons.fitness_center_rounded,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                  ),
+                  onTap: () {
+                    final navigator = Navigator.of(context);
+                    final hostContext = navigator.context;
+                    navigator.pop();
+                    showTrainingQuickAddSheet(
+                      hostContext,
+                      repository: locator<TrainingRepository>(),
+                    );
+                  },
+                ),
+              ),
             Semantics(
               identifier: 'add-item-activity',
               child: ListTile(
